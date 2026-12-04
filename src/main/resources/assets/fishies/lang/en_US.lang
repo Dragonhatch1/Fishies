@@ -1,0 +1,5 @@
+entity.fishies.Salmon.name=Salmon
+entity.fishies.Trout.name=Trout
+entity.fishies.Catfish.name=Catfish
+entity.fishies.Crawfish.name=Crawfish
+item.fishies.spawn_egg.name=Fishies Spawn Egg

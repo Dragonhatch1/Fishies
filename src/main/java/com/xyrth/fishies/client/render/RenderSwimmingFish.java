@@ -1,0 +1,67 @@
+package com.xyrth.fishies.client.render;
+
+import net.minecraft.client.model.ModelBase;
+import net.minecraft.client.renderer.entity.RenderLiving;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.ResourceLocation;
+
+import org.lwjgl.opengl.GL11;
+
+import com.xyrth.fishies.Fishies;
+import com.xyrth.fishies.entity.EntitySwimmingFish;
+
+/**
+ * Renders salmon, trout and catfish. Turns the body to face where the fish is swimming and tips the nose up or down
+ * with its climb. Out of water the fish lies on its side, and dead fish roll belly-up.
+ */
+public class RenderSwimmingFish extends RenderLiving {
+
+    private final ResourceLocation texture;
+    private final float scale;
+
+    public RenderSwimmingFish(ModelBase model, String textureName, float scale) {
+        super(model, 0.3F * scale);
+        this.texture = new ResourceLocation(Fishies.MODID, "textures/entity/" + textureName + ".png");
+        this.scale = scale;
+    }
+
+    @Override
+    protected ResourceLocation getEntityTexture(Entity entity) {
+        return this.texture;
+    }
+
+    @Override
+    protected void preRenderCallback(EntityLivingBase entity, float partialTicks) {
+        GL11.glScalef(this.scale, this.scale, this.scale);
+    }
+
+    @Override
+    protected void rotateCorpse(EntityLivingBase entity, float ageInTicks, float bodyYaw, float partialTicks) {
+        if (!(entity instanceof EntitySwimmingFish)) {
+            super.rotateCorpse(entity, ageInTicks, bodyYaw, partialTicks);
+            return;
+        }
+
+        EntitySwimmingFish fish = (EntitySwimmingFish) entity;
+        float yaw = fish.prevSwimYaw + MathHelper.wrapAngleTo180_float(fish.swimYaw - fish.prevSwimYaw) * partialTicks;
+        float pitch = fish.prevSwimPitch + (fish.swimPitch - fish.prevSwimPitch) * partialTicks;
+
+        GL11.glRotatef(180.0F - yaw, 0.0F, 1.0F, 0.0F);
+
+        // Tilt and roll around the middle of the fish, not its belly.
+        float pivot = fish.height * 0.5F;
+        GL11.glTranslatef(0.0F, pivot, 0.0F);
+
+        if (fish.deathTime > 0) {
+            float progress = MathHelper.sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
+            GL11.glRotatef(progress * 180.0F, 0.0F, 0.0F, 1.0F);
+        } else if (!fish.isInWater()) {
+            GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+        }
+
+        GL11.glRotatef(pitch, 1.0F, 0.0F, 0.0F);
+        GL11.glTranslatef(0.0F, -pivot, 0.0F);
+    }
+}
