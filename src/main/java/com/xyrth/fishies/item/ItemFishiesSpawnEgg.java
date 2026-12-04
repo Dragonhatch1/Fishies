@@ -22,13 +22,23 @@ import net.minecraft.world.World;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
+import com.xyrth.fishies.Fishies;
 import com.xyrth.fishies.FishiesSpecies;
+import com.xyrth.fishies.entity.EntityCrawfish;
 
 /**
  * One spawn egg item for all Fishies creatures; the damage value picks the creature (see {@link FishiesSpecies}). It
  * looks and works like a vanilla spawn egg: use it on a block, or on water to spawn a fish in the water.
  */
 public class ItemFishiesSpawnEgg extends Item {
+
+    /**
+     * Damage value of the "Spawn Blue Crawfish" egg, which always makes a blue crawfish. Kept well clear of the species
+     * damage values (0, 1, 2, ...) so new species can still be added at the end of {@link FishiesSpecies}.
+     */
+    public static final int BLUE_CRAWFISH_EGG = 100;
+    private static final int BLUE_CRAWFISH_EGG_BASE_COLOR = 0x2E6FD0;
+    private static final int BLUE_CRAWFISH_EGG_SPOT_COLOR = 0x8FD3FF;
 
     @SideOnly(Side.CLIENT)
     private IIcon overlayIcon;
@@ -44,6 +54,9 @@ public class ItemFishiesSpawnEgg extends Item {
     public String getItemStackDisplayName(ItemStack stack) {
         String prefix = StatCollector.translateToLocal("item.monsterPlacer.name")
             .trim();
+        if (stack.getItemDamage() == BLUE_CRAWFISH_EGG) {
+            return prefix + " " + StatCollector.translateToLocal("entity." + Fishies.MODID + ".BlueCrawfish.name");
+        }
         FishiesSpecies species = FishiesSpecies.byIndex(stack.getItemDamage());
         if (species == null) {
             return prefix;
@@ -107,7 +120,8 @@ public class ItemFishiesSpawnEgg extends Item {
     }
 
     public static Entity spawnCreature(World world, int damage, double x, double y, double z) {
-        FishiesSpecies species = FishiesSpecies.byIndex(damage);
+        boolean blueCrawfish = damage == BLUE_CRAWFISH_EGG;
+        FishiesSpecies species = blueCrawfish ? FishiesSpecies.CRAWFISH : FishiesSpecies.byIndex(damage);
         if (species == null) {
             return null;
         }
@@ -122,6 +136,9 @@ public class ItemFishiesSpawnEgg extends Item {
         living.rotationYawHead = living.rotationYaw;
         living.renderYawOffset = living.rotationYaw;
         living.onSpawnWithEgg(null);
+        if (blueCrawfish && living instanceof EntityCrawfish) {
+            ((EntityCrawfish) living).setBlue(true);
+        }
         world.spawnEntityInWorld(living);
         living.playLivingSound();
         return living;
@@ -132,6 +149,9 @@ public class ItemFishiesSpawnEgg extends Item {
     @Override
     @SideOnly(Side.CLIENT)
     public int getColorFromItemStack(ItemStack stack, int renderPass) {
+        if (stack.getItemDamage() == BLUE_CRAWFISH_EGG) {
+            return renderPass == 0 ? BLUE_CRAWFISH_EGG_BASE_COLOR : BLUE_CRAWFISH_EGG_SPOT_COLOR;
+        }
         FishiesSpecies species = FishiesSpecies.byIndex(stack.getItemDamage());
         if (species == null) {
             return 0xFFFFFF;
@@ -164,6 +184,9 @@ public class ItemFishiesSpawnEgg extends Item {
     public void getSubItems(Item item, CreativeTabs tab, List list) {
         for (FishiesSpecies species : FishiesSpecies.values()) {
             list.add(new ItemStack(item, 1, species.ordinal()));
+            if (species == FishiesSpecies.CRAWFISH) {
+                list.add(new ItemStack(item, 1, BLUE_CRAWFISH_EGG));
+            }
         }
     }
 }

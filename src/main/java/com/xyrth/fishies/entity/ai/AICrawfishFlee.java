@@ -6,28 +6,30 @@ import net.minecraft.util.MathHelper;
 
 import com.xyrth.fishies.entity.EntityCrawfish;
 
-/** Backs away from players who come close (sneaking players can get twice as close). */
+/**
+ * Backs away from players who come close (sneaking players can get twice as close). The range and speed come from the
+ * crawfish, so blue crawfish notice you sooner and back away faster.
+ */
 public class AICrawfishFlee extends EntityAIBase {
 
     private final EntityCrawfish crawfish;
     private final double speed;
-    private final double range;
     private EntityPlayer threat;
 
-    public AICrawfishFlee(EntityCrawfish crawfish, double speed, double range) {
+    public AICrawfishFlee(EntityCrawfish crawfish, double speed) {
         this.crawfish = crawfish;
         this.speed = speed;
-        this.range = range;
         this.setMutexBits(1);
     }
 
     @Override
     public boolean shouldExecute() {
-        EntityPlayer player = this.crawfish.worldObj.getClosestPlayerToEntity(this.crawfish, this.range);
+        double range = this.crawfish.getFleeRange();
+        EntityPlayer player = this.crawfish.worldObj.getClosestPlayerToEntity(this.crawfish, range);
         if (player == null) {
             return false;
         }
-        if (player.isSneaking() && this.crawfish.getDistanceToEntity(player) > this.range * 0.5D) {
+        if (player.isSneaking() && this.crawfish.getDistanceToEntity(player) > range * 0.5D) {
             return false;
         }
         this.threat = player;
@@ -37,7 +39,7 @@ public class AICrawfishFlee extends EntityAIBase {
     @Override
     public boolean continueExecuting() {
         return this.threat != null && this.threat.isEntityAlive()
-            && this.crawfish.getDistanceToEntity(this.threat) < this.range * 1.5D;
+            && this.crawfish.getDistanceToEntity(this.threat) < this.crawfish.getFleeRange() * 1.5D;
     }
 
     @Override
@@ -55,7 +57,7 @@ public class AICrawfishFlee extends EntityAIBase {
                 this.crawfish.posX + dx / length * 3.0D,
                 this.crawfish.posY,
                 this.crawfish.posZ + dz / length * 3.0D,
-                this.speed);
+                this.speed * this.crawfish.getFleeSpeedMultiplier());
     }
 
     @Override
