@@ -131,6 +131,35 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         return spot;
     }
 
+    /** Lets a species change where it flees to (for example, gar sink away). The default keeps the spot as picked. */
+    public double[] adjustFleeSpot(double[] spot) {
+        return spot;
+    }
+
+    /** Moves a spot straight down to just above the bottom of the water. */
+    protected double[] spotNearBottom(double[] spot) {
+        int x = MathHelper.floor_double(spot[0]);
+        int y = MathHelper.floor_double(spot[1]);
+        int z = MathHelper.floor_double(spot[2]);
+        while (y > 1 && isWaterAt(x + 0.5D, y - 1, z + 0.5D)) {
+            --y;
+        }
+        spot[1] = y + 0.1D;
+        return spot;
+    }
+
+    /** Moves a spot straight up to just under the water surface (the top of the body at the surface). */
+    protected double[] spotNearSurface(double[] spot) {
+        int x = MathHelper.floor_double(spot[0]);
+        int y = MathHelper.floor_double(spot[1]);
+        int z = MathHelper.floor_double(spot[2]);
+        while (y < 255 && isWaterAt(x + 0.5D, y + 1, z + 0.5D)) {
+            ++y;
+        }
+        spot[1] = y + 1.0D - this.height - 0.05D;
+        return spot;
+    }
+
     // ---------------------------------------------------------------- basics
 
     @Override

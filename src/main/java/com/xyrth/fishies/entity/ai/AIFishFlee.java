@@ -37,7 +37,8 @@ public class AIFishFlee extends EntityAIBase {
 
     private EntityLivingBase findThreat() {
         EntityLivingBase attacker = this.fish.getAITarget();
-        if (attacker != null && attacker.isEntityAlive() && this.fish.ticksExisted - this.fish.func_142015_aE() < 100) {
+        if (attacker != null && attacker.isEntityAlive()
+            && this.fish.ticksExisted - this.fish.func_142015_aE() < 100) {
             return attacker;
         }
 
@@ -100,6 +101,7 @@ public class AIFishFlee extends EntityAIBase {
         }
 
         if (spot != null) {
+            spot = this.fish.adjustFleeSpot(spot);
             this.fish.setSwimTarget(this, spot[0], spot[1], spot[2], this.acceleration);
         }
     }

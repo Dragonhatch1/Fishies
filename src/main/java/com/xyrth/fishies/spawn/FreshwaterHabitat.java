@@ -132,6 +132,55 @@ public final class FreshwaterHabitat {
         return new Lake(climate, jungle, surfaceWater < POND_MAX_SURFACE, depth);
     }
 
+    /** How far from a river to look at the land around it, to decide the river's climate. */
+    private static final int RIVER_CLIMATE_DISTANCE = 24;
+
+    /**
+     * Climate of the river at this spot. Vanilla rivers are all just "River", so this looks at the land around the
+     * river (8 directions, {@link #RIVER_CLIMATE_DISTANCE} blocks out) and goes by the most common land climate: a river
+     * through jungle or savanna is warm, through taiga or snow is cold. Snowy rivers are always cold, swamps always warm,
+     * and rivers from biome mods that are already tagged hot or cold use that.
+     */
+    public static Climate getRiverClimate(World world, int x, int z) {
+        BiomeGenBase here = world.getBiomeGenForCoords(x, z);
+        if (here != null) {
+            if (is(here, Type.SNOWY) || is(here, Type.COLD)) {
+                return Climate.COLD;
+            }
+            if (is(here, Type.SWAMP) || is(here, Type.HOT) || is(here, Type.JUNGLE)) {
+                return Climate.WARM;
+            }
+        }
+
+        int cold = 0;
+        int warm = 0;
+        int temperate = 0;
+        int d = RIVER_CLIMATE_DISTANCE;
+        int[][] offsets = { { d, 0 }, { -d, 0 }, { 0, d }, { 0, -d }, { d, d }, { d, -d }, { -d, d }, { -d, -d } };
+        for (int[] offset : offsets) {
+            BiomeGenBase biome = world.getBiomeGenForCoords(x + offset[0], z + offset[1]);
+            if (biome == null || isRiverBiome(biome)) {
+                continue;
+            }
+            Climate climate = getLakeClimate(biome);
+            if (climate == Climate.COLD) {
+                ++cold;
+            } else if (climate == Climate.WARM) {
+                ++warm;
+            } else if (climate == Climate.TEMPERATE) {
+                ++temperate;
+            }
+        }
+
+        if (cold > warm && cold > temperate) {
+            return Climate.COLD;
+        }
+        if (warm > cold && warm > temperate) {
+            return Climate.WARM;
+        }
+        return Climate.TEMPERATE;
+    }
+
     /**
      * Lake climate for a biome, or null for biomes that get no lake fish (oceans, beaches, deserts, mesas, mushroom
      * islands, wastelands, the Nether and the End).

@@ -6,18 +6,25 @@ import java.util.List;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.common.util.EnumHelper;
 import net.minecraftforge.event.world.WorldEvent;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
 import com.xyrth.fishies.Config;
+import com.xyrth.fishies.entity.EntityAlligatorGar;
+import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityFreshwaterDrum;
+import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
@@ -26,15 +33,12 @@ import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-
 /**
  * Spawn rules for Fishies creatures.
  *
  * <p>
  * <b>Rivers</b> (river and swamp biomes) are kept stocked by {@link RiverTopUpSpawner}, which uses
- * {@link #getRiverSpawns} to pick species: salmon and trout in any river; catfish and crawfish in non-snowy rivers and
- * swamps.
+ * {@link #getRiverSpawns} to pick species.
  *
  * <p>
  * <b>Lakes</b> (open-sky water in other land biomes, see {@link FreshwaterHabitat}) use Minecraft's normal random
@@ -74,14 +78,30 @@ public class FreshwaterSpawning {
 
     // ---------------------------------------------------------------- rivers
 
-    /** The river species that can live in this biome, with their weights and group sizes. */
-    public static List<BiomeGenBase.SpawnListEntry> getRiverSpawns(BiomeGenBase biome) {
+    /**
+     * The river species that can live at this spot, with their weights and group sizes. River climate comes from the
+     * land around the river (see {@link FreshwaterHabitat#getRiverClimate}).
+     * <ul>
+     * <li>Any river: salmon, trout</li>
+     * <li>Non-snowy rivers and swamps: catfish, crawfish</li>
+     * <li>Temperate rivers: American shad (groups of 4-6)</li>
+     * <li>Temperate and warm rivers and swamps: freshwater drum</li>
+     * <li>Temperate and cold rivers: the rare lake sturgeon (about 1 in 20 spawns there)</li>
+     * <li>Warm rivers and swamps: the rare alligator gar (about 1 in 20 spawns there)</li>
+     * </ul>
+     */
+    public static List<BiomeGenBase.SpawnListEntry> getRiverSpawns(World world, int x, int z) {
         List<BiomeGenBase.SpawnListEntry> list = new ArrayList<BiomeGenBase.SpawnListEntry>();
+        BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
+        if (biome == null) {
+            return list;
+        }
 
         boolean river = BiomeDictionary.isBiomeOfType(biome, Type.RIVER);
         boolean swamp = BiomeDictionary.isBiomeOfType(biome, Type.SWAMP);
         boolean snowy = BiomeDictionary.isBiomeOfType(biome, Type.SNOWY);
         boolean warmFreshwater = (river && !snowy) || swamp;
+        FreshwaterHabitat.Climate climate = FreshwaterHabitat.getRiverClimate(world, x, z);
 
         if (river) {
             add(list, EntitySalmon.class, Config.salmonWeight, 2, 4);
@@ -91,7 +111,32 @@ public class FreshwaterSpawning {
             add(list, EntityCatfish.class, Config.catfishWeight, 1, 2);
             add(list, EntityCrawfish.class, Config.crawfishWeight, 1, 3);
         }
+        if (river && !swamp && climate == FreshwaterHabitat.Climate.TEMPERATE) {
+            add(list, EntityAmericanShad.class, Config.americanShadWeight, 4, 6);
+        }
+        if ((river || swamp) && climate != FreshwaterHabitat.Climate.COLD) {
+            add(list, EntityFreshwaterDrum.class, Config.freshwaterDrumWeight, 1, 3);
+        }
+
+        // The two big rare fish: weighted to be about 1 in RARE_RIVER_FISH_ONE_IN of the spawns where they live.
+        if (river && !swamp && climate != FreshwaterHabitat.Climate.WARM) {
+            add(list, EntityLakeSturgeon.class, rareWeight(list), 1, 1);
+        }
+        if ((river || swamp) && climate == FreshwaterHabitat.Climate.WARM) {
+            add(list, EntityAlligatorGar.class, rareWeight(list), 1, 1);
+        }
         return list;
+    }
+
+    /** About 1 in this many river spawns, where they live, is a lake sturgeon or alligator gar. Fixed on purpose. */
+    private static final int RARE_RIVER_FISH_ONE_IN = 20;
+
+    private static int rareWeight(List<BiomeGenBase.SpawnListEntry> list) {
+        int total = 0;
+        for (BiomeGenBase.SpawnListEntry entry : list) {
+            total += entry.itemWeight;
+        }
+        return Math.max(1, Math.round(total / (float) (RARE_RIVER_FISH_ONE_IN - 1)));
     }
 
     // ---------------------------------------------------------------- lakes

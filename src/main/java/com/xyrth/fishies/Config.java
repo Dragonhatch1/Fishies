@@ -33,6 +33,8 @@ public class Config {
     public static int northernPikeWeight = 5;
     public static int walleyeWeight = 8;
     public static int peacockBassWeight = 10;
+    public static int americanShadWeight = 8;
+    public static int freshwaterDrumWeight = 6;
 
     public static void synchronizeConfiguration(File configFile) {
         Configuration configuration = new Configuration(configFile);
@@ -69,6 +71,8 @@ public class Config {
         northernPikeWeight = weight(configuration, "northernPikeWeight", northernPikeWeight, "Northern Pike");
         walleyeWeight = weight(configuration, "walleyeWeight", walleyeWeight, "Walleye");
         peacockBassWeight = weight(configuration, "peacockBassWeight", peacockBassWeight, "Peacock Bass");
+        americanShadWeight = weight(configuration, "americanShadWeight", americanShadWeight, "American Shad");
+        freshwaterDrumWeight = weight(configuration, "freshwaterDrumWeight", freshwaterDrumWeight, "Freshwater Drum");
 
         if (configuration.hasChanged()) {
             configuration.save();

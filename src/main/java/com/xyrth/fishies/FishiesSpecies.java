@@ -2,11 +2,15 @@ package com.xyrth.fishies;
 
 import net.minecraft.entity.EntityLiving;
 
+import com.xyrth.fishies.entity.EntityAlligatorGar;
+import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityFreshwaterDrum;
+import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
@@ -32,7 +36,11 @@ public enum FishiesSpecies {
     NORTHERN_PIKE(EntityNorthernPike.class, "NorthernPike", 0x3E5A30, 0xD8D8A0),
     WALLEYE(EntityWalleye.class, "Walleye", 0xA8954A, 0xE8E0B0),
     PEACOCK_BASS(EntityPeacockBass.class, "PeacockBass", 0xC9C84A, 0xE0662A),
-    ARAPAIMA(EntityArapaima.class, "Arapaima", 0x5E6A5A, 0xA8322A);
+    ARAPAIMA(EntityArapaima.class, "Arapaima", 0x5E6A5A, 0xA8322A),
+    AMERICAN_SHAD(EntityAmericanShad.class, "AmericanShad", 0xC8D0D4, 0x3E5A5E),
+    FRESHWATER_DRUM(EntityFreshwaterDrum.class, "FreshwaterDrum", 0xA8A8A0, 0x5E5E58),
+    LAKE_STURGEON(EntityLakeSturgeon.class, "LakeSturgeon", 0x5A5246, 0xC8BFA8),
+    ALLIGATOR_GAR(EntityAlligatorGar.class, "AlligatorGar", 0x5E5A3A, 0x2E2A1E);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */
