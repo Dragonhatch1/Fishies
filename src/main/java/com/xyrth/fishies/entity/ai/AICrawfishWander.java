@@ -3,19 +3,19 @@ package com.xyrth.fishies.entity.ai;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.util.MathHelper;
 
-import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityCrustacean;
 
 /** Slowly potters around the riverbed, mostly staying in water, with long pauses. */
 public class AICrawfishWander extends EntityAIBase {
 
-    private final EntityCrawfish crawfish;
+    private final EntityCrustacean crawfish;
     private final double speed;
     private double targetX;
     private double targetY;
     private double targetZ;
     private int timeLeft;
 
-    public AICrawfishWander(EntityCrawfish crawfish, double speed) {
+    public AICrawfishWander(EntityCrustacean crawfish, double speed) {
         this.crawfish = crawfish;
         this.speed = speed;
         this.setMutexBits(1);

@@ -10,11 +10,16 @@ import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
+import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
+import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
+import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntitySalmon;
+import com.xyrth.fishies.entity.EntitySignalCrayfish;
+import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
@@ -40,7 +45,12 @@ public enum FishiesSpecies {
     AMERICAN_SHAD(EntityAmericanShad.class, "AmericanShad", 0xC8D0D4, 0x3E5A5E),
     FRESHWATER_DRUM(EntityFreshwaterDrum.class, "FreshwaterDrum", 0xA8A8A0, 0x5E5E58),
     LAKE_STURGEON(EntityLakeSturgeon.class, "LakeSturgeon", 0x5A5246, 0xC8BFA8),
-    ALLIGATOR_GAR(EntityAlligatorGar.class, "AlligatorGar", 0x5E5A3A, 0x2E2A1E);
+    ALLIGATOR_GAR(EntityAlligatorGar.class, "AlligatorGar", 0x5E5A3A, 0x2E2A1E),
+    MITTEN_CRAB(EntityMittenCrab.class, "MittenCrab", 0x5E5230, 0x3A2A18),
+    GIANT_RIVER_PRAWN(EntityGiantRiverPrawn.class, "GiantRiverPrawn", 0x8E9EA4, 0x2E6FD0),
+    TADPOLE_SHRIMP(EntityTadpoleShrimp.class, "TadpoleShrimp", 0x6E6A3A, 0xC8A070),
+    SIGNAL_CRAYFISH(EntitySignalCrayfish.class, "SignalCrayfish", 0x4E5660, 0xE8F0EC),
+    GLASS_SHRIMP(EntityGlassShrimp.class, "GlassShrimp", 0xD8E8E8, 0xE08C46);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

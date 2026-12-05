@@ -22,11 +22,37 @@ public class RenderSwimmingFish extends RenderLiving {
 
     private final ResourceLocation texture;
     private final float scale;
+    private final boolean translucent;
 
     public RenderSwimmingFish(ModelBase model, String textureName, float scale) {
+        this(model, textureName, scale, false);
+    }
+
+    /** @param translucent draw see-through (uses the texture's alpha), for the glass shrimp */
+    public RenderSwimmingFish(ModelBase model, String textureName, float scale, boolean translucent) {
         super(model, 0.3F * scale);
         this.texture = new ResourceLocation(Fishies.MODID, "textures/entity/" + textureName + ".png");
         this.scale = scale;
+        this.translucent = translucent;
+    }
+
+    /** See-through species are drawn with blending, the same way vanilla draws invisible-but-visible mobs. */
+    @Override
+    protected void renderModel(EntityLivingBase entity, float limbSwing, float limbSwingAmount, float ageInTicks,
+        float headYaw, float headPitch, float scale) {
+        if (!this.translucent || entity.isInvisible()) {
+            super.renderModel(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch, scale);
+            return;
+        }
+        this.bindEntityTexture(entity);
+        GL11.glDepthMask(false);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glAlphaFunc(GL11.GL_GREATER, 0.003921569F);
+        this.mainModel.render(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch, scale);
+        GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glDepthMask(true);
     }
 
     /**
@@ -78,8 +104,7 @@ public class RenderSwimmingFish extends RenderLiving {
         GL11.glTranslatef(0.0F, pivot, 0.0F);
 
         if (fish.deathTime > 0) {
-            float progress = MathHelper
-                .sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
+            float progress = MathHelper.sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
             GL11.glRotatef(progress * 180.0F, 0.0F, 0.0F, 1.0F);
         } else if (!fish.isInWater() && fish.onGround) {
             // Beached: lie on its side. (Mid-jump fish stay upright.)

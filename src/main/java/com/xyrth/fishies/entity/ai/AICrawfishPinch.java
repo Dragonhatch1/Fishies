@@ -3,7 +3,7 @@ package com.xyrth.fishies.entity.ai;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAIBase;
 
-import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityCrustacean;
 
 /**
  * Neutral behavior: if something hurts the crawfish, it scuttles after the attacker for a few seconds and pinches it
@@ -11,12 +11,12 @@ import com.xyrth.fishies.entity.EntityCrawfish;
  */
 public class AICrawfishPinch extends EntityAIBase {
 
-    private final EntityCrawfish crawfish;
+    private final EntityCrustacean crawfish;
     private final double speed;
     private EntityLivingBase target;
     private int cooldown;
 
-    public AICrawfishPinch(EntityCrawfish crawfish, double speed) {
+    public AICrawfishPinch(EntityCrustacean crawfish, double speed) {
         this.crawfish = crawfish;
         this.speed = speed;
         this.setMutexBits(3);

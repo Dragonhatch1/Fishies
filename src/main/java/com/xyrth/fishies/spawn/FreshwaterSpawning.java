@@ -13,6 +13,8 @@ import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.common.util.EnumHelper;
 import net.minecraftforge.event.world.WorldEvent;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
@@ -22,16 +24,19 @@ import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
+import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
+import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
+import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntitySalmon;
+import com.xyrth.fishies.entity.EntitySignalCrayfish;
+import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
-
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
  * Spawn rules for Fishies creatures.
@@ -46,10 +51,12 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
  * vanilla categories, so the lake list is built on the spot from Forge's biome dictionary, which covers biomes from
  * other mods as well. By climate (small ponds only get the fish marked "pond"):
  * <ul>
- * <li>Cold: yellow perch (pond), walleye, northern pike, trout</li>
- * <li>Temperate: bluegill (pond), yellow perch (pond), crawfish (pond), largemouth bass, carp, catfish</li>
- * <li>Warm: bluegill (pond), crawfish (pond), peacock bass, catfish; plus the rare arapaima in jungle lakes at least 3
- * blocks deep (about 1 in 20 spawns there)</li>
+ * <li>Cold: yellow perch (pond), signal crayfish (pond), walleye, northern pike, trout</li>
+ * <li>Temperate: bluegill (pond), yellow perch (pond), crawfish (pond), glass shrimp (pond), largemouth bass, carp,
+ * catfish, mitten crab; the rare tadpole shrimp in ponds only (about 1 in 20 spawns there)</li>
+ * <li>Warm: bluegill (pond), crawfish (pond), glass shrimp (pond), peacock bass, catfish, giant river prawn; the rare
+ * tadpole shrimp in ponds only; the rare arapaima in jungle lakes at least 3 blocks deep (about 1 in 20 spawns
+ * there)</li>
  * </ul>
  */
 public class FreshwaterSpawning {
@@ -88,6 +95,9 @@ public class FreshwaterSpawning {
      * <li>Temperate and warm rivers and swamps: freshwater drum</li>
      * <li>Temperate and cold rivers: the rare lake sturgeon (about 1 in 20 spawns there)</li>
      * <li>Warm rivers and swamps: the rare alligator gar (about 1 in 20 spawns there)</li>
+     * <li>Temperate rivers: Chinese mitten crab (groups of 2-4)</li>
+     * <li>Warm rivers and swamps: giant river prawn</li>
+     * <li>Cold rivers: signal crayfish</li>
      * </ul>
      */
     public static List<BiomeGenBase.SpawnListEntry> getRiverSpawns(World world, int x, int z) {
@@ -118,6 +128,16 @@ public class FreshwaterSpawning {
             add(list, EntityFreshwaterDrum.class, Config.freshwaterDrumWeight, 1, 3);
         }
 
+        if (river && !swamp && climate == FreshwaterHabitat.Climate.TEMPERATE) {
+            add(list, EntityMittenCrab.class, Config.mittenCrabWeight, 2, 4);
+        }
+        if ((river || swamp) && climate == FreshwaterHabitat.Climate.WARM) {
+            add(list, EntityGiantRiverPrawn.class, Config.giantRiverPrawnWeight, 1, 2);
+        }
+        if (river && climate == FreshwaterHabitat.Climate.COLD) {
+            add(list, EntitySignalCrayfish.class, Config.signalCrayfishWeight, 1, 3);
+        }
+
         // The two big rare fish: weighted to be about 1 in RARE_RIVER_FISH_ONE_IN of the spawns where they live.
         if (river && !swamp && climate != FreshwaterHabitat.Climate.WARM) {
             add(list, EntityLakeSturgeon.class, rareWeight(list), 1, 1);
@@ -128,9 +148,13 @@ public class FreshwaterSpawning {
         return list;
     }
 
-    /** About 1 in this many river spawns, where they live, is a lake sturgeon or alligator gar. Fixed on purpose. */
+    /**
+     * About 1 in this many spawns, where they live, is a lake sturgeon, alligator gar or tadpole shrimp. Fixed on
+     * purpose.
+     */
     private static final int RARE_RIVER_FISH_ONE_IN = 20;
 
+    /** A spawn weight that makes something about 1 in RARE_RIVER_FISH_ONE_IN of the spawns in this list. */
     private static int rareWeight(List<BiomeGenBase.SpawnListEntry> list) {
         int total = 0;
         for (BiomeGenBase.SpawnListEntry entry : list) {
@@ -151,6 +175,7 @@ public class FreshwaterSpawning {
         switch (lake.climate) {
             case COLD:
                 add(list, EntityYellowPerch.class, Config.yellowPerchWeight, 2, 4);
+                add(list, EntitySignalCrayfish.class, Config.signalCrayfishWeight, 1, 3);
                 if (!lake.pond) {
                     add(list, EntityWalleye.class, Config.walleyeWeight, 1, 3);
                     add(list, EntityNorthernPike.class, Config.northernPikeWeight, 1, 1);
@@ -162,19 +187,27 @@ public class FreshwaterSpawning {
                 add(list, EntityBluegill.class, Config.bluegillWeight, 3, 5);
                 add(list, EntityYellowPerch.class, Config.yellowPerchWeight, 2, 4);
                 add(list, EntityCrawfish.class, Config.crawfishWeight, 1, 3);
+                add(list, EntityGlassShrimp.class, Config.glassShrimpWeight, 4, 8);
                 if (!lake.pond) {
                     add(list, EntityLargemouthBass.class, Config.largemouthBassWeight, 1, 3);
                     add(list, EntityCarp.class, Config.carpWeight, 1, 2);
                     add(list, EntityCatfish.class, Config.catfishWeight, 1, 2);
+                    add(list, EntityMittenCrab.class, Config.mittenCrabWeight, 2, 4);
+                } else {
+                    add(list, EntityTadpoleShrimp.class, rareWeight(list), 1, 2);
                 }
                 break;
 
             case WARM:
                 add(list, EntityBluegill.class, Config.bluegillWeight, 3, 5);
                 add(list, EntityCrawfish.class, Config.crawfishWeight, 1, 3);
-                if (!lake.pond) {
+                add(list, EntityGlassShrimp.class, Config.glassShrimpWeight, 4, 8);
+                if (lake.pond) {
+                    add(list, EntityTadpoleShrimp.class, rareWeight(list), 1, 2);
+                } else {
                     add(list, EntityPeacockBass.class, Config.peacockBassWeight, 1, 3);
                     add(list, EntityCatfish.class, Config.catfishWeight, 1, 2);
+                    add(list, EntityGiantRiverPrawn.class, Config.giantRiverPrawnWeight, 1, 2);
 
                     if (lake.jungle && lake.depth >= ARAPAIMA_MIN_DEPTH) {
                         // Weighted so it's about 1 in ARAPAIMA_ONE_IN of the spawns here, whatever the other weights.

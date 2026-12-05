@@ -1,22 +1,26 @@
 package com.xyrth.fishies.entity.ai;
 
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MathHelper;
 
-import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityCrustacean;
 
 /**
  * Backs away from players who come close (sneaking players can get twice as close). The range and speed come from the
- * crawfish, so blue crawfish notice you sooner and back away faster.
+ * crawfish, so blue crawfish notice you sooner and back away faster. Species that don't pinch also run (faster and
+ * further) from anything that hurts them.
  */
 public class AICrawfishFlee extends EntityAIBase {
 
-    private final EntityCrawfish crawfish;
+    private final EntityCrustacean crawfish;
     private final double speed;
-    private EntityPlayer threat;
+    private EntityLivingBase threat;
+    /** True while running from something that hurt it (non-pinching species only): runs faster and further. */
+    private boolean panicked;
 
-    public AICrawfishFlee(EntityCrawfish crawfish, double speed) {
+    public AICrawfishFlee(EntityCrustacean crawfish, double speed) {
         this.crawfish = crawfish;
         this.speed = speed;
         this.setMutexBits(1);
@@ -24,6 +28,17 @@ public class AICrawfishFlee extends EntityAIBase {
 
     @Override
     public boolean shouldExecute() {
+        // Species that don't pinch back run from whatever just hurt them.
+        if (!this.crawfish.canPinch()) {
+            EntityLivingBase attacker = this.crawfish.getAITarget();
+            if (attacker != null && attacker.isEntityAlive()
+                && this.crawfish.ticksExisted - this.crawfish.func_142015_aE() < 100) {
+                this.threat = attacker;
+                this.panicked = true;
+                return true;
+            }
+        }
+
         double range = this.crawfish.getFleeRange();
         EntityPlayer player = this.crawfish.worldObj.getClosestPlayerToEntity(this.crawfish, range);
         if (player == null) {
@@ -33,13 +48,16 @@ public class AICrawfishFlee extends EntityAIBase {
             return false;
         }
         this.threat = player;
+        this.panicked = false;
         return true;
     }
 
     @Override
     public boolean continueExecuting() {
+        double range = this.panicked ? Math.max(8.0D, this.crawfish.getFleeRange() * 2.0D)
+            : this.crawfish.getFleeRange() * 1.5D;
         return this.threat != null && this.threat.isEntityAlive()
-            && this.crawfish.getDistanceToEntity(this.threat) < this.crawfish.getFleeRange() * 1.5D;
+            && this.crawfish.getDistanceToEntity(this.threat) < range;
     }
 
     @Override
@@ -57,7 +75,7 @@ public class AICrawfishFlee extends EntityAIBase {
                 this.crawfish.posX + dx / length * 3.0D,
                 this.crawfish.posY,
                 this.crawfish.posZ + dz / length * 3.0D,
-                this.speed * this.crawfish.getFleeSpeedMultiplier());
+                this.speed * this.crawfish.getFleeSpeedMultiplier() * (this.panicked ? 1.5D : 1.0D));
     }
 
     @Override

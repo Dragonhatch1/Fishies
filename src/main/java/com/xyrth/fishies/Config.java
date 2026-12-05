@@ -35,6 +35,10 @@ public class Config {
     public static int peacockBassWeight = 10;
     public static int americanShadWeight = 8;
     public static int freshwaterDrumWeight = 6;
+    public static int mittenCrabWeight = 8;
+    public static int giantRiverPrawnWeight = 6;
+    public static int signalCrayfishWeight = 8;
+    public static int glassShrimpWeight = 8;
 
     public static void synchronizeConfiguration(File configFile) {
         Configuration configuration = new Configuration(configFile);
@@ -73,6 +77,10 @@ public class Config {
         peacockBassWeight = weight(configuration, "peacockBassWeight", peacockBassWeight, "Peacock Bass");
         americanShadWeight = weight(configuration, "americanShadWeight", americanShadWeight, "American Shad");
         freshwaterDrumWeight = weight(configuration, "freshwaterDrumWeight", freshwaterDrumWeight, "Freshwater Drum");
+        mittenCrabWeight = weight(configuration, "mittenCrabWeight", mittenCrabWeight, "Chinese Mitten Crab");
+        giantRiverPrawnWeight = weight(configuration, "giantRiverPrawnWeight", giantRiverPrawnWeight, "Giant River Prawn");
+        signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
+        glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
 
         if (configuration.hasChanged()) {
             configuration.save();
