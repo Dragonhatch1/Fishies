@@ -46,6 +46,12 @@ public class EntityNorthernPike extends EntitySwimmingFish {
         return 2;
     }
 
+    /** Barely sways while lurking. */
+    @Override
+    public double getIdleDriftStrength() {
+        return 0.25D;
+    }
+
     /** Holds still much longer than other fish between moves. */
     @Override
     public int getWanderChance() {

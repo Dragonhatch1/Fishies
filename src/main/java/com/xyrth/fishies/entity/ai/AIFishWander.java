@@ -22,11 +22,12 @@ public class AIFishWander extends EntityAIBase {
 
     @Override
     public boolean shouldExecute() {
-        // By default about once every 3 seconds on average, so fish spend a good part of their time idling.
-        // Some species (like the pike) wait much longer.
+        // Minecraft only asks idle tasks whether to start every 3 ticks, so the per-tick chance is divided by 3.
+        // By default that's about once every 3 seconds on average; some species (like the pike) wait much longer.
+        int chancePerCheck = Math.max(1, this.fish.getWanderChance() / 3);
         return this.fish.isInWater() && !this.fish.hasSwimTarget()
             && this.fish.getRNG()
-                .nextInt(this.fish.getWanderChance()) == 0;
+                .nextInt(chancePerCheck) == 0;
     }
 
     @Override

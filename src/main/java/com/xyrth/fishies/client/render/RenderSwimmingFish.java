@@ -3,6 +3,7 @@ package com.xyrth.fishies.client.render;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.entity.RenderLiving;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
@@ -25,6 +26,27 @@ public class RenderSwimmingFish extends RenderLiving {
         super(model, 0.3F * scale);
         this.texture = new ResourceLocation(Fishies.MODID, "textures/entity/" + textureName + ".png");
         this.scale = scale;
+    }
+
+    /**
+     * Draws the fish at its smoothed position (see EntitySwimmingFish.smoothX) instead of the raw one, so slow
+     * swimming glides instead of stepping. The shadow and name tag move with it.
+     */
+    @Override
+    public void doRender(EntityLiving entity, double x, double y, double z, float yaw, float partialTicks) {
+        if (entity instanceof EntitySwimmingFish && ((EntitySwimmingFish) entity).hasSmoothPosition()) {
+            EntitySwimmingFish fish = (EntitySwimmingFish) entity;
+            double rawX = fish.lastTickPosX + (fish.posX - fish.lastTickPosX) * partialTicks;
+            double rawY = fish.lastTickPosY + (fish.posY - fish.lastTickPosY) * partialTicks;
+            double rawZ = fish.lastTickPosZ + (fish.posZ - fish.lastTickPosZ) * partialTicks;
+            double smoothX = fish.prevSmoothX + (fish.smoothX - fish.prevSmoothX) * partialTicks;
+            double smoothY = fish.prevSmoothY + (fish.smoothY - fish.prevSmoothY) * partialTicks;
+            double smoothZ = fish.prevSmoothZ + (fish.smoothZ - fish.prevSmoothZ) * partialTicks;
+            x += smoothX - rawX;
+            y += smoothY - rawY;
+            z += smoothZ - rawZ;
+        }
+        super.doRender(entity, x, y, z, yaw, partialTicks);
     }
 
     @Override
@@ -55,8 +77,7 @@ public class RenderSwimmingFish extends RenderLiving {
         GL11.glTranslatef(0.0F, pivot, 0.0F);
 
         if (fish.deathTime > 0) {
-            float progress = MathHelper
-                .sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
+            float progress = MathHelper.sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
             GL11.glRotatef(progress * 180.0F, 0.0F, 0.0F, 1.0F);
         } else if (!fish.isInWater()) {
             GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);

@@ -20,11 +20,11 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.event.ForgeEventFactory;
 
+import com.xyrth.fishies.Config;
+
 import cpw.mods.fml.common.eventhandler.Event.Result;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
-
-import com.xyrth.fishies.Config;
 
 /**
  * Keeps rivers stocked with fish, instead of Minecraft's random spawning.
@@ -176,7 +176,8 @@ public class RiverTopUpSpawner {
 
             // The height map stops just above the water surface (or above ice / lily pads on top of it).
             int surface = world.getHeightValue(x, z) - 1;
-            if (!FreshwaterHabitat.isWater(world, x, surface, z) && FreshwaterHabitat.isWater(world, x, surface - 1, z)) {
+            if (!FreshwaterHabitat.isWater(world, x, surface, z)
+                && FreshwaterHabitat.isWater(world, x, surface - 1, z)) {
                 --surface;
             }
             int y = surface - 1;

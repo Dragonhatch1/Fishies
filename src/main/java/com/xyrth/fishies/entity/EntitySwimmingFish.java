@@ -49,6 +49,37 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
      */
     private byte habitat = FreshwaterHabitat.RIVER;
 
+    /** Slowly wandering direction (radians) for the idle sway, so it curves gently instead of jittering. */
+    private float idleDriftAngle;
+
+    /**
+     * Motion saved at the start of each update. Vanilla zeroes any motion under 0.005 blocks per tick before moving a
+     * mob, which would erase the small, gentle pushes fish use for lazy swimming and idle drift. Movement in water
+     * restores this so slow swimming can build up.
+     */
+    private double savedMotionX;
+    private double savedMotionY;
+    private double savedMotionZ;
+
+    /** Distance moved last tick (smoothed), for the tail animation. */
+    private double lastMoveSpeed;
+
+    /**
+     * Client only: a smoothed copy of the fish's position that glides after the real one. The server only sends fish
+     * positions in small steps every few ticks, which makes slow swimming look jerky; the renderer draws the fish here
+     * instead, and its heading and tail come from this smooth path too.
+     */
+    public double smoothX;
+    public double smoothY;
+    public double smoothZ;
+    public double prevSmoothX;
+    public double prevSmoothY;
+    public double prevSmoothZ;
+    private boolean smoothStarted;
+
+    /** How quickly the smoothed position catches up each tick (0-1). Lower is smoother but lags more. */
+    private static final double SMOOTHING = 0.25D;
+
     public EntitySwimmingFish(World world) {
         super(world);
         this.tasks.addTask(1, new AIFishFlee(this, getFleeAcceleration(), getFleeRange()));
@@ -77,11 +108,19 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     }
 
     /**
-     * How lazy this fish is: each tick it's idle, it has a 1 in this many chance to start swimming somewhere. The
-     * default (60) means it sets off about every 3 seconds. Higher means it holds still longer.
+     * How lazy this fish is, as a 1-in-this-many chance per tick of setting off somewhere while idle (AIFishWander
+     * adjusts for Minecraft checking only every 3 ticks). The default (60) means it sets off about every 3 seconds.
+     * Higher means it holds still longer.
      */
     public int getWanderChance() {
         return 60;
+    }
+
+    /**
+     * How much this fish sways around while idle (1.0 = normal). Lower keeps it stiller, like a lurking pike.
+     */
+    public double getIdleDriftStrength() {
+        return 1.0D;
     }
 
     /**
@@ -292,17 +331,14 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
 
     @Override
     public void onLivingUpdate() {
-        super.onLivingUpdate();
+        this.savedMotionX = this.motionX;
+        this.savedMotionY = this.motionY;
+        this.savedMotionZ = this.motionZ;
+
+        super.onLivingUpdate(); // AI runs here, then moveEntityWithHeading (where swimming happens)
 
         if (!this.worldObj.isRemote) {
-            if (this.isInWater()) {
-                steerTowardTarget();
-
-                // Don't swim up out of the water.
-                if (this.motionY > 0.0D && !isWaterAt(this.posX, this.posY + this.height + 0.1D, this.posZ)) {
-                    this.motionY = -0.01D;
-                }
-            } else if (this.onGround && this.rand.nextInt(10) == 0) {
+            if (!this.isInWater() && this.onGround && this.rand.nextInt(10) == 0) {
                 // Flop around on land.
                 this.motionY = 0.3D;
                 this.motionX += (this.rand.nextFloat() * 2.0F - 1.0F) * 0.15F;
@@ -310,7 +346,61 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
             }
         }
 
+        if (this.worldObj.isRemote) {
+            updateSmoothPosition();
+        }
         updateSwimRotation();
+    }
+
+    /** Client: true once the smoothed position has been set up (it isn't for the first tick after spawning). */
+    public boolean hasSmoothPosition() {
+        return this.smoothStarted;
+    }
+
+    /** Client: ease the drawn position toward the real one. Snaps if it gets far behind (teleports, big pushes). */
+    private void updateSmoothPosition() {
+        if (!this.smoothStarted || Math.abs(this.posX - this.smoothX) + Math.abs(this.posY - this.smoothY)
+            + Math.abs(this.posZ - this.smoothZ) > 3.0D) {
+            this.smoothX = this.prevSmoothX = this.posX;
+            this.smoothY = this.prevSmoothY = this.posY;
+            this.smoothZ = this.prevSmoothZ = this.posZ;
+            this.smoothStarted = true;
+            return;
+        }
+        this.prevSmoothX = this.smoothX;
+        this.prevSmoothY = this.smoothY;
+        this.prevSmoothZ = this.smoothZ;
+        this.smoothX += (this.posX - this.smoothX) * SMOOTHING;
+        this.smoothY += (this.posY - this.smoothY) * SMOOTHING;
+        this.smoothZ += (this.posZ - this.smoothZ) * SMOOTHING;
+    }
+
+    /**
+     * While idle, the fish sways slowly instead of hanging dead still: a gentle push in a direction that curves a
+     * little each tick, plus a slow up-and-down bob. Top speed is only about 0.3 blocks per second.
+     */
+    private void idleDrift() {
+        double strength = getIdleDriftStrength();
+        if (strength <= 0.0D) {
+            return;
+        }
+
+        this.idleDriftAngle += (this.rand.nextFloat() - 0.5F) * 0.2F;
+
+        // About to drift out of the water (toward a bank or a shallow edge)? Turn around instead.
+        double aheadX = this.posX + MathHelper.cos(this.idleDriftAngle) * 0.8D;
+        double aheadZ = this.posZ + MathHelper.sin(this.idleDriftAngle) * 0.8D;
+        if (!isWaterAt(aheadX, this.posY + this.height * 0.5D, aheadZ)) {
+            this.idleDriftAngle += (float) Math.PI;
+            this.motionX *= 0.5D;
+            this.motionZ *= 0.5D;
+            return;
+        }
+
+        double push = 0.0015D * strength;
+        this.motionX += MathHelper.cos(this.idleDriftAngle) * push;
+        this.motionZ += MathHelper.sin(this.idleDriftAngle) * push;
+        this.motionY += MathHelper.sin(this.ticksExisted * 0.05F) * 0.0006D * strength;
     }
 
     private void steerTowardTarget() {
@@ -339,17 +429,35 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         this.prevSwimYaw = this.swimYaw;
         this.prevSwimPitch = this.swimPitch;
 
-        double horizontal = MathHelper.sqrt_double(this.motionX * this.motionX + this.motionZ * this.motionZ);
+        // Use how far it actually moved this tick (on the client, along the smoothed path), not its motion: on the
+        // client, slow motion is cut to zero by vanilla, but the position still updates from the server.
+        double dx;
+        double dy;
+        double dz;
+        if (this.worldObj.isRemote) {
+            dx = this.smoothX - this.prevSmoothX;
+            dy = this.smoothY - this.prevSmoothY;
+            dz = this.smoothZ - this.prevSmoothZ;
+        } else {
+            dx = this.posX - this.prevPosX;
+            dy = this.posY - this.prevPosY;
+            dz = this.posZ - this.prevPosZ;
+        }
+        double horizontal = MathHelper.sqrt_double(dx * dx + dz * dz);
+        double speed = MathHelper.sqrt_double(dx * dx + dy * dy + dz * dz);
+        this.lastMoveSpeed += (speed - this.lastMoveSpeed) * 0.2D;
 
         if (this.isInWater()) {
-            if (horizontal > 0.003D) {
-                float targetYaw = (float) (-Math.atan2(this.motionX, this.motionZ) * 180.0D / Math.PI);
-                this.swimYaw += MathHelper.wrapAngleTo180_float(targetYaw - this.swimYaw) * 0.2F;
+            if (horizontal > 0.002D) {
+                // Turn gently; turn faster when moving faster.
+                float turnRate = (float) Math.min(0.2D, 0.05D + horizontal * 2.0D);
+                float targetYaw = (float) (-Math.atan2(dx, dz) * 180.0D / Math.PI);
+                this.swimYaw += MathHelper.wrapAngleTo180_float(targetYaw - this.swimYaw) * turnRate;
             }
 
-            float targetPitch = (float) (Math.atan2(this.motionY, Math.max(horizontal, 0.01D)) * 180.0D / Math.PI);
+            float targetPitch = (float) (Math.atan2(dy, Math.max(horizontal, 0.01D)) * 180.0D / Math.PI);
             targetPitch = MathHelper.clamp_float(targetPitch, -40.0F, 40.0F);
-            this.swimPitch += (targetPitch - this.swimPitch) * 0.15F;
+            this.swimPitch += (targetPitch - this.swimPitch) * 0.08F;
         } else {
             this.swimPitch += (0.0F - this.swimPitch) * 0.3F;
         }
@@ -364,7 +472,28 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     @Override
     public void moveEntityWithHeading(float strafe, float forward) {
         if (this.isInWater()) {
-            this.moveEntity(this.motionX, this.motionY, this.motionZ);
+            if (!this.worldObj.isRemote) {
+                // Undo vanilla's cutoff of slow motion (see savedMotionX), then swim.
+                this.motionX = this.savedMotionX;
+                this.motionY = this.savedMotionY;
+                this.motionZ = this.savedMotionZ;
+
+                if (this.hasSwimTarget) {
+                    steerTowardTarget();
+                } else {
+                    idleDrift();
+                }
+
+                // Don't swim up out of the water.
+                if (this.motionY > 0.0D && !isWaterAt(this.posX, this.posY + this.height + 0.1D, this.posZ)) {
+                    this.motionY = -0.01D;
+                }
+            }
+            if (!this.worldObj.isRemote) {
+                this.moveEntity(this.motionX, this.motionY, this.motionZ);
+            }
+            // On the client the position comes only from the server (and is smoothed for drawing); moving it here too
+            // would fight those updates and cause jitter.
             this.motionX *= 0.9D;
             this.motionY *= 0.9D;
             this.motionZ *= 0.9D;
@@ -375,8 +504,6 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
 
     /** How fast the fish is moving, for the tail animation (0 = still, about 1 = full speed). */
     public float getSwimSpeedForAnimation(float partialTicks) {
-        double speed = MathHelper.sqrt_double(this.motionX * this.motionX + this.motionY * this.motionY
-            + this.motionZ * this.motionZ);
-        return (float) Math.min(1.0D, speed / 0.2D);
+        return (float) Math.min(1.0D, this.lastMoveSpeed / 0.2D);
     }
 }
