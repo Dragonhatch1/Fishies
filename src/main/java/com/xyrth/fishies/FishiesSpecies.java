@@ -2,10 +2,18 @@ package com.xyrth.fishies;
 
 import net.minecraft.entity.EntityLiving;
 
+import com.xyrth.fishies.entity.EntityArapaima;
+import com.xyrth.fishies.entity.EntityBluegill;
+import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityLargemouthBass;
+import com.xyrth.fishies.entity.EntityNorthernPike;
+import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntityTrout;
+import com.xyrth.fishies.entity.EntityWalleye;
+import com.xyrth.fishies.entity.EntityYellowPerch;
 
 /**
  * Every Fishies creature. The order sets each one's entity ID and spawn egg damage value, so only add new entries at
@@ -16,7 +24,15 @@ public enum FishiesSpecies {
     SALMON(EntitySalmon.class, "Salmon", 0xA8B4BC, 0xE07A5F),
     TROUT(EntityTrout.class, "Trout", 0x7C8A4E, 0xD98C9A),
     CATFISH(EntityCatfish.class, "Catfish", 0x4A4038, 0xC9B79C),
-    CRAWFISH(EntityCrawfish.class, "Crawfish", 0x8E2F1E, 0xD9653B);
+    CRAWFISH(EntityCrawfish.class, "Crawfish", 0x8E2F1E, 0xD9653B),
+    LARGEMOUTH_BASS(EntityLargemouthBass.class, "LargemouthBass", 0x4E6B32, 0x2B3A1E),
+    BLUEGILL(EntityBluegill.class, "Bluegill", 0x4A6A7A, 0xE0A040),
+    YELLOW_PERCH(EntityYellowPerch.class, "YellowPerch", 0xD8C23A, 0x3A3A1A),
+    CARP(EntityCarp.class, "Carp", 0xB8903A, 0x6E5A2E),
+    NORTHERN_PIKE(EntityNorthernPike.class, "NorthernPike", 0x3E5A30, 0xD8D8A0),
+    WALLEYE(EntityWalleye.class, "Walleye", 0xA8954A, 0xE8E0B0),
+    PEACOCK_BASS(EntityPeacockBass.class, "PeacockBass", 0xC9C84A, 0xE0662A),
+    ARAPAIMA(EntityArapaima.class, "Arapaima", 0x5E6A5A, 0xA8322A);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

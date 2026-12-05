@@ -19,12 +19,12 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
 import com.xyrth.fishies.Fishies;
 import com.xyrth.fishies.FishiesSpecies;
 import com.xyrth.fishies.entity.EntityCrawfish;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * One spawn egg item for all Fishies creatures; the damage value picks the creature (see {@link FishiesSpecies}). It

@@ -7,10 +7,10 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 
+import com.xyrth.fishies.entity.EntityCrawfish;
+
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
-
-import com.xyrth.fishies.entity.EntityCrawfish;
 
 /**
  * Plays the blue crawfish sound for any blue crawfish the player is within hearing range of. The sound plays once,

@@ -1,19 +1,31 @@
 package com.xyrth.fishies;
 
-import cpw.mods.fml.client.registry.RenderingRegistry;
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-
+import com.xyrth.fishies.client.model.ModelArapaima;
+import com.xyrth.fishies.client.model.ModelCarp;
 import com.xyrth.fishies.client.model.ModelCatfish;
 import com.xyrth.fishies.client.model.ModelCrawfish;
+import com.xyrth.fishies.client.model.ModelPanfish;
+import com.xyrth.fishies.client.model.ModelPike;
 import com.xyrth.fishies.client.model.ModelRiverFish;
 import com.xyrth.fishies.client.render.RenderCrawfish;
 import com.xyrth.fishies.client.render.RenderSwimmingFish;
 import com.xyrth.fishies.client.sound.BlueCrawfishSounds;
+import com.xyrth.fishies.entity.EntityArapaima;
+import com.xyrth.fishies.entity.EntityBluegill;
+import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityLargemouthBass;
+import com.xyrth.fishies.entity.EntityNorthernPike;
+import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntityTrout;
+import com.xyrth.fishies.entity.EntityWalleye;
+import com.xyrth.fishies.entity.EntityYellowPerch;
+
+import cpw.mods.fml.client.registry.RenderingRegistry;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
 
 public class ClientProxy extends CommonProxy {
 
@@ -22,12 +34,40 @@ public class ClientProxy extends CommonProxy {
         super.init(event);
 
         // Salmon and trout share a body shape; each has its own texture and size.
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntitySalmon.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityTrout.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityCatfish.class,
+            new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
+        // Lake fish. Bass, perch, walleye and peacock bass share the salmon/trout body.
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityLargemouthBass.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "largemouth_bass", 0.8F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityYellowPerch.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "yellow_perch", 0.55F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityWalleye.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "walleye", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityPeacockBass.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "peacock_bass", 0.8F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBluegill.class,
+            new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
         RenderingRegistry
-            .registerEntityRenderingHandler(EntitySalmon.class, new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityTrout.class, new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityCatfish.class, new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
+            .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityNorthernPike.class,
+            new RenderSwimmingFish(new ModelPike(), "northern_pike", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityArapaima.class,
+            new RenderSwimmingFish(new ModelArapaima(), "arapaima", 1.0F));
+
         RenderingRegistry.registerEntityRenderingHandler(
             EntityCrawfish.class,
             new RenderCrawfish(new ModelCrawfish(), new ModelCrawfish()));

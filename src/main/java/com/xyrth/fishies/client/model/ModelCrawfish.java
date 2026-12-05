@@ -5,7 +5,9 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
-/** Crawfish: shell, segmented tail with a fan, two claws, six legs and two antennae. Faces north (-z). Texture 64x32. */
+/**
+ * Crawfish: shell, segmented tail with a fan, two claws, six legs and two antennae. Faces north (-z). Texture 64x32.
+ */
 public class ModelCrawfish extends ModelBase {
 
     private final ModelRenderer body;

@@ -22,16 +22,18 @@ public class AIFishWander extends EntityAIBase {
 
     @Override
     public boolean shouldExecute() {
-        // About once every 3 seconds on average, so fish spend a good part of their time idling.
+        // By default about once every 3 seconds on average, so fish spend a good part of their time idling.
+        // Some species (like the pike) wait much longer.
         return this.fish.isInWater() && !this.fish.hasSwimTarget()
             && this.fish.getRNG()
-                .nextInt(60) == 0;
+                .nextInt(this.fish.getWanderChance()) == 0;
     }
 
     @Override
     public void startExecuting() {
         double[] spot = this.fish.findWaterSpot(this.fish.posX, this.fish.posY, this.fish.posZ, 6, 2);
         if (spot != null) {
+            spot = this.fish.adjustWanderSpot(spot);
             this.fish.setSwimTarget(this, spot[0], spot[1], spot[2], this.acceleration);
         }
         this.timeLeft = 200;

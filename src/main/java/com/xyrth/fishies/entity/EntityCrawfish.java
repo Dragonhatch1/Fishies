@@ -3,17 +3,18 @@ package com.xyrth.fishies.entity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
-import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 import com.xyrth.fishies.entity.ai.AICrawfishFlee;
 import com.xyrth.fishies.entity.ai.AICrawfishPinch;
 import com.xyrth.fishies.entity.ai.AICrawfishWander;
+import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
 
 /**
@@ -34,8 +35,10 @@ public class EntityCrawfish extends EntityCreature implements IFreshwaterLife {
     public static final float PINCH_DAMAGE = 1.0F;
 
     /**
-     * Speed multiplier on land. The AI speeds are tuned for walking underwater, where water drag slows everything down a
-     * lot; on land the same speeds would be faster than a zombie. This brings land wandering to a slow crawl and fleeing
+     * Speed multiplier on land. The AI speeds are tuned for walking underwater, where water drag slows everything down
+     * a
+     * lot; on land the same speeds would be faster than a zombie. This brings land wandering to a slow crawl and
+     * fleeing
      * or chasing to about a player's walking speed.
      */
     private static final float LAND_SPEED_FACTOR = 0.16F;
@@ -45,6 +48,12 @@ public class EntityCrawfish extends EntityCreature implements IFreshwaterLife {
 
     /** Data watcher slot for the blue flag, so clients know which texture, glow, sparkles and sound to use. */
     private static final int DATA_BLUE = 16;
+
+    /**
+     * Where this crawfish spawned (river or lake); decides which spawn cap it counts against. Crawfish from saves made
+     * before lakes existed count as river crawfish.
+     */
+    private byte habitat = FreshwaterHabitat.RIVER;
 
     public EntityCrawfish(World world) {
         super(world);
@@ -93,8 +102,11 @@ public class EntityCrawfish extends EntityCreature implements IFreshwaterLife {
     @Override
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData data) {
         data = super.onSpawnWithEgg(data);
-        if (!this.worldObj.isRemote && this.rand.nextInt(BLUE_CHANCE) == 0) {
-            this.setBlue(true);
+        if (!this.worldObj.isRemote) {
+            this.habitat = FreshwaterHabitat.classify(this);
+            if (this.rand.nextInt(BLUE_CHANCE) == 0) {
+                this.setBlue(true);
+            }
         }
         return data;
     }
@@ -103,12 +115,16 @@ public class EntityCrawfish extends EntityCreature implements IFreshwaterLife {
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
         tag.setBoolean("Blue", this.isBlue());
+        tag.setByte("FishiesHabitat", this.habitat);
     }
 
     @Override
     public void readEntityFromNBT(NBTTagCompound tag) {
         super.readEntityFromNBT(tag);
         this.setBlue(tag.getBoolean("Blue"));
+        if (tag.hasKey("FishiesHabitat")) {
+            this.habitat = tag.getByte("FishiesHabitat");
+        }
     }
 
     /** Blue crawfish give off blue sparkles now and then (client side only). */
@@ -165,15 +181,22 @@ public class EntityCrawfish extends EntityCreature implements IFreshwaterLife {
         return 1 + this.worldObj.rand.nextInt(3);
     }
 
-    /** Spawns only in water between y 40 and 64, and not inside another mob. It then sinks to the bottom. */
+    /**
+     * Natural spawns: river water between y 40 and 64, or lake water (any height, open sky), and not inside another
+     * mob. It then sinks to the bottom.
+     */
     @Override
     public boolean getCanSpawnHere() {
-        return this.posY > 40.0D && this.posY < 64.0D
-            && isWaterAt(
-                MathHelper.floor_double(this.posX),
-                MathHelper.floor_double(this.posY),
-                MathHelper.floor_double(this.posZ))
-            && this.worldObj.checkNoEntityCollision(this.boundingBox);
+        return FreshwaterHabitat.canNaturallySpawn(this);
+    }
+
+    /** Counts against the river cap or the lake cap depending on where it spawned, never both. */
+    @Override
+    public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
+        if (FreshwaterHabitat.isFishiesCategory(type)) {
+            return FreshwaterHabitat.countsAs(type, this.habitat);
+        }
+        return super.isCreatureType(type, forSpawnCount);
     }
 
     /**

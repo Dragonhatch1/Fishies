@@ -2,20 +2,24 @@ package com.xyrth.fishies.entity;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityCreature;
+import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 import com.xyrth.fishies.entity.ai.AIFishFlee;
 import com.xyrth.fishies.entity.ai.AIFishWander;
+import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
 
 /**
- * Base class for fish that swim freely in water (salmon, trout, catfish).
+ * Base class for fish that swim freely in water (every Fishies fish; the crawfish walks instead).
  *
  * <p>
  * Minecraft's path-finding doesn't work in water, so fish steer themselves: the AI tasks pick a "swim target" in
@@ -38,6 +42,13 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     /** The AI task that set the current target, so a task only clears its own target. */
     private Object swimTargetOwner;
 
+    /**
+     * Where this fish spawned: {@link FreshwaterHabitat#RIVER}, {@link FreshwaterHabitat#LAKE} or
+     * {@link FreshwaterHabitat#NONE}. Decides which spawn cap it counts against. Fish from saves made before lakes
+     * existed have no saved habitat and count as river fish, which is where they all came from.
+     */
+    private byte habitat = FreshwaterHabitat.RIVER;
+
     public EntitySwimmingFish(World world) {
         super(world);
         this.tasks.addTask(1, new AIFishFlee(this, getFleeAcceleration(), getFleeRange()));
@@ -59,6 +70,27 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
 
     /** The vanilla fish item this drops (raw fish damage value 0 = cod, 1 = salmon). */
     protected abstract int getDropFishType();
+
+    /** How many fish this drops before Looting. Big fish override this. */
+    protected int getDropCount() {
+        return 1;
+    }
+
+    /**
+     * How lazy this fish is: each tick it's idle, it has a 1 in this many chance to start swimming somewhere. The
+     * default (60) means it sets off about every 3 seconds. Higher means it holds still longer.
+     */
+    public int getWanderChance() {
+        return 60;
+    }
+
+    /**
+     * Lets a species change where it wanders to (for example, carp keep to the bottom). The default keeps the spot as
+     * picked.
+     */
+    public double[] adjustWanderSpot(double[] spot) {
+        return spot;
+    }
 
     // ---------------------------------------------------------------- basics
 
@@ -114,21 +146,61 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         return 1 + this.worldObj.rand.nextInt(3);
     }
 
-    /** Drops one raw fish (cooked if it died burning), plus up to one more per Looting level. */
+    /** Drops raw fish (cooked if it died burning): getDropCount(), plus up to one more per Looting level. */
     @Override
     protected void dropFewItems(boolean hitByPlayer, int lootingLevel) {
-        int count = 1 + (lootingLevel > 0 ? this.rand.nextInt(lootingLevel + 1) : 0);
+        int count = getDropCount() + (lootingLevel > 0 ? this.rand.nextInt(lootingLevel + 1) : 0);
         ItemStack drop = this.isBurning() ? new ItemStack(Items.cooked_fished, count, getDropFishType())
             : new ItemStack(Items.fish, count, getDropFishType());
         this.entityDropItem(drop, 0.0F);
     }
 
-    /** Spawns only in water between y 40 and 64 (river and swamp depth), and not inside another mob. */
+    /**
+     * Natural spawns: in river water between y 40 and 64, or in lake water (any height, open sky), and not inside
+     * another mob. Which species can spawn where is decided in FreshwaterSpawning.
+     */
     @Override
     public boolean getCanSpawnHere() {
-        return this.posY > 40.0D && this.posY < 64.0D
-            && isWaterAt(this.posX, this.posY, this.posZ)
-            && this.worldObj.checkNoEntityCollision(this.boundingBox);
+        return FreshwaterHabitat.canNaturallySpawn(this);
+    }
+
+    // ---------------------------------------------------------------- habitat and spawn caps
+
+    /** Called for natural spawns and spawn eggs: remembers whether it's a river or lake fish. */
+    @Override
+    public IEntityLivingData onSpawnWithEgg(IEntityLivingData data) {
+        data = super.onSpawnWithEgg(data);
+        if (!this.worldObj.isRemote) {
+            this.habitat = FreshwaterHabitat.classify(this);
+        }
+        return data;
+    }
+
+    public byte getHabitat() {
+        return this.habitat;
+    }
+
+    /** Counts against the river cap or the lake cap depending on where it spawned, never both. */
+    @Override
+    public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
+        if (FreshwaterHabitat.isFishiesCategory(type)) {
+            return FreshwaterHabitat.countsAs(type, this.habitat);
+        }
+        return super.isCreatureType(type, forSpawnCount);
+    }
+
+    @Override
+    public void writeEntityToNBT(NBTTagCompound tag) {
+        super.writeEntityToNBT(tag);
+        tag.setByte("FishiesHabitat", this.habitat);
+    }
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound tag) {
+        super.readEntityFromNBT(tag);
+        if (tag.hasKey("FishiesHabitat")) {
+            this.habitat = tag.getByte("FishiesHabitat");
+        }
     }
 
     /** Out of water, fish run out of air and take drowning damage, like squid. */
@@ -171,7 +243,8 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     }
 
     public boolean isWaterAt(double x, double y, double z) {
-        return this.worldObj.getBlock(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z))
+        return this.worldObj
+            .getBlock(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z))
             .getMaterial() == Material.water;
     }
 
@@ -302,8 +375,8 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
 
     /** How fast the fish is moving, for the tail animation (0 = still, about 1 = full speed). */
     public float getSwimSpeedForAnimation(float partialTicks) {
-        double speed = MathHelper.sqrt_double(this.motionX * this.motionX + this.motionY * this.motionY
-            + this.motionZ * this.motionZ);
+        double speed = MathHelper
+            .sqrt_double(this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ);
         return (float) Math.min(1.0D, speed / 0.2D);
     }
 }

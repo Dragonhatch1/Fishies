@@ -58,7 +58,8 @@ public class ModelRiverFish extends ModelBase {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw,
         float headPitch, float scale, Entity entity) {
-        float speed = entity instanceof EntitySwimmingFish ? ((EntitySwimmingFish) entity).getSwimSpeedForAnimation(0.0F)
+        float speed = entity instanceof EntitySwimmingFish
+            ? ((EntitySwimmingFish) entity).getSwimSpeedForAnimation(0.0F)
             : 0.0F;
         boolean inWater = entity.isInWater();
 

@@ -55,7 +55,8 @@ public class RenderSwimmingFish extends RenderLiving {
         GL11.glTranslatef(0.0F, pivot, 0.0F);
 
         if (fish.deathTime > 0) {
-            float progress = MathHelper.sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
+            float progress = MathHelper
+                .sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
             GL11.glRotatef(progress * 180.0F, 0.0F, 0.0F, 1.0F);
         } else if (!fish.isInWater()) {
             GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
