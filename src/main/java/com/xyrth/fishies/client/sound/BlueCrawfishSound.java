@@ -11,9 +11,9 @@ import com.xyrth.fishies.Fishies;
 import com.xyrth.fishies.entity.EntityCrawfish;
 
 /**
- * The looping sound of one blue crawfish (assets/fishies/sounds/blue_crawfish.ogg). It follows the crawfish and is
- * silent at {@link #RANGE} blocks away, getting louder until it's full volume right next to it. It stops itself when
- * the crawfish is gone or the player walks out of range; {@link BlueCrawfishSounds} starts it again when they return.
+ * One play of a blue crawfish's sound (assets/fishies/sounds/blue_crawfish.ogg). It follows the crawfish and is silent
+ * at {@link #RANGE} blocks away, getting louder until it's full volume right next to it. It stops itself if the
+ * crawfish is gone or the player walks out of range. {@link BlueCrawfishSounds} decides when to play it again.
  */
 public class BlueCrawfishSound extends MovingSound {
 
@@ -27,8 +27,7 @@ public class BlueCrawfishSound extends MovingSound {
     public BlueCrawfishSound(EntityCrawfish crawfish) {
         super(SOUND);
         this.crawfish = crawfish;
-        this.repeat = true;
-        this.field_147665_h = 0; // repeat delay: loop with no gap
+        this.repeat = false; // BlueCrawfishSounds handles repeating, with a pause in between
         // Volume is worked out from distance below, so turn off Minecraft's own distance fade.
         this.field_147666_i = ISound.AttenuationType.NONE;
         this.volume = volumeForPlayer();
