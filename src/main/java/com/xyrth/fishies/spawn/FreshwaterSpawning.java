@@ -1,5 +1,6 @@
 package com.xyrth.fishies.spawn;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.block.material.Material;
@@ -10,6 +11,8 @@ import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.common.util.EnumHelper;
 import net.minecraftforge.event.world.WorldEvent;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.EntityArapaima;
@@ -25,25 +28,19 @@ import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-
 /**
- * Natural spawning for Fishies creatures.
+ * Spawn rules for Fishies creatures.
  *
  * <p>
- * Fishies has two spawn categories, each with its own cap, so neither competes with squid for vanilla's 5 water-mob
- * slots or with each other:
- * <ul>
- * <li><b>Rivers</b> ({@link #FRESHWATER}): river and swamp biomes.</li>
- * <li><b>Lakes</b> ({@link #LAKE}): open-sky water in other land biomes (see {@link FreshwaterHabitat}).</li>
- * </ul>
- * Vanilla biomes only keep spawn lists for the four vanilla categories, so these lists are built on the spot from
- * Forge's biome dictionary. That covers biomes from other mods as well.
+ * <b>Rivers</b> (river and swamp biomes) are kept stocked by {@link RiverTopUpSpawner}, which uses
+ * {@link #getRiverSpawns} to pick species: salmon and trout in any river; catfish and crawfish in non-snowy rivers and
+ * swamps.
  *
  * <p>
- * Rivers: salmon and trout in any river; catfish and crawfish in non-snowy rivers and swamps.
- * <p>
- * Lakes, by climate (small ponds only get the fish marked "pond"):
+ * <b>Lakes</b> (open-sky water in other land biomes, see {@link FreshwaterHabitat}) use Minecraft's normal random
+ * spawning, in Fishies' own {@link #LAKE} category with its own cap. Vanilla biomes only keep spawn lists for the four
+ * vanilla categories, so the lake list is built on the spot from Forge's biome dictionary, which covers biomes from
+ * other mods as well. By climate (small ponds only get the fish marked "pond"):
  * <ul>
  * <li>Cold: yellow perch (pond), walleye, northern pike, trout</li>
  * <li>Temperate: bluegill (pond), yellow perch (pond), crawfish (pond), largemouth bass, carp, catfish</li>
@@ -53,7 +50,6 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
  */
 public class FreshwaterSpawning {
 
-    public static EnumCreatureType FRESHWATER;
     public static EnumCreatureType LAKE;
 
     /** About 1 in this many spawns in a deep jungle lake is an arapaima. Fixed on purpose: not in the config. */
@@ -62,34 +58,25 @@ public class FreshwaterSpawning {
     private static final int ARAPAIMA_MIN_DEPTH = 3;
 
     public static void createSpawnCategories() {
-        // Same settings as vanilla's water creatures (peaceful, spawns all the time, in water), each with its own cap.
-        // The class argument isn't used for counting: each creature decides which cap it counts against from the
-        // habitat it spawned in (see FreshwaterHabitat.countsAs).
-        FRESHWATER = EnumHelper
-            .addCreatureType("FISHIES_FRESHWATER", IFreshwaterLife.class, Config.spawnCap, Material.water, true, false);
+        // Same settings as vanilla's water creatures (peaceful, spawns all the time, in water), with its own cap.
+        // The class argument isn't used for counting: each creature decides whether it counts from the habitat it
+        // spawned in (see FreshwaterHabitat.countsAs).
         LAKE = EnumHelper
             .addCreatureType("FISHIES_LAKE", IFreshwaterLife.class, Config.lakeSpawnCap, Material.water, true, false);
     }
 
     @SubscribeEvent
     public void onPotentialSpawns(WorldEvent.PotentialSpawns event) {
-        if (event.type == null) {
-            return;
-        }
-        if (event.type == FRESHWATER) {
-            addRiverSpawns(event);
-        } else if (event.type == LAKE) {
+        if (event.type != null && event.type == LAKE) {
             addLakeSpawns(event);
         }
     }
 
     // ---------------------------------------------------------------- rivers
 
-    private static void addRiverSpawns(WorldEvent.PotentialSpawns event) {
-        BiomeGenBase biome = event.world.getBiomeGenForCoords(event.x, event.z);
-        if (biome == null) {
-            return;
-        }
+    /** The river species that can live in this biome, with their weights and group sizes. */
+    public static List<BiomeGenBase.SpawnListEntry> getRiverSpawns(BiomeGenBase biome) {
+        List<BiomeGenBase.SpawnListEntry> list = new ArrayList<BiomeGenBase.SpawnListEntry>();
 
         boolean river = BiomeDictionary.isBiomeOfType(biome, Type.RIVER);
         boolean swamp = BiomeDictionary.isBiomeOfType(biome, Type.SWAMP);
@@ -97,13 +84,14 @@ public class FreshwaterSpawning {
         boolean warmFreshwater = (river && !snowy) || swamp;
 
         if (river) {
-            add(event.list, EntitySalmon.class, Config.salmonWeight, 2, 4);
-            add(event.list, EntityTrout.class, Config.troutWeight, 2, 4);
+            add(list, EntitySalmon.class, Config.salmonWeight, 2, 4);
+            add(list, EntityTrout.class, Config.troutWeight, 2, 4);
         }
         if (warmFreshwater) {
-            add(event.list, EntityCatfish.class, Config.catfishWeight, 1, 2);
-            add(event.list, EntityCrawfish.class, Config.crawfishWeight, 1, 3);
+            add(list, EntityCatfish.class, Config.catfishWeight, 1, 2);
+            add(list, EntityCrawfish.class, Config.crawfishWeight, 1, 3);
         }
+        return list;
     }
 
     // ---------------------------------------------------------------- lakes

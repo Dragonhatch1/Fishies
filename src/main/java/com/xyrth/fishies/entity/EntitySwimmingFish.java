@@ -176,11 +176,12 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         return data;
     }
 
+    @Override
     public byte getHabitat() {
         return this.habitat;
     }
 
-    /** Counts against the river cap or the lake cap depending on where it spawned, never both. */
+    /** Only counts against the lake cap, and only if it spawned in a lake. */
     @Override
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
         if (FreshwaterHabitat.isFishiesCategory(type)) {
@@ -243,8 +244,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     }
 
     public boolean isWaterAt(double x, double y, double z) {
-        return this.worldObj
-            .getBlock(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z))
+        return this.worldObj.getBlock(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z))
             .getMaterial() == Material.water;
     }
 
@@ -375,8 +375,8 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
 
     /** How fast the fish is moving, for the tail animation (0 = still, about 1 = full speed). */
     public float getSwimSpeedForAnimation(float partialTicks) {
-        double speed = MathHelper
-            .sqrt_double(this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ);
+        double speed = MathHelper.sqrt_double(this.motionX * this.motionX + this.motionY * this.motionY
+            + this.motionZ * this.motionZ);
         return (float) Math.min(1.0D, speed / 0.2D);
     }
 }

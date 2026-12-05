@@ -9,12 +9,16 @@ public class Config {
 
     private static final String CATEGORY_SPAWNING = "spawning";
 
-    /**
-     * How many Fishies creatures can exist around each player (same scale as vanilla's caps: squid 5, animals 10).
-     */
-    public static int spawnCap = 20;
+    /** Rivers: how many Fishies creatures the top-up spawner keeps in each river chunk near players. */
+    public static int riverFishPerChunk = 10;
 
-    /** Same as spawnCap, but for lakes and ponds, which have their own separate cap. */
+    /** Rivers: the top-up spawner stops adding fish while this many river creatures are loaded in a world. */
+    public static int riverFishLimit = 200;
+
+    /**
+     * Lakes: how many Fishies lake creatures can exist around each player (same scale as vanilla's caps: squid 5,
+     * animals 10).
+     */
     public static int lakeSpawnCap = 20;
 
     /** Spawn weights. Higher means more common; 0 turns that creature's natural spawning off. */
@@ -33,20 +37,27 @@ public class Config {
     public static void synchronizeConfiguration(File configFile) {
         Configuration configuration = new Configuration(configFile);
 
-        spawnCap = configuration.getInt(
-            "spawnCap",
+        riverFishPerChunk = configuration.getInt(
+            "riverFishPerChunk",
             CATEGORY_SPAWNING,
-            spawnCap,
+            riverFishPerChunk,
             0,
-            100,
-            "How many Fishies river creatures can exist around each player. Vanilla allows 5 squid and 10 land animals.");
+            32,
+            "Rivers: how many Fishies creatures to keep in each river chunk (16x16) near players. 0 turns river spawning off.");
+        riverFishLimit = configuration.getInt(
+            "riverFishLimit",
+            CATEGORY_SPAWNING,
+            riverFishLimit,
+            0,
+            10000,
+            "Rivers: stop adding river fish while this many are loaded in a world (a safety limit for busy servers).");
         lakeSpawnCap = configuration.getInt(
             "lakeSpawnCap",
             CATEGORY_SPAWNING,
             lakeSpawnCap,
             0,
             100,
-            "How many Fishies lake and pond creatures can exist around each player. Separate from spawnCap.");
+            "How many Fishies lake and pond creatures can exist around each player.");
         salmonWeight = weight(configuration, "salmonWeight", salmonWeight, "Salmon");
         troutWeight = weight(configuration, "troutWeight", troutWeight, "Trout");
         catfishWeight = weight(configuration, "catfishWeight", catfishWeight, "Catfish");

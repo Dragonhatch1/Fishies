@@ -35,10 +35,8 @@ public class EntityCrawfish extends EntityCreature implements IFreshwaterLife {
     public static final float PINCH_DAMAGE = 1.0F;
 
     /**
-     * Speed multiplier on land. The AI speeds are tuned for walking underwater, where water drag slows everything down
-     * a
-     * lot; on land the same speeds would be faster than a zombie. This brings land wandering to a slow crawl and
-     * fleeing
+     * Speed multiplier on land. The AI speeds are tuned for walking underwater, where water drag slows everything down a
+     * lot; on land the same speeds would be faster than a zombie. This brings land wandering to a slow crawl and fleeing
      * or chasing to about a player's walking speed.
      */
     private static final float LAND_SPEED_FACTOR = 0.16F;
@@ -190,7 +188,12 @@ public class EntityCrawfish extends EntityCreature implements IFreshwaterLife {
         return FreshwaterHabitat.canNaturallySpawn(this);
     }
 
-    /** Counts against the river cap or the lake cap depending on where it spawned, never both. */
+    @Override
+    public byte getHabitat() {
+        return this.habitat;
+    }
+
+    /** Only counts against the lake cap, and only if it spawned in a lake. */
     @Override
     public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
         if (FreshwaterHabitat.isFishiesCategory(type)) {

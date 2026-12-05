@@ -1,0 +1,243 @@
+package com.xyrth.fishies.spawn;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.World;
+import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraftforge.common.BiomeDictionary;
+import net.minecraftforge.common.BiomeDictionary.Type;
+
+/**
+ * Works out what kind of fresh water a spot is in: a river (river and swamp biomes), a lake (open-sky water in any
+ * other land biome), or neither. Everything here uses Forge's biome dictionary, so it works with vanilla biomes and
+ * with biomes from other mods alike.
+ *
+ * <p>
+ * Each Fishies creature remembers which habitat it spawned in, and only counts against that habitat's spawn cap, so
+ * river and lake creatures don't crowd each other out even when they're the same species.
+ */
+public final class FreshwaterHabitat {
+
+    public static final byte NONE = 0;
+    public static final byte RIVER = 1;
+    public static final byte LAKE = 2;
+
+    public enum Climate {
+        COLD,
+        TEMPERATE,
+        WARM
+    }
+
+    /** Water survey area: a square this many blocks out from the spot in each direction (17x17). */
+    private static final int SURVEY_RADIUS = 8;
+    private static final int SURVEY_AREA = (SURVEY_RADIUS * 2 + 1) * (SURVEY_RADIUS * 2 + 1);
+    /** Fewer surface water blocks than this in the survey area: a small pond. */
+    private static final int POND_MAX_SURFACE = 40;
+    /** At least this much of the survey area is water: might be the sea, so check for nearby ocean. */
+    private static final int SEA_CHECK_SURFACE = SURVEY_AREA - 25;
+    /** How far to look for ocean or beach biomes when a spot looks like open sea. */
+    private static final int SEA_CHECK_DISTANCE = 24;
+
+    private FreshwaterHabitat() {}
+
+    /** The result of surveying a lake spot. */
+    public static final class Lake {
+
+        public final Climate climate;
+        /** Jungle lake (the arapaima only lives in these). */
+        public final boolean jungle;
+        /** Small pond rather than a full lake. */
+        public final boolean pond;
+        /** Water depth at the spot's column, in blocks. */
+        public final int depth;
+
+        Lake(Climate climate, boolean jungle, boolean pond, int depth) {
+            this.climate = climate;
+            this.jungle = jungle;
+            this.pond = pond;
+            this.depth = depth;
+        }
+    }
+
+    // ---------------------------------------------------------------- classifying a spot
+
+    /** RIVER, LAKE or NONE for the water at this block. */
+    public static byte classify(World world, int x, int y, int z) {
+        if (!isWater(world, x, y, z)) {
+            return NONE;
+        }
+        BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
+        if (biome == null) {
+            return NONE;
+        }
+        if (isRiverBiome(biome)) {
+            return RIVER;
+        }
+        return surveyLake(world, x, y, z) != null ? LAKE : NONE;
+    }
+
+    /** River and swamp biomes are "river" habitat. */
+    public static boolean isRiverBiome(BiomeGenBase biome) {
+        return BiomeDictionary.isBiomeOfType(biome, Type.RIVER) || BiomeDictionary.isBiomeOfType(biome, Type.SWAMP);
+    }
+
+    /**
+     * Checks whether the water at this block is a lake or pond, and if so returns its climate, size and depth.
+     * Returns null for rivers, swamps, the sea, covered (cave) water and biomes without lake fish.
+     */
+    public static Lake surveyLake(World world, int x, int y, int z) {
+        BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
+        if (biome == null || isRiverBiome(biome)) {
+            return null;
+        }
+
+        Climate climate = getLakeClimate(biome);
+        if (climate == null) {
+            return null;
+        }
+
+        // Find the water surface above the spot.
+        int surface = y;
+        while (surface < 255 && isWater(world, x, surface + 1, z)) {
+            ++surface;
+        }
+
+        if (!isOpenToSky(world, x, surface + 1, z)) {
+            return null; // covered water, like a cave pool
+        }
+
+        // How much of the surrounding area is water at the surface level?
+        int surfaceWater = 0;
+        for (int dx = -SURVEY_RADIUS; dx <= SURVEY_RADIUS; ++dx) {
+            for (int dz = -SURVEY_RADIUS; dz <= SURVEY_RADIUS; ++dz) {
+                if (isWater(world, x + dx, surface, z + dz)) {
+                    ++surfaceWater;
+                }
+            }
+        }
+
+        if (surfaceWater >= SEA_CHECK_SURFACE && isNearSea(world, x, z)) {
+            return null; // open water next to the ocean: the sea, not a lake
+        }
+
+        int depth = 0;
+        for (int yy = surface; yy > 0 && isWater(world, x, yy, z); --yy) {
+            ++depth;
+        }
+
+        boolean jungle = BiomeDictionary.isBiomeOfType(biome, Type.JUNGLE);
+        return new Lake(climate, jungle, surfaceWater < POND_MAX_SURFACE, depth);
+    }
+
+    /**
+     * Lake climate for a biome, or null for biomes that get no lake fish (oceans, beaches, deserts, mesas, mushroom
+     * islands, wastelands, the Nether and the End).
+     */
+    public static Climate getLakeClimate(BiomeGenBase biome) {
+        if (is(biome, Type.OCEAN) || is(biome, Type.BEACH)
+            || is(biome, Type.NETHER)
+            || is(biome, Type.END)
+            || is(biome, Type.MUSHROOM)
+            || is(biome, Type.MESA)
+            || (is(biome, Type.SANDY) && is(biome, Type.DRY))
+            || (is(biome, Type.WASTELAND) && !is(biome, Type.SNOWY))) {
+            return null;
+        }
+        if (is(biome, Type.COLD) || is(biome, Type.SNOWY) || is(biome, Type.CONIFEROUS) || is(biome, Type.MOUNTAIN)) {
+            return Climate.COLD;
+        }
+        if (is(biome, Type.JUNGLE) || is(biome, Type.SAVANNA)) {
+            return Climate.WARM;
+        }
+        return Climate.TEMPERATE;
+    }
+
+    /**
+     * True if nothing solid covers this spot from above. Leaves, logs, vines and plants don't count as cover, so a lake
+     * under a tree canopy is still a lake. The coming cave-pool fish can use {@code !isOpenToSky(...)}.
+     */
+    public static boolean isOpenToSky(World world, int x, int y, int z) {
+        int top = world.getHeightValue(x, z);
+        for (int yy = y; yy < top && yy < 256; ++yy) {
+            Block block = world.getBlock(x, yy, z);
+            Material material = block.getMaterial();
+            if (material == Material.leaves || material == Material.wood
+                || material == Material.vine
+                || material == Material.plants
+                || material == Material.water
+                || material == Material.air) {
+                continue;
+            }
+            if (block.isOpaqueCube()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // ---------------------------------------------------------------- spawning
+
+    /**
+     * Shared natural-spawn check for every Fishies creature: river water between y 40 and 64, or lake water (any
+     * height, open sky), and not inside another mob. Which species can spawn where is decided in FreshwaterSpawning.
+     */
+    public static boolean canNaturallySpawn(EntityLiving entity) {
+        int x = MathHelper.floor_double(entity.posX);
+        int y = MathHelper.floor_double(entity.posY);
+        int z = MathHelper.floor_double(entity.posZ);
+        byte habitat = classify(entity.worldObj, x, y, z);
+        boolean placeOk = habitat == LAKE || (habitat == RIVER && entity.posY > 40.0D && entity.posY < 64.0D);
+        return placeOk && entity.worldObj.checkNoEntityCollision(entity.boundingBox);
+    }
+
+    /** Habitat at an entity's position. */
+    public static byte classify(EntityLiving entity) {
+        return classify(
+            entity.worldObj,
+            MathHelper.floor_double(entity.posX),
+            MathHelper.floor_double(entity.posY),
+            MathHelper.floor_double(entity.posZ));
+    }
+
+    /**
+     * Whether a creature with this habitat counts against the given spawn category's cap. Only lake creatures count
+     * against the lake cap; river creatures are managed by RiverTopUpSpawner instead of a cap.
+     */
+    public static boolean countsAs(EnumCreatureType type, byte habitat) {
+        return type != null && type == FreshwaterSpawning.LAKE && habitat == LAKE;
+    }
+
+    /** Whether this is one of Fishies' own spawn categories. */
+    public static boolean isFishiesCategory(EnumCreatureType type) {
+        return type != null && type == FreshwaterSpawning.LAKE;
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    /** True if the block is water. Unloaded chunks count as "not water", so surveys never load or generate chunks. */
+    public static boolean isWater(World world, int x, int y, int z) {
+        return y >= 0 && y < 256
+            && world.blockExists(x, y, z)
+            && world.getBlock(x, y, z)
+                .getMaterial() == Material.water;
+    }
+
+    private static boolean isNearSea(World world, int x, int z) {
+        int d = SEA_CHECK_DISTANCE;
+        int[][] offsets = { { d, 0 }, { -d, 0 }, { 0, d }, { 0, -d }, { d, d }, { d, -d }, { -d, d }, { -d, -d } };
+        for (int[] offset : offsets) {
+            BiomeGenBase biome = world.getBiomeGenForCoords(x + offset[0], z + offset[1]);
+            if (biome != null && (is(biome, Type.OCEAN) || is(biome, Type.BEACH))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean is(BiomeGenBase biome, Type type) {
+        return BiomeDictionary.isBiomeOfType(biome, type);
+    }
+}
