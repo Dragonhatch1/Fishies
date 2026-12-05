@@ -137,8 +137,10 @@ public final class FreshwaterHabitat {
 
     /**
      * Climate of the river at this spot. Vanilla rivers are all just "River", so this looks at the land around the
-     * river (8 directions, {@link #RIVER_CLIMATE_DISTANCE} blocks out) and goes by the most common land climate: a river
-     * through jungle or savanna is warm, through taiga or snow is cold. Snowy rivers are always cold, swamps always warm,
+     * river (8 directions, {@link #RIVER_CLIMATE_DISTANCE} blocks out) and goes by the most common land climate: a
+     * river
+     * through jungle or savanna is warm, through taiga or snow is cold. Snowy rivers are always cold, swamps always
+     * warm,
      * and rivers from biome mods that are already tagged hot or cold use that.
      */
     public static Climate getRiverClimate(World world, int x, int z) {

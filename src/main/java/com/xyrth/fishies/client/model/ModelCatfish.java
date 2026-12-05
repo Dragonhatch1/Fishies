@@ -5,8 +5,6 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
-import com.xyrth.fishies.entity.EntitySwimmingFish;
-
 /** Long, flat-headed catfish with whiskers and side fins. Faces north (-z). Texture 64x32. */
 public class ModelCatfish extends ModelBase {
 
@@ -68,17 +66,16 @@ public class ModelCatfish extends ModelBase {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw,
         float headPitch, float scale, Entity entity) {
-        float speed = entity instanceof EntitySwimmingFish
-            ? ((EntitySwimmingFish) entity).getSwimSpeedForAnimation(0.0F)
-            : 0.0F;
-        boolean inWater = entity.isInWater();
+        float phase = FishAnimation.phase(entity, ageInTicks);
+        float amp = FishAnimation.amplitude(entity, ageInTicks);
 
-        // Slow, heavy tail; whiskers drift; side fins paddle.
-        float rate = inWater ? 0.15F + speed * 0.4F : 1.0F;
-        float width = inWater ? 0.12F + speed * 0.35F : 0.5F;
-        this.tail.rotateAngleY = MathHelper.sin(ageInTicks * rate) * width;
+        // Slow, heavy strokes; whiskers drift; side fins paddle.
+        this.tail.rotateAngleY = MathHelper.sin(phase * 0.7F) * amp * 1.1F;
+        this.body.rotateAngleY = MathHelper.sin(phase * 0.7F - 1.2F) * amp * 0.2F;
+        this.head.rotateAngleY = -this.body.rotateAngleY;
         this.whiskers.rotateAngleX = 0.15F + MathHelper.sin(ageInTicks * 0.08F) * 0.08F;
-        float paddle = MathHelper.sin(ageInTicks * 0.2F) * 0.25F;
+        this.whiskers.rotateAngleY = this.head.rotateAngleY;
+        float paddle = MathHelper.sin(phase * 0.7F + 1.5F) * 0.25F;
         this.leftFin.rotateAngleZ = 0.3F + paddle;
         this.rightFin.rotateAngleZ = -0.3F - paddle;
     }

@@ -1,9 +1,5 @@
 package com.xyrth.fishies;
 
-import cpw.mods.fml.client.registry.RenderingRegistry;
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-
 import com.xyrth.fishies.client.model.ModelAlligatorGar;
 import com.xyrth.fishies.client.model.ModelArapaima;
 import com.xyrth.fishies.client.model.ModelCarp;
@@ -33,6 +29,10 @@ import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 
+import cpw.mods.fml.client.registry.RenderingRegistry;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+
 public class ClientProxy extends CommonProxy {
 
     @Override
@@ -40,12 +40,15 @@ public class ClientProxy extends CommonProxy {
         super.init(event);
 
         // Salmon and trout share a body shape; each has its own texture and size.
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntitySalmon.class, new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityTrout.class, new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityCatfish.class, new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntitySalmon.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityTrout.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityCatfish.class,
+            new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
         // Lake fish. Bass, perch, walleye and peacock bass share the salmon/trout body.
         RenderingRegistry.registerEntityRenderingHandler(
             EntityLargemouthBass.class,
@@ -53,13 +56,15 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityYellowPerch.class,
             new RenderSwimmingFish(new ModelRiverFish(), "yellow_perch", 0.55F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityWalleye.class, new RenderSwimmingFish(new ModelRiverFish(), "walleye", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityWalleye.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "walleye", 0.75F));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityPeacockBass.class,
             new RenderSwimmingFish(new ModelRiverFish(), "peacock_bass", 0.8F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityBluegill.class, new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBluegill.class,
+            new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
         RenderingRegistry.registerEntityRenderingHandler(

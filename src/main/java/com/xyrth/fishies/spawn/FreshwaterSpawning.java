@@ -13,8 +13,6 @@ import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.common.util.EnumHelper;
 import net.minecraftforge.event.world.WorldEvent;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
@@ -32,6 +30,8 @@ import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
  * Spawn rules for Fishies creatures.

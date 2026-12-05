@@ -5,8 +5,6 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
-import com.xyrth.fishies.entity.EntitySwimmingFish;
-
 /** Heavy, deep-bodied carp with a tall dorsal fin. Faces north (-z). Texture 64x32. */
 public class ModelCarp extends ModelBase {
 
@@ -68,16 +66,15 @@ public class ModelCarp extends ModelBase {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw,
         float headPitch, float scale, Entity entity) {
-        float speed = entity instanceof EntitySwimmingFish
-            ? ((EntitySwimmingFish) entity).getSwimSpeedForAnimation(0.0F)
-            : 0.0F;
-        boolean inWater = entity.isInWater();
+        float phase = FishAnimation.phase(entity, ageInTicks);
+        float amp = FishAnimation.amplitude(entity, ageInTicks);
 
-        // Slow, heavy tail; side fins paddle.
-        float rate = inWater ? 0.15F + speed * 0.4F : 1.0F;
-        float width = inWater ? 0.12F + speed * 0.35F : 0.5F;
-        this.tail.rotateAngleY = MathHelper.sin(ageInTicks * rate) * width;
-        float paddle = MathHelper.sin(ageInTicks * 0.2F) * 0.25F;
+        // Slow, heavy strokes; side fins paddle.
+        this.tail.rotateAngleY = MathHelper.sin(phase * 0.7F) * amp * 1.1F;
+        this.body.rotateAngleY = MathHelper.sin(phase * 0.7F - 1.2F) * amp * 0.2F;
+        this.head.rotateAngleY = -this.body.rotateAngleY;
+        this.dorsalFin.rotateAngleY = this.body.rotateAngleY;
+        float paddle = MathHelper.sin(phase * 0.7F + 1.5F) * 0.25F;
         this.leftFin.rotateAngleZ = 0.3F + paddle;
         this.rightFin.rotateAngleZ = -0.3F - paddle;
     }

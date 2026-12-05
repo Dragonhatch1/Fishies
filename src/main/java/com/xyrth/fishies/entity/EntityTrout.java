@@ -30,6 +30,31 @@ public class EntityTrout extends EntitySwimmingFish {
         return 6.0D;
     }
 
+    /** Small hops about every 30 seconds (3x as often at dawn and dusk). */
+    @Override
+    protected int getJumpChance() {
+        return 600;
+    }
+
+    /** Trout feed at the surface around sunrise and sunset, so they jump about 3x as often then. */
+    @Override
+    protected float getJumpChanceMultiplier() {
+        long time = this.worldObj.getWorldTime() % 24000L;
+        boolean dawn = time >= 22500L || time <= 1500L;
+        boolean dusk = time >= 11500L && time <= 14000L;
+        return dawn || dusk ? 3.0F : 1.0F;
+    }
+
+    @Override
+    protected double getJumpPower() {
+        return 0.35D;
+    }
+
+    @Override
+    protected double getJumpForward() {
+        return 0.2D;
+    }
+
     @Override
     protected int getDropFishType() {
         return 0;

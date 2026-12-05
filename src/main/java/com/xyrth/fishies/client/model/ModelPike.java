@@ -5,8 +5,6 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
-import com.xyrth.fishies.entity.EntitySwimmingFish;
-
 /**
  * Long, slim northern pike with a flat duck-bill snout, and its dorsal and anal fins set far back near the tail. Faces
  * north (-z). Texture 64x32.
@@ -77,15 +75,14 @@ public class ModelPike extends ModelBase {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw,
         float headPitch, float scale, Entity entity) {
-        float speed = entity instanceof EntitySwimmingFish
-            ? ((EntitySwimmingFish) entity).getSwimSpeedForAnimation(0.0F)
-            : 0.0F;
-        boolean inWater = entity.isInWater();
+        float phase = FishAnimation.phase(entity, ageInTicks);
+        float amp = FishAnimation.amplitude(entity, ageInTicks);
 
-        // Almost motionless while lurking (just the fins trembling); a strong tail beat when it darts.
-        float rate = inWater ? 0.1F + speed * 0.8F : 1.1F;
-        float width = inWater ? 0.05F + speed * 0.55F : 0.6F;
-        this.tail.rotateAngleY = MathHelper.sin(ageInTicks * rate) * width;
+        // Barely any stroke while lurking; a long, strong sweep when it darts.
+        this.tail.rotateAngleY = MathHelper.sin(phase * 0.9F) * amp * 0.9F;
+        this.body.rotateAngleY = MathHelper.sin(phase * 0.9F - 1.2F) * amp * 0.15F;
+        this.head.rotateAngleY = -this.body.rotateAngleY;
+        this.snout.rotateAngleY = this.head.rotateAngleY;
         float tremble = MathHelper.sin(ageInTicks * 0.3F) * 0.15F;
         this.leftFin.rotateAngleZ = 0.35F + tremble;
         this.rightFin.rotateAngleZ = -0.35F - tremble;

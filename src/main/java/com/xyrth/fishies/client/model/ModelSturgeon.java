@@ -5,8 +5,6 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
-import com.xyrth.fishies.entity.EntitySwimmingFish;
-
 /**
  * Lake sturgeon: pointed snout with whiskers underneath, a broad body with a bony ridge along its back, and a rear
  * section that bends as it swims, ending in a shark-like tail (long upper lobe). About 2 blocks long. Faces north
@@ -93,17 +91,14 @@ public class ModelSturgeon extends ModelBase {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw,
         float headPitch, float scale, Entity entity) {
-        float speed = entity instanceof EntitySwimmingFish ? ((EntitySwimmingFish) entity).getSwimSpeedForAnimation(0.0F)
-            : 0.0F;
-        boolean inWater = entity.isInWater();
+        float phase = FishAnimation.phase(entity, ageInTicks);
+        float amp = FishAnimation.amplitude(entity, ageInTicks);
 
-        // Slow, heavy S-sweep.
-        float rate = inWater ? 0.08F + speed * 0.3F : 0.8F;
-        float width = inWater ? 0.1F + speed * 0.3F : 0.4F;
-        this.rear.rotateAngleY = MathHelper.sin(ageInTicks * rate) * width;
-        this.tail.rotateAngleY = MathHelper.sin(ageInTicks * rate - 1.2F) * width * 1.4F;
+        // Slow, powerful S-sweep: the rear section bends, the tail follows a moment later.
+        this.rear.rotateAngleY = MathHelper.sin(phase * 0.5F) * amp * 0.6F;
+        this.tail.rotateAngleY = MathHelper.sin(phase * 0.5F - 1.2F) * amp * 0.9F;
         this.barbels.rotateAngleX = MathHelper.sin(ageInTicks * 0.1F) * 0.15F;
-        float paddle = MathHelper.sin(ageInTicks * 0.12F) * 0.2F;
+        float paddle = MathHelper.sin(phase * 0.5F + 1.5F) * 0.2F;
         this.leftFin.rotateAngleZ = 0.3F + paddle;
         this.rightFin.rotateAngleZ = -0.3F - paddle;
     }

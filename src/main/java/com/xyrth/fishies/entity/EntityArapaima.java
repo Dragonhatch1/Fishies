@@ -60,6 +60,27 @@ public class EntityArapaima extends EntitySwimmingFish {
         return 3;
     }
 
+    /** Leaps about every 3 minutes (never while it's heading up to breathe). */
+    @Override
+    protected int getJumpChance() {
+        return 3600;
+    }
+
+    @Override
+    protected double getJumpPower() {
+        return 0.5D;
+    }
+
+    @Override
+    protected double getJumpForward() {
+        return 0.25D;
+    }
+
+    @Override
+    protected boolean canStartJump() {
+        return !this.goingToBreathe;
+    }
+
     private int randomBreathDelay() {
         return 600 + this.rand.nextInt(600); // 30 to 60 seconds
     }

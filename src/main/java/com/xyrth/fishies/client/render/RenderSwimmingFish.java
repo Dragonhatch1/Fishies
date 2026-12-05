@@ -15,7 +15,8 @@ import com.xyrth.fishies.entity.EntitySwimmingFish;
 
 /**
  * Renders salmon, trout and catfish. Turns the body to face where the fish is swimming and tips the nose up or down
- * with its climb. Out of water the fish lies on its side, and dead fish roll belly-up.
+ * with its climb (so jumping fish arc nose-up, then nose-down). Beached fish lie on their side, and dead fish roll
+ * belly-up.
  */
 public class RenderSwimmingFish extends RenderLiving {
 
@@ -77,9 +78,11 @@ public class RenderSwimmingFish extends RenderLiving {
         GL11.glTranslatef(0.0F, pivot, 0.0F);
 
         if (fish.deathTime > 0) {
-            float progress = MathHelper.sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
+            float progress = MathHelper
+                .sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
             GL11.glRotatef(progress * 180.0F, 0.0F, 0.0F, 1.0F);
-        } else if (!fish.isInWater()) {
+        } else if (!fish.isInWater() && fish.onGround) {
+            // Beached: lie on its side. (Mid-jump fish stay upright.)
             GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
         }
 

@@ -40,6 +40,22 @@ public class EntityLakeSturgeon extends EntitySwimmingFish {
         return 0;
     }
 
+    /** A rare, big breach about every 5 minutes: it rises from the bottom, then clears the water by over a block. */
+    @Override
+    protected int getJumpChance() {
+        return 6000;
+    }
+
+    @Override
+    protected double getJumpPower() {
+        return 0.55D;
+    }
+
+    @Override
+    protected double getJumpForward() {
+        return 0.2D;
+    }
+
     @Override
     protected int getDropCount() {
         return 3;

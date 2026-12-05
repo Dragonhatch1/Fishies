@@ -5,8 +5,6 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
-import com.xyrth.fishies.entity.EntitySwimmingFish;
-
 /**
  * Alligator gar: a long, broad, toothy snout, a long rounded body, and a rear section that bends as it swims, with the
  * dorsal and anal fins set far back near the rounded tail. About 2 blocks long. Faces north (-z). Texture 64x64.
@@ -84,16 +82,13 @@ public class ModelAlligatorGar extends ModelBase {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw,
         float headPitch, float scale, Entity entity) {
-        float speed = entity instanceof EntitySwimmingFish ? ((EntitySwimmingFish) entity).getSwimSpeedForAnimation(0.0F)
-            : 0.0F;
-        boolean inWater = entity.isInWater();
+        float phase = FishAnimation.phase(entity, ageInTicks);
+        float amp = FishAnimation.amplitude(entity, ageInTicks);
 
-        // Nearly motionless while basking; a slow, strong sweep when it moves.
-        float rate = inWater ? 0.06F + speed * 0.35F : 0.8F;
-        float width = inWater ? 0.06F + speed * 0.35F : 0.4F;
-        this.rear.rotateAngleY = MathHelper.sin(ageInTicks * rate) * width;
-        this.tail.rotateAngleY = MathHelper.sin(ageInTicks * rate - 1.2F) * width * 1.4F;
-        float paddle = MathHelper.sin(ageInTicks * 0.1F) * 0.15F;
+        // Slow, powerful S-sweep: the rear section bends, the tail follows a moment later.
+        this.rear.rotateAngleY = MathHelper.sin(phase * 0.5F) * amp * 0.5F;
+        this.tail.rotateAngleY = MathHelper.sin(phase * 0.5F - 1.2F) * amp * 0.8F;
+        float paddle = MathHelper.sin(phase * 0.5F + 1.5F) * 0.15F;
         this.leftFin.rotateAngleZ = 0.4F + paddle;
         this.rightFin.rotateAngleZ = -0.4F - paddle;
     }

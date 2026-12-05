@@ -1,5 +1,7 @@
 package com.xyrth.fishies.entity;
 
+import java.util.List;
+
 import net.minecraft.world.World;
 
 /**
@@ -31,6 +33,34 @@ public class EntityAmericanShad extends EntitySwimmingFish {
     @Override
     protected double getFleeRange() {
         return 6.0D;
+    }
+
+    /** Jumps about every 45 seconds, and the rest of its group follows (see onJumped). */
+    @Override
+    protected int getJumpChance() {
+        return 900;
+    }
+
+    @Override
+    protected double getJumpPower() {
+        return 0.38D;
+    }
+
+    @Override
+    protected double getJumpForward() {
+        return 0.25D;
+    }
+
+    /** When one shad jumps, the others within about 4 blocks follow within a second, so the water "boils". */
+    @Override
+    protected void onJumped() {
+        List<EntityAmericanShad> group = this.worldObj
+            .getEntitiesWithinAABB(EntityAmericanShad.class, this.boundingBox.expand(4.0D, 2.0D, 4.0D));
+        for (EntityAmericanShad other : group) {
+            if (other != this && other.isInWater() && !other.isJumping()) {
+                other.scheduleJump(2 + this.rand.nextInt(18));
+            }
+        }
     }
 
     @Override

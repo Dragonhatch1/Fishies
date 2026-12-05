@@ -13,6 +13,9 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
 import com.xyrth.fishies.entity.ai.AIFishFlee;
 import com.xyrth.fishies.entity.ai.AIFishWander;
 import com.xyrth.fishies.spawn.FreshwaterHabitat;
@@ -80,6 +83,36 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     /** How quickly the smoothed position catches up each tick (0-1). Lower is smoother but lags more. */
     private static final double SMOOTHING = 0.25D;
 
+    /**
+     * Client only: the swim-stroke cycle used by the models. The phase keeps adding up a little each tick (faster when
+     * swimming faster) instead of being worked out from the age, so changing speed never makes the tail jump. The
+     * amplitude (how wide the strokes are) eases toward its target the same way.
+     */
+    private float swimPhase;
+    private float prevSwimPhase;
+    private float swimAmplitude = 0.3F;
+    private float prevSwimAmplitude = 0.3F;
+    /** The phase wraps around after this many radians (100 full cycles), so it never loses precision. */
+    private static final float PHASE_WRAP = (float) (Math.PI * 2.0D * 100.0D);
+
+    // ---- jumping (server side)
+
+    /** Status byte sent to clients for a jump splash (leaving or landing back in the water). */
+    private static final byte SPLASH_EVENT = 43;
+    /** Jumps only happen with a player this close, so nobody jumps where no one can see. */
+    private static final double JUMP_WATCH_DISTANCE = 32.0D;
+
+    /** Marks the swim target as "rising to the surface to jump". */
+    private final Object jumpOwner = new Object();
+    private boolean risingToJump;
+    /** Ticks left in the current jump (0 = not jumping). */
+    private int jumpTicks;
+    private boolean leftWaterThisJump;
+    /** A jump scheduled to happen in this many ticks (used by shad following their group), or 0. */
+    private int pendingJumpDelay;
+    /** True while doing a jump someone else started (so followers don't set off more followers). */
+    private boolean followingJump;
+
     public EntitySwimmingFish(World world) {
         super(world);
         this.tasks.addTask(1, new AIFishFlee(this, getFleeAcceleration(), getFleeRange()));
@@ -134,6 +167,50 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     /** Lets a species change where it flees to (for example, gar sink away). The default keeps the spot as picked. */
     public double[] adjustFleeSpot(double[] spot) {
         return spot;
+    }
+
+    // ---------------------------------------------------------------- jumping (per species)
+
+    /**
+     * How often this fish jumps out of the water, as a 1-in-this-many chance per tick while idle with a player nearby.
+     * 0 (the default) means it never jumps.
+     */
+    protected int getJumpChance() {
+        return 0;
+    }
+
+    /** Extra multiplier on the jump chance right now (trout jump more at dawn and dusk). Default 1. */
+    protected float getJumpChanceMultiplier() {
+        return 1.0F;
+    }
+
+    /** Upward speed of a jump. 0.35 is a small hop; 0.55 clears the water by more than a block. */
+    protected double getJumpPower() {
+        return 0.4D;
+    }
+
+    /** Forward speed of a jump. */
+    protected double getJumpForward() {
+        return 0.22D;
+    }
+
+    /** Whether this fish may start a jump right now. Species can add their own conditions. */
+    protected boolean canStartJump() {
+        return true;
+    }
+
+    /** Called just after this fish leaves the water in a jump (shad use it to bring their group along). */
+    protected void onJumped() {}
+
+    /** Asks this fish to jump in a few ticks, if it can (used by shad groups). */
+    public void scheduleJump(int delayTicks) {
+        if (this.jumpTicks == 0 && !this.risingToJump && this.pendingJumpDelay == 0) {
+            this.pendingJumpDelay = Math.max(1, delayTicks);
+        }
+    }
+
+    public boolean isJumping() {
+        return this.jumpTicks > 0;
     }
 
     /** Moves a spot straight down to just above the bottom of the water. */
@@ -367,6 +444,10 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         super.onLivingUpdate(); // AI runs here, then moveEntityWithHeading (where swimming happens)
 
         if (!this.worldObj.isRemote) {
+            updateJumping();
+        }
+
+        if (!this.worldObj.isRemote && this.jumpTicks == 0) {
             if (!this.isInWater() && this.onGround && this.rand.nextInt(10) == 0) {
                 // Flop around on land.
                 this.motionY = 0.3D;
@@ -379,6 +460,39 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
             updateSmoothPosition();
         }
         updateSwimRotation();
+        if (this.worldObj.isRemote) {
+            updateSwimStroke();
+        }
+    }
+
+    /** Client: advances the swim-stroke cycle (see swimPhase). */
+    private void updateSwimStroke() {
+        this.prevSwimPhase = this.swimPhase;
+        this.prevSwimAmplitude = this.swimAmplitude;
+
+        float speed = getSwimSpeedForAnimation(0.0F);
+        boolean beached = !this.isInWater() && this.onGround;
+        // Radians per tick: a slow, lazy stroke when idle, quicker when swimming hard, frantic when beached.
+        float rate = beached ? 0.9F : 0.14F + speed * 0.5F;
+        // Stroke width: wide, relaxed arcs; wider when swimming hard.
+        float targetAmplitude = beached ? 0.7F : 0.32F + speed * 0.4F;
+
+        this.swimPhase += rate;
+        if (this.swimPhase > PHASE_WRAP) {
+            this.swimPhase -= PHASE_WRAP;
+            this.prevSwimPhase -= PHASE_WRAP;
+        }
+        this.swimAmplitude += (targetAmplitude - this.swimAmplitude) * 0.08F;
+    }
+
+    /** Client: the swim-stroke phase for drawing, between ticks. */
+    public float getSwimPhase(float partialTicks) {
+        return this.prevSwimPhase + (this.swimPhase - this.prevSwimPhase) * partialTicks;
+    }
+
+    /** Client: the swim-stroke width for drawing, between ticks. */
+    public float getSwimAmplitude(float partialTicks) {
+        return this.prevSwimAmplitude + (this.swimAmplitude - this.prevSwimAmplitude) * partialTicks;
     }
 
     /** Client: true once the smoothed position has been set up (it isn't for the first tick after spawning). */
@@ -399,9 +513,160 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         this.prevSmoothX = this.smoothX;
         this.prevSmoothY = this.smoothY;
         this.prevSmoothZ = this.smoothZ;
-        this.smoothX += (this.posX - this.smoothX) * SMOOTHING;
-        this.smoothY += (this.posY - this.smoothY) * SMOOTHING;
-        this.smoothZ += (this.posZ - this.smoothZ) * SMOOTHING;
+        // Out of the water (mid-jump or flopping) follow the real position exactly, so jumps keep their full arc.
+        double catchUp = this.isInWater() ? SMOOTHING : 1.0D;
+        this.smoothX += (this.posX - this.smoothX) * catchUp;
+        this.smoothY += (this.posY - this.smoothY) * catchUp;
+        this.smoothZ += (this.posZ - this.smoothZ) * catchUp;
+    }
+
+    /** Server: starts, runs and finishes jumps. */
+    private void updateJumping() {
+        // Mid-jump: watch for leaving and landing back in the water.
+        if (this.jumpTicks > 0) {
+            --this.jumpTicks;
+            if (!this.isInWater()) {
+                this.leftWaterThisJump = true;
+            } else if (this.leftWaterThisJump) {
+                splash(); // landed
+                this.jumpTicks = 0;
+            }
+            if (this.jumpTicks == 0) {
+                this.leftWaterThisJump = false;
+            }
+            return;
+        }
+
+        // Rising to the surface to jump.
+        if (this.risingToJump) {
+            if (this.isSwimTargetOwner(this.jumpOwner)) {
+                return; // still on the way up
+            }
+            this.risingToJump = false;
+            if (this.isInWater() && isNearSurface()) {
+                launch();
+            }
+            this.followingJump = false;
+            return; // got scared off or couldn't make it: skip this jump
+        }
+
+        if (!this.isInWater()) {
+            this.pendingJumpDelay = 0;
+            return;
+        }
+
+        // A jump asked for by the group (shad).
+        if (this.pendingJumpDelay > 0) {
+            if (--this.pendingJumpDelay == 0 && !this.hasSwimTarget && canStartJump()) {
+                this.followingJump = true;
+                startJump();
+                if (!this.risingToJump) {
+                    this.followingJump = false;
+                }
+            }
+            return;
+        }
+
+        // Random jumps, only while idle with a player nearby.
+        int chance = getJumpChance();
+        if (chance <= 0 || this.hasSwimTarget || !canStartJump()) {
+            return;
+        }
+        int adjusted = Math.max(1, Math.round(chance / Math.max(0.01F, getJumpChanceMultiplier())));
+        if (this.rand.nextInt(adjusted) != 0) {
+            return;
+        }
+        if (this.worldObj.getClosestPlayerToEntity(this, JUMP_WATCH_DISTANCE) == null) {
+            return;
+        }
+        startJump();
+    }
+
+    /** Jumps right away if near the surface, otherwise swims up to it first. */
+    private void startJump() {
+        if (isNearSurface()) {
+            launch();
+            return;
+        }
+        double[] spot = spotNearSurface(new double[] { this.posX, this.posY, this.posZ });
+        this.setSwimTarget(this.jumpOwner, spot[0], spot[1], spot[2], getFleeAcceleration() * 0.6D);
+        this.risingToJump = true;
+    }
+
+    /** True if the top of the body is within about 0.8 blocks of the water surface. */
+    private boolean isNearSurface() {
+        return !isWaterAt(this.posX, this.posY + this.height + 0.8D, this.posZ);
+    }
+
+    /**
+     * Leaps out of the water, in a direction where there's water to land in about 2 blocks ahead (never toward the
+     * bank). Gives up if no direction works.
+     */
+    private void launch() {
+        float baseYaw = this.swimYaw;
+        int surfaceY = MathHelper.floor_double(this.posY + this.height * 0.5D);
+        for (int attempt = 0; attempt < 6; ++attempt) {
+            float yaw = baseYaw + (attempt == 0 ? 0.0F : (this.rand.nextFloat() - 0.5F) * 300.0F);
+            double dirX = -MathHelper.sin(yaw * (float) Math.PI / 180.0F);
+            double dirZ = MathHelper.cos(yaw * (float) Math.PI / 180.0F);
+            boolean landsInWater = isWaterAt(this.posX + dirX * 1.0D, surfaceY, this.posZ + dirZ * 1.0D)
+                && isWaterAt(this.posX + dirX * 2.0D, surfaceY, this.posZ + dirZ * 2.0D)
+                && isWaterAt(this.posX + dirX * 2.5D, surfaceY, this.posZ + dirZ * 2.5D);
+            if (!landsInWater) {
+                continue;
+            }
+
+            double forward = getJumpForward();
+            this.motionX = dirX * forward;
+            this.motionZ = dirZ * forward;
+            this.motionY = getJumpPower();
+            this.swimYaw = yaw;
+            this.jumpTicks = 60; // safety limit; ends early on landing
+            this.leftWaterThisJump = false;
+            splash(); // leaving the water
+            if (!this.followingJump) {
+                onJumped();
+            }
+            return;
+        }
+    }
+
+    /** Splash sound and particles, bigger and deeper for bigger fish. */
+    private void splash() {
+        float size = MathHelper.clamp_float(this.width, 0.3F, 1.0F);
+        this.worldObj.playSoundAtEntity(
+            this,
+            "random.splash",
+            0.15F + size * 0.6F,
+            1.5F - size * 0.7F + (this.rand.nextFloat() - 0.5F) * 0.2F);
+        this.worldObj.setEntityState(this, SPLASH_EVENT);
+    }
+
+    /** Client side: the jump splash particles. */
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void handleHealthUpdate(byte id) {
+        if (id != SPLASH_EVENT) {
+            super.handleHealthUpdate(id);
+            return;
+        }
+        int count = 6 + (int) (this.width * 14.0F);
+        double surface = MathHelper.floor_double(this.posY + this.height * 0.5D) + 1.0D;
+        for (int i = 0; i < count; ++i) {
+            double ox = (this.rand.nextDouble() - 0.5D) * this.width * 1.5D;
+            double oz = (this.rand.nextDouble() - 0.5D) * this.width * 1.5D;
+            this.worldObj.spawnParticle("splash", this.posX + ox, surface, this.posZ + oz, ox * 0.3D, 0.2D, oz * 0.3D);
+        }
+        for (int i = 0; i < count / 2; ++i) {
+            this.worldObj.spawnParticle(
+                "bubble",
+                this.posX + (this.rand.nextDouble() - 0.5D) * this.width,
+                surface - 0.3D - this.rand.nextDouble() * 0.5D,
+                this.posZ + (this.rand.nextDouble() - 0.5D) * this.width,
+                0.0D,
+                0.05D,
+                0.0D);
+        }
     }
 
     /**
@@ -507,15 +772,17 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
                 this.motionY = this.savedMotionY;
                 this.motionZ = this.savedMotionZ;
 
-                if (this.hasSwimTarget) {
-                    steerTowardTarget();
-                } else {
-                    idleDrift();
-                }
+                if (this.jumpTicks == 0) {
+                    if (this.hasSwimTarget) {
+                        steerTowardTarget();
+                    } else {
+                        idleDrift();
+                    }
 
-                // Don't swim up out of the water.
-                if (this.motionY > 0.0D && !isWaterAt(this.posX, this.posY + this.height + 0.1D, this.posZ)) {
-                    this.motionY = -0.01D;
+                    // Don't swim up out of the water.
+                    if (this.motionY > 0.0D && !isWaterAt(this.posX, this.posY + this.height + 0.1D, this.posZ)) {
+                        this.motionY = -0.01D;
+                    }
                 }
             }
             if (!this.worldObj.isRemote) {

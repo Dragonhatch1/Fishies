@@ -5,8 +5,6 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
-import com.xyrth.fishies.entity.EntitySwimmingFish;
-
 /** Deep, flat-sided panfish (bluegill) with a long dorsal fin. Faces north (-z). Texture 32x32. */
 public class ModelPanfish extends ModelBase {
 
@@ -55,14 +53,14 @@ public class ModelPanfish extends ModelBase {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw,
         float headPitch, float scale, Entity entity) {
-        float speed = entity instanceof EntitySwimmingFish
-            ? ((EntitySwimmingFish) entity).getSwimSpeedForAnimation(0.0F)
-            : 0.0F;
-        boolean inWater = entity.isInWater();
+        float phase = FishAnimation.phase(entity, ageInTicks);
+        float amp = FishAnimation.amplitude(entity, ageInTicks);
 
-        // Quick little tail flicks.
-        float rate = inWater ? 0.35F + speed * 0.7F : 1.3F;
-        float width = inWater ? 0.15F + speed * 0.45F : 0.6F;
-        this.tail.rotateAngleY = MathHelper.sin(ageInTicks * rate) * width;
+        // Quick little strokes from a short body.
+        this.tail.rotateAngleY = MathHelper.sin(phase * 1.3F) * amp * 1.1F;
+        this.body.rotateAngleY = MathHelper.sin(phase * 1.3F - 1.2F) * amp * 0.2F;
+        this.head.rotateAngleY = -this.body.rotateAngleY;
+        this.dorsalFin.rotateAngleY = this.body.rotateAngleY;
+        this.analFin.rotateAngleY = this.body.rotateAngleY;
     }
 }

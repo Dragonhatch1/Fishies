@@ -5,8 +5,6 @@ import net.minecraft.client.model.ModelRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
-import com.xyrth.fishies.entity.EntitySwimmingFish;
-
 /**
  * Huge arapaima: a flat head, a thick front body, and a rear section that bends as it swims, carrying the tail and the
  * long dorsal and anal fins set far back. About 2 blocks long. Faces north (-z). Texture 64x64.
@@ -78,17 +76,13 @@ public class ModelArapaima extends ModelBase {
     @Override
     public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw,
         float headPitch, float scale, Entity entity) {
-        float speed = entity instanceof EntitySwimmingFish
-            ? ((EntitySwimmingFish) entity).getSwimSpeedForAnimation(0.0F)
-            : 0.0F;
-        boolean inWater = entity.isInWater();
+        float phase = FishAnimation.phase(entity, ageInTicks);
+        float amp = FishAnimation.amplitude(entity, ageInTicks);
 
-        // Slow, powerful S-shaped sweep: the rear bends one way, the tail follows a moment later.
-        float rate = inWater ? 0.1F + speed * 0.3F : 0.8F;
-        float width = inWater ? 0.1F + speed * 0.3F : 0.4F;
-        this.rear.rotateAngleY = MathHelper.sin(ageInTicks * rate) * width;
-        this.tail.rotateAngleY = MathHelper.sin(ageInTicks * rate - 1.2F) * width * 1.4F;
-        float paddle = MathHelper.sin(ageInTicks * 0.15F) * 0.2F;
+        // Slow, powerful S-sweep: the rear section bends, the tail follows a moment later.
+        this.rear.rotateAngleY = MathHelper.sin(phase * 0.6F) * amp * 0.6F;
+        this.tail.rotateAngleY = MathHelper.sin(phase * 0.6F - 1.2F) * amp * 0.9F;
+        float paddle = MathHelper.sin(phase * 0.6F + 1.5F) * 0.2F;
         this.leftFin.rotateAngleZ = 0.3F + paddle;
         this.rightFin.rotateAngleZ = -0.3F - paddle;
     }
