@@ -16,8 +16,13 @@ import net.minecraft.world.World;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
+import com.xyrth.fishies.CommonProxy;
+import com.xyrth.fishies.Config;
+import com.xyrth.fishies.entity.ai.AIFishBait;
 import com.xyrth.fishies.entity.ai.AIFishFlee;
 import com.xyrth.fishies.entity.ai.AIFishWander;
+import com.xyrth.fishies.fishing.EntityFishiesHook;
+import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
 
@@ -113,8 +118,24 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     /** True while doing a jump someone else started (so followers don't set off more followers). */
     private boolean followingJump;
 
+    // ---- fishing (server side)
+
+    /** How long (ticks) a fish ignores bobbers after being spooked by a missed bite: one minute. */
+    private static final int SPOOKED_TICKS = 1200;
+
+    /** The Fishies bobber this fish is going for, or null. */
+    private EntityFishiesHook baitHook;
+    /** Ticks left before this fish will go for a bobber again. */
+    private int baitCooldown;
+    /** Marks the swim target as "bolting after being spooked". */
+    private final Object spookOwner = new Object();
+    /** This fish's food item, looked up once. */
+    private FishiesFood fishiesFood;
+    private boolean fishiesFoodLooked;
+
     public EntitySwimmingFish(World world) {
         super(world);
+        this.tasks.addTask(0, new AIFishBait(this));
         this.tasks.addTask(1, new AIFishFlee(this, getFleeAcceleration(), getFleeRange()));
         this.tasks.addTask(2, new AIFishWander(this, getWanderAcceleration()));
     }
@@ -237,6 +258,90 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         return spot;
     }
 
+    // ---------------------------------------------------------------- fishing
+
+    /** This fish's Fishies food (what a rod catch gives), or null if it has none. */
+    public FishiesFood getFishiesFood() {
+        if (!this.fishiesFoodLooked) {
+            this.fishiesFood = FishiesFood.forEntity(this);
+            this.fishiesFoodLooked = true;
+        }
+        return this.fishiesFood;
+    }
+
+    /** True if this fish could go for a bobber right now. Glass shrimp never do. */
+    public boolean canTakeBait() {
+        FishiesFood food = getFishiesFood();
+        return food != null && food.catchable
+            && this.isEntityAlive()
+            && this.isInWater()
+            && this.baitHook == null
+            && this.baitCooldown <= 0
+            && this.jumpTicks == 0
+            && !this.risingToJump
+            && this.ticksExisted - this.func_142015_aE() >= 100;
+    }
+
+    public EntityFishiesHook getBaitHook() {
+        if (this.baitHook != null && this.baitHook.isDead) {
+            this.baitHook = null;
+        }
+        return this.baitHook;
+    }
+
+    /** Called by a bobber that this fish decided to go for (see AIFishBait). */
+    public void takeBait(EntityFishiesHook hook) {
+        this.baitHook = hook;
+    }
+
+    /** No longer going for this bobber (caught, gave up, or the bobber was reeled in). */
+    public void releaseBait(EntityFishiesHook hook) {
+        if (this.baitHook == hook) {
+            this.baitHook = null;
+        }
+    }
+
+    /** Ignore bobbers for this many ticks. */
+    public void setBaitCooldown(int ticks) {
+        this.baitCooldown = Math.max(this.baitCooldown, ticks);
+    }
+
+    /**
+     * A missed bite (reeled too early or too late): drops the bobber, bolts away from it, and ignores bobbers for a
+     * minute.
+     */
+    public void spook(double fromX, double fromZ) {
+        this.baitHook = null;
+        setBaitCooldown(SPOOKED_TICKS);
+
+        double dx = this.posX - fromX;
+        double dz = this.posZ - fromZ;
+        double length = MathHelper.sqrt_double(dx * dx + dz * dz);
+        if (length < 0.01D) {
+            dx = this.rand.nextDouble() - 0.5D;
+            dz = this.rand.nextDouble() - 0.5D;
+            length = MathHelper.sqrt_double(dx * dx + dz * dz);
+        }
+        double[] spot = findWaterSpot(this.posX + dx / length * 6.0D, this.posY, this.posZ + dz / length * 6.0D, 2, 1);
+        if (spot != null) {
+            spot = adjustFleeSpot(spot);
+            setSwimTarget(this.spookOwner, spot[0], spot[1], spot[2], getFleeAcceleration());
+        }
+    }
+
+    /** Where this fish's mouth goes to take the bait: just under the bobber. */
+    public double[] spotUnderBobber(EntityFishiesHook hook) {
+        return spotNearSurface(new double[] { hook.posX, hook.posY - 0.5D, hook.posZ });
+    }
+
+    public double getWanderAccelerationValue() {
+        return getWanderAcceleration();
+    }
+
+    public double getFleeAccelerationValue() {
+        return getFleeAcceleration();
+    }
+
     // ---------------------------------------------------------------- basics
 
     @Override
@@ -291,12 +396,24 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         return 1 + this.worldObj.rand.nextInt(3);
     }
 
-    /** Drops raw fish (cooked if it died burning): getDropCount(), plus up to one more per Looting level. */
+    /**
+     * Drops getDropCount() fish, plus up to one more per Looting level, cooked if it died burning.
+     *
+     * <p>
+     * With Fishies fishing on, the species items only come from fishing, so a killed fish drops vanilla raw fish. With
+     * it off, it drops its own species item instead.
+     */
     @Override
     protected void dropFewItems(boolean hitByPlayer, int lootingLevel) {
         int count = getDropCount() + (lootingLevel > 0 ? this.rand.nextInt(lootingLevel + 1) : 0);
-        ItemStack drop = this.isBurning() ? new ItemStack(Items.cooked_fished, count, getDropFishType())
-            : new ItemStack(Items.fish, count, getDropFishType());
+        FishiesFood food = getFishiesFood();
+        ItemStack drop;
+        if (!Config.fishiesFishing && food != null) {
+            drop = (this.isBurning() ? CommonProxy.cookedFish : CommonProxy.rawFish).stackOf(food, count);
+        } else {
+            drop = this.isBurning() ? new ItemStack(Items.cooked_fished, count, getDropFishType())
+                : new ItemStack(Items.fish, count, getDropFishType());
+        }
         this.entityDropItem(drop, 0.0F);
     }
 
@@ -445,6 +562,9 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
 
         if (!this.worldObj.isRemote) {
             updateJumping();
+            if (this.baitCooldown > 0) {
+                --this.baitCooldown;
+            }
         }
 
         if (!this.worldObj.isRemote && this.jumpTicks == 0) {

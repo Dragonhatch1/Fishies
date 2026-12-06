@@ -1,0 +1,98 @@
+package com.xyrth.fishies.item;
+
+import java.util.List;
+
+import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemFood;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
+/**
+ * The raw or cooked Fishies foods: one item with a damage value per {@link FishiesFood}, like vanilla's raw fish.
+ * Hunger and saturation come from the food, so bigger fish fill you up more.
+ */
+public class ItemFishiesFood extends ItemFood {
+
+    private final boolean cooked;
+    @SideOnly(Side.CLIENT)
+    private IIcon[] icons;
+
+    public ItemFishiesFood(boolean cooked) {
+        super(0, 0.0F, false);
+        this.cooked = cooked;
+        this.setHasSubtypes(true);
+        this.setMaxDamage(0);
+        this.setUnlocalizedName(cooked ? "fishies.cooked" : "fishies.raw");
+        this.setCreativeTab(CreativeTabs.tabFood);
+    }
+
+    public boolean isCooked() {
+        return this.cooked;
+    }
+
+    public ItemStack stackOf(FishiesFood food, int count) {
+        return new ItemStack(this, count, food.ordinal());
+    }
+
+    /** Hunger restored. */
+    @Override
+    public int func_150905_g(ItemStack stack) {
+        FishiesFood food = FishiesFood.byDamage(stack.getItemDamage());
+        return this.cooked ? food.cookedHunger : food.rawHunger;
+    }
+
+    /** Saturation restored. */
+    @Override
+    public float func_150906_h(ItemStack stack) {
+        FishiesFood food = FishiesFood.byDamage(stack.getItemDamage());
+        return this.cooked ? food.cookedSaturation : food.rawSaturation;
+    }
+
+    /** item.fishies.raw.largemouth_bass, item.fishies.cooked.largemouth_bass, ... */
+    @Override
+    public String getUnlocalizedName(ItemStack stack) {
+        return this.getUnlocalizedName() + "."
+            + FishiesFood.byDamage(stack.getItemDamage()).name;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean hasEffect(ItemStack stack, int pass) {
+        return FishiesFood.byDamage(stack.getItemDamage())
+            .hasGlint() || super.hasEffect(stack, pass);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    public void getSubItems(Item item, CreativeTabs tab, List list) {
+        for (FishiesFood food : FishiesFood.values()) {
+            list.add(new ItemStack(item, 1, food.ordinal()));
+        }
+    }
+
+    /** Icons: textures/items/raw_&lt;name&gt;.png and cooked_&lt;name&gt;.png. */
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void registerIcons(IIconRegister register) {
+        FishiesFood[] all = FishiesFood.values();
+        this.icons = new IIcon[all.length];
+        String prefix = this.cooked ? "fishies:cooked_" : "fishies:raw_";
+        for (FishiesFood food : all) {
+            this.icons[food.ordinal()] = register.registerIcon(prefix + food.name);
+        }
+        this.itemIcon = this.icons[0];
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public IIcon getIconFromDamage(int damage) {
+        return this.icons[FishiesFood.byDamage(damage)
+            .ordinal()];
+    }
+}

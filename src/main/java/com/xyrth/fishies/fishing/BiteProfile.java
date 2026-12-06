@@ -1,0 +1,85 @@
+package com.xyrth.fishies.fishing;
+
+import java.util.Random;
+
+import com.xyrth.fishies.item.FishiesFood;
+
+/**
+ * How each fish behaves around a bobber.
+ *
+ * <ul>
+ * <li>boldness: chance (0-1) that a fish that notices the bobber decides to go for it</li>
+ * <li>inspect: how long it hovers and circles before the first nibble (ticks)</li>
+ * <li>nibbles: how many small nibbles (bobber dips) before the real bite; 0 = strikes straight away</li>
+ * <li>rare: Luck of the Sea makes these more willing to bite</li>
+ * </ul>
+ */
+public final class BiteProfile {
+
+    public final float boldness;
+    public final int inspectMin;
+    public final int inspectMax;
+    public final int nibblesMin;
+    public final int nibblesMax;
+    public final boolean rare;
+
+    private BiteProfile(float boldness, int inspectMin, int inspectMax, int nibblesMin, int nibblesMax,
+        boolean rare) {
+        this.boldness = boldness;
+        this.inspectMin = inspectMin;
+        this.inspectMax = inspectMax;
+        this.nibblesMin = nibblesMin;
+        this.nibblesMax = nibblesMax;
+        this.rare = rare;
+    }
+
+    /** Greedy panfish: quick to bite, a nibble or two. */
+    private static final BiteProfile PANFISH = new BiteProfile(0.6F, 10, 30, 1, 2, false);
+    /** Bass: aggressive, rarely bother nibbling. */
+    private static final BiteProfile BASS = new BiteProfile(0.45F, 10, 30, 0, 1, false);
+    /** Trout, salmon, walleye, shad: cautious, a few nibbles. */
+    private static final BiteProfile CAUTIOUS = new BiteProfile(0.35F, 20, 50, 1, 3, false);
+    /** Carp, catfish, drum: bottom feeders that mouth the bait for a long time. */
+    private static final BiteProfile MOUTHER = new BiteProfile(0.25F, 40, 100, 3, 6, false);
+    /** Pike: ambush predator, strikes without nibbling. */
+    private static final BiteProfile AMBUSH = new BiteProfile(0.35F, 5, 15, 0, 0, false);
+    /** Alligator gar: ambush, rare. */
+    private static final BiteProfile GAR = new BiteProfile(0.2F, 5, 20, 0, 0, true);
+    /** Arapaima: big and wary, rare. */
+    private static final BiteProfile ARAPAIMA = new BiteProfile(0.15F, 30, 60, 0, 1, true);
+    /** Sturgeon: slow bottom feeder, rare. */
+    private static final BiteProfile STURGEON = new BiteProfile(0.15F, 40, 100, 3, 6, true);
+
+    public static BiteProfile of(FishiesFood food) {
+        switch (food) {
+            case BLUEGILL:
+            case YELLOW_PERCH:
+                return PANFISH;
+            case LARGEMOUTH_BASS:
+            case PEACOCK_BASS:
+                return BASS;
+            case CARP:
+            case CATFISH:
+            case FRESHWATER_DRUM:
+                return MOUTHER;
+            case NORTHERN_PIKE:
+                return AMBUSH;
+            case ALLIGATOR_GAR:
+                return GAR;
+            case ARAPAIMA:
+                return ARAPAIMA;
+            case LAKE_STURGEON:
+                return STURGEON;
+            default:
+                return CAUTIOUS;
+        }
+    }
+
+    public int rollInspectTicks(Random rand) {
+        return this.inspectMin + rand.nextInt(this.inspectMax - this.inspectMin + 1);
+    }
+
+    public int rollNibbles(Random rand) {
+        return this.nibblesMin + rand.nextInt(this.nibblesMax - this.nibblesMin + 1);
+    }
+}

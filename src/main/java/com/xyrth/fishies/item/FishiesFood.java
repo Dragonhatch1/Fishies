@@ -1,0 +1,90 @@
+package com.xyrth.fishies.item;
+
+import net.minecraft.entity.Entity;
+
+import com.xyrth.fishies.FishiesSpecies;
+import com.xyrth.fishies.entity.EntityCrawfish;
+
+/**
+ * Every Fishies food: a raw and a cooked item for each species, plus the blue crawfish.
+ *
+ * <p>
+ * The order sets each food's damage value on the raw and cooked items, so only add new entries at the end.
+ *
+ * <p>
+ * Fish ({@code catchable}) only come from fishing: killed fish still drop vanilla raw fish. Crustaceans can't be
+ * caught and drop their own item when killed.
+ */
+public enum FishiesFood {
+
+    // name, species, catchable, raw hunger/saturation, cooked hunger/saturation
+
+    SALMON("salmon", FishiesSpecies.SALMON, true, 2, 0.1F, 6, 0.8F),
+    TROUT("trout", FishiesSpecies.TROUT, true, 2, 0.1F, 6, 0.8F),
+    CATFISH("catfish", FishiesSpecies.CATFISH, true, 2, 0.1F, 6, 0.7F),
+    CRAWFISH("crawfish", FishiesSpecies.CRAWFISH, false, 1, 0.1F, 3, 0.4F),
+    LARGEMOUTH_BASS("largemouth_bass", FishiesSpecies.LARGEMOUTH_BASS, true, 2, 0.1F, 5, 0.6F),
+    BLUEGILL("bluegill", FishiesSpecies.BLUEGILL, true, 1, 0.1F, 4, 0.5F),
+    YELLOW_PERCH("yellow_perch", FishiesSpecies.YELLOW_PERCH, true, 1, 0.1F, 4, 0.5F),
+    CARP("carp", FishiesSpecies.CARP, true, 3, 0.1F, 7, 0.8F),
+    NORTHERN_PIKE("northern_pike", FishiesSpecies.NORTHERN_PIKE, true, 3, 0.1F, 7, 0.8F),
+    WALLEYE("walleye", FishiesSpecies.WALLEYE, true, 2, 0.1F, 6, 0.8F),
+    PEACOCK_BASS("peacock_bass", FishiesSpecies.PEACOCK_BASS, true, 2, 0.1F, 5, 0.6F),
+    ARAPAIMA("arapaima", FishiesSpecies.ARAPAIMA, true, 3, 0.2F, 8, 0.9F),
+    AMERICAN_SHAD("american_shad", FishiesSpecies.AMERICAN_SHAD, true, 2, 0.1F, 5, 0.6F),
+    FRESHWATER_DRUM("freshwater_drum", FishiesSpecies.FRESHWATER_DRUM, true, 2, 0.1F, 5, 0.6F),
+    LAKE_STURGEON("lake_sturgeon", FishiesSpecies.LAKE_STURGEON, true, 3, 0.2F, 8, 0.9F),
+    ALLIGATOR_GAR("alligator_gar", FishiesSpecies.ALLIGATOR_GAR, true, 3, 0.2F, 8, 0.9F),
+    MITTEN_CRAB("mitten_crab", FishiesSpecies.MITTEN_CRAB, false, 1, 0.1F, 4, 0.5F),
+    GIANT_RIVER_PRAWN("giant_river_prawn", FishiesSpecies.GIANT_RIVER_PRAWN, false, 2, 0.1F, 5, 0.6F),
+    TADPOLE_SHRIMP("tadpole_shrimp", FishiesSpecies.TADPOLE_SHRIMP, false, 1, 0.1F, 2, 0.3F),
+    SIGNAL_CRAYFISH("signal_crayfish", FishiesSpecies.SIGNAL_CRAYFISH, false, 1, 0.1F, 3, 0.4F),
+    GLASS_SHRIMP("glass_shrimp", FishiesSpecies.GLASS_SHRIMP, false, 1, 0.0F, 1, 0.2F),
+    /** Dropped by the rare blue crawfish. Both items glint. */
+    BLUE_CRAWFISH("blue_crawfish", null, false, 1, 0.1F, 6, 1.0F);
+
+    /** Used for the item names (item.fishies.raw.&lt;name&gt;) and icons (fishies:raw_&lt;name&gt;). */
+    public final String name;
+    /** The creature this comes from (null for the blue crawfish, which is a crawfish). */
+    public final FishiesSpecies species;
+    /** True for fish caught with a rod; false for crustaceans, which drop their item when killed. */
+    public final boolean catchable;
+    public final int rawHunger;
+    public final float rawSaturation;
+    public final int cookedHunger;
+    public final float cookedSaturation;
+
+    FishiesFood(String name, FishiesSpecies species, boolean catchable, int rawHunger, float rawSaturation,
+        int cookedHunger, float cookedSaturation) {
+        this.name = name;
+        this.species = species;
+        this.catchable = catchable;
+        this.rawHunger = rawHunger;
+        this.rawSaturation = rawSaturation;
+        this.cookedHunger = cookedHunger;
+        this.cookedSaturation = cookedSaturation;
+    }
+
+    /** The blue crawfish items glint like enchanted items. */
+    public boolean hasGlint() {
+        return this == BLUE_CRAWFISH;
+    }
+
+    public static FishiesFood byDamage(int damage) {
+        FishiesFood[] all = values();
+        return damage >= 0 && damage < all.length ? all[damage] : SALMON;
+    }
+
+    /** The food that goes with a Fishies creature (the blue one for blue crawfish), or null for anything else. */
+    public static FishiesFood forEntity(Entity entity) {
+        if (entity instanceof EntityCrawfish && ((EntityCrawfish) entity).isBlue()) {
+            return BLUE_CRAWFISH;
+        }
+        for (FishiesFood food : values()) {
+            if (food.species != null && food.species.entityClass == entity.getClass()) {
+                return food;
+            }
+        }
+        return null;
+    }
+}

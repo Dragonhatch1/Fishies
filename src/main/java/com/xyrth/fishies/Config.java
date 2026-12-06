@@ -8,6 +8,13 @@ import net.minecraftforge.common.config.Configuration;
 public class Config {
 
     private static final String CATEGORY_SPAWNING = "spawning";
+    private static final String CATEGORY_FISHING = "fishing";
+
+    /**
+     * Fishies fishing: fishing rods catch the real fish swimming near the bobber instead of vanilla's random catches.
+     * When on, it replaces vanilla fishing everywhere.
+     */
+    public static boolean fishiesFishing = true;
 
     /** Rivers: how many Fishies creatures the top-up spawner keeps in each river chunk near players. */
     public static int riverFishPerChunk = 10;
@@ -64,6 +71,14 @@ public class Config {
             0,
             100,
             "How many Fishies lake and pond creatures can exist around each player.");
+        fishiesFishing = configuration.getBoolean(
+            "fishiesFishing",
+            CATEGORY_FISHING,
+            fishiesFishing,
+            "true: fishing rods catch the real Fishies fish swimming near the bobber (they swim over, nibble and bite; "
+                + "right-click when the bobber is pulled under). Replaces vanilla fishing everywhere, so no junk or "
+                + "treasure; killed fish drop vanilla raw fish. false: vanilla fishing, and killed fish drop their own "
+                + "species item.");
         salmonWeight = weight(configuration, "salmonWeight", salmonWeight, "Salmon");
         troutWeight = weight(configuration, "troutWeight", troutWeight, "Trout");
         catfishWeight = weight(configuration, "catfishWeight", catfishWeight, "Catfish");

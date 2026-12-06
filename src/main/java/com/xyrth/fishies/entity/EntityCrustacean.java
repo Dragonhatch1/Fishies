@@ -11,9 +11,12 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
+import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.entity.ai.AICrawfishFlee;
 import com.xyrth.fishies.entity.ai.AICrawfishPinch;
 import com.xyrth.fishies.entity.ai.AICrawfishWander;
+import com.xyrth.fishies.item.FishiesFood;
+import com.xyrth.fishies.item.ItemFishiesFood;
 import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
 
@@ -24,7 +27,7 @@ import com.xyrth.fishies.spawn.IFreshwaterLife;
  *
  * <p>
  * All of them back away from players who come close. Species that {@link #canPinch() pinch} chase whoever hurts them
- * and pinch back; the others flee faster instead. They drop nothing.
+ * and pinch back; the others flee faster instead. When killed they drop their own raw item (cooked if burning).
  */
 public abstract class EntityCrustacean extends EntityCreature implements IFreshwaterLife {
 
@@ -116,6 +119,21 @@ public abstract class EntityCrustacean extends EntityCreature implements IFreshw
     @Override
     protected int getExperiencePoints(EntityPlayer player) {
         return 1 + this.worldObj.rand.nextInt(3);
+    }
+
+    /**
+     * Drops its own raw item (cooked if it died burning; blue crawfish drop blue crawfish), plus up to one more per
+     * Looting level.
+     */
+    @Override
+    protected void dropFewItems(boolean hitByPlayer, int lootingLevel) {
+        FishiesFood food = FishiesFood.forEntity(this);
+        if (food == null) {
+            return;
+        }
+        int count = 1 + (lootingLevel > 0 ? this.rand.nextInt(lootingLevel + 1) : 0);
+        ItemFishiesFood item = this.isBurning() ? CommonProxy.cookedFish : CommonProxy.rawFish;
+        this.entityDropItem(item.stackOf(food, count), 0.0F);
     }
 
     /**

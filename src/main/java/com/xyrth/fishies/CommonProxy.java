@@ -2,10 +2,6 @@ package com.xyrth.fishies;
 
 import net.minecraftforge.common.MinecraftForge;
 
-import com.xyrth.fishies.item.ItemFishiesSpawnEgg;
-import com.xyrth.fishies.spawn.FreshwaterSpawning;
-import com.xyrth.fishies.spawn.RiverTopUpSpawner;
-
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
@@ -13,10 +9,19 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 
+import com.xyrth.fishies.fishing.FishingHandler;
+import com.xyrth.fishies.item.FishiesFood;
+import com.xyrth.fishies.item.ItemFishiesFood;
+import com.xyrth.fishies.item.ItemFishiesSpawnEgg;
+import com.xyrth.fishies.spawn.FreshwaterSpawning;
+import com.xyrth.fishies.spawn.RiverTopUpSpawner;
+
 /** Server-side proxy, and the setup shared by both sides. */
 public class CommonProxy {
 
     public static ItemFishiesSpawnEgg spawnEgg;
+    public static ItemFishiesFood rawFish;
+    public static ItemFishiesFood cookedFish;
 
     public void preInit(FMLPreInitializationEvent event) {
         Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
@@ -24,23 +29,34 @@ public class CommonProxy {
         // Each creature is registered under the name "fishies.<Name>", e.g. /summon fishies.Catfish
         int id = 0;
         for (FishiesSpecies species : FishiesSpecies.values()) {
-            EntityRegistry
-                .registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
+            EntityRegistry.registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
         }
 
         spawnEgg = new ItemFishiesSpawnEgg();
         GameRegistry.registerItem(spawnEgg, "spawn_egg");
+
+        rawFish = new ItemFishiesFood(false);
+        cookedFish = new ItemFishiesFood(true);
+        GameRegistry.registerItem(rawFish, "raw_fish");
+        GameRegistry.registerItem(cookedFish, "cooked_fish");
 
         FreshwaterSpawning.createSpawnCategories();
         MinecraftForge.EVENT_BUS.register(new FreshwaterSpawning());
         FMLCommonHandler.instance()
             .bus()
             .register(new RiverTopUpSpawner());
+        MinecraftForge.EVENT_BUS.register(new FishingHandler());
 
         Fishies.LOG.info("Fishies " + Tags.VERSION + " loaded");
     }
 
-    public void init(FMLInitializationEvent event) {}
+    public void init(FMLInitializationEvent event) {
+        // Vanilla smelting: each raw Fishies food cooks into its cooked version.
+        // (Reminder: GT5U and Pam's HarvestCraft recipes are to be added later.)
+        for (FishiesFood food : FishiesFood.values()) {
+            GameRegistry.addSmelting(rawFish.stackOf(food, 1), cookedFish.stackOf(food, 1), 0.35F);
+        }
+    }
 
     public void postInit(FMLPostInitializationEvent event) {}
 }

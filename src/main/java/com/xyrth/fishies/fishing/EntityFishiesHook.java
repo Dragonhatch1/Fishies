@@ -1,0 +1,528 @@
+package com.xyrth.fishies.fishing;
+
+import java.util.Collections;
+import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.item.EntityXPOrb;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.projectile.EntityFishHook;
+import net.minecraft.item.ItemFishingRod;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.play.server.S18PacketEntityTeleport;
+import net.minecraft.stats.StatList;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
+
+import com.xyrth.fishies.CommonProxy;
+import com.xyrth.fishies.entity.EntitySwimmingFish;
+import com.xyrth.fishies.item.FishiesFood;
+import com.xyrth.fishies.spawn.IFreshwaterLife;
+
+/**
+ * The Fishies bobber. When Fishies fishing is on, it replaces the vanilla bobber thrown by any fishing rod (see
+ * {@link FishingHandler}).
+ *
+ * <p>
+ * It flies, floats and hooks mobs exactly like the vanilla bobber, but nothing bites at random. Instead, while it
+ * floats it looks for real Fishies fish nearby; one that decides to go for it swims over, circles, nibbles (small
+ * dips) and finally bites, pulling the bobber under and running with it for 2-3 seconds. Right-clicking at any point
+ * while it runs lands that fish. Too early or too late and the fish is spooked and swims off.
+ *
+ * <p>
+ * It only exists on the server. It isn't registered as a Fishies entity, so Minecraft tracks and sends it to players
+ * exactly like a vanilla bobber: clients see an ordinary vanilla bobber that just follows this one's position. That
+ * keeps the line, rod and floating looking exactly like vanilla.
+ */
+public class EntityFishiesHook extends EntityFishHook {
+
+    /** How long a biting fish runs with the bobber (ticks): 2 to 3 seconds. Reel in any time during the run. */
+    public static final int RUN_MIN_TICKS = 40;
+    public static final int RUN_MAX_TICKS = 60;
+
+    /** Ticks the bobber has to float before fish start noticing it. */
+    private static final int SETTLE_TICKS = 20;
+
+    // ---- vanilla bobber state (private in EntityFishHook, so kept here)
+    private int xTile = -1;
+    private int yTile = -1;
+    private int zTile = -1;
+    private Block inTile;
+    private boolean inGround;
+    private int ticksInGround;
+    private int ticksInAir;
+
+    // ---- fishing (server)
+    /** The fish currently going for the bobber, or null. */
+    private EntitySwimmingFish engagedFish;
+    private int ticksFloating;
+    private int searchCooldown;
+    /** Ticks left to reel in after a bite (0 = no bite going on). */
+    private int biteTicks;
+    /** Ticks since the last exact position sent to players (see syncPosition). */
+    private int syncTimer;
+
+    /** Thrown by a player (server only). */
+    public EntityFishiesHook(World world, EntityPlayer angler) {
+        super(world, angler);
+    }
+
+    // ---------------------------------------------------------------- spawning and saving
+
+    /** Bobbers are never saved with the chunk (vanilla's aren't either). */
+    @Override
+    public boolean writeToNBTOptional(NBTTagCompound tag) {
+        return false;
+    }
+
+    @Override
+    public void writeEntityToNBT(NBTTagCompound tag) {}
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound tag) {}
+
+    // ---------------------------------------------------------------- update (vanilla movement, Fishies biting)
+
+    @Override
+    public void onUpdate() {
+        // Entity.onUpdate(), skipping the vanilla bobber's update (which has the random bites).
+        this.onEntityUpdate();
+
+        EntityPlayer angler = this.field_146042_b;
+
+        if (!this.worldObj.isRemote) {
+            if (angler == null) {
+                this.setDead();
+                return;
+            }
+            ItemStack held = angler.getCurrentEquippedItem();
+            if (angler.isDead || !angler.isEntityAlive()
+                || held == null
+                || !(held.getItem() instanceof ItemFishingRod)
+                || this.getDistanceSqToEntity(angler) > 1024.0D) {
+                this.setDead();
+                return;
+            }
+
+            syncPosition();
+
+            // Hooked onto a mob: follow it.
+            if (this.field_146043_c != null) {
+                if (!this.field_146043_c.isDead) {
+                    this.posX = this.field_146043_c.posX;
+                    this.posY = this.field_146043_c.boundingBox.minY + this.field_146043_c.height * 0.8D;
+                    this.posZ = this.field_146043_c.posZ;
+                    return;
+                }
+                this.field_146043_c = null;
+            }
+        }
+
+        if (this.field_146044_a > 0) {
+            --this.field_146044_a;
+        }
+
+        if (this.inGround) {
+            if (this.worldObj.getBlock(this.xTile, this.yTile, this.zTile) == this.inTile) {
+                if (++this.ticksInGround == 1200) {
+                    this.setDead();
+                }
+                return;
+            }
+            this.inGround = false;
+            this.motionX *= this.rand.nextFloat() * 0.2F;
+            this.motionY *= this.rand.nextFloat() * 0.2F;
+            this.motionZ *= this.rand.nextFloat() * 0.2F;
+            this.ticksInGround = 0;
+            this.ticksInAir = 0;
+        } else {
+            ++this.ticksInAir;
+        }
+
+        // Flight: hit blocks or mobs.
+        Vec3 start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
+        Vec3 end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
+        MovingObjectPosition hit = this.worldObj.rayTraceBlocks(start, end);
+        start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
+        end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
+        if (hit != null) {
+            end = Vec3.createVectorHelper(hit.hitVec.xCoord, hit.hitVec.yCoord, hit.hitVec.zCoord);
+        }
+
+        Entity hitEntity = null;
+        List<?> nearby = this.worldObj.getEntitiesWithinAABBExcludingEntity(
+            this,
+            this.boundingBox.addCoord(this.motionX, this.motionY, this.motionZ)
+                .expand(1.0D, 1.0D, 1.0D));
+        double closest = 0.0D;
+        for (Object object : nearby) {
+            Entity entity = (Entity) object;
+            // Fishies creatures are never snagged by the bobber: fish swimming past (or coming to bite) would get
+            // hooked like a mob, drag the bobber along on top of them and couldn't be landed.
+            if (entity instanceof IFreshwaterLife) {
+                continue;
+            }
+            if (entity.canBeCollidedWith() && (entity != angler || this.ticksInAir >= 5)) {
+                AxisAlignedBB box = entity.boundingBox.expand(0.3D, 0.3D, 0.3D);
+                MovingObjectPosition intercept = box.calculateIntercept(start, end);
+                if (intercept != null) {
+                    double distance = start.distanceTo(intercept.hitVec);
+                    if (distance < closest || closest == 0.0D) {
+                        hitEntity = entity;
+                        closest = distance;
+                    }
+                }
+            }
+        }
+        if (hitEntity != null) {
+            hit = new MovingObjectPosition(hitEntity);
+        }
+
+        if (hit != null) {
+            if (hit.entityHit != null) {
+                if (hit.entityHit.attackEntityFrom(DamageSource.causeThrownDamage(this, angler), 0.0F)) {
+                    this.field_146043_c = hit.entityHit;
+                }
+            } else {
+                this.inGround = true;
+            }
+        }
+
+        if (this.inGround) {
+            return;
+        }
+
+        this.moveEntity(this.motionX, this.motionY, this.motionZ);
+        updateFlightRotation();
+
+        float drag = this.onGround || this.isCollidedHorizontally ? 0.5F : 0.92F;
+
+        // How much of the bobber is under water (0-1).
+        int slices = 5;
+        double submerged = 0.0D;
+        for (int i = 0; i < slices; ++i) {
+            double minY = this.boundingBox.minY + (this.boundingBox.maxY - this.boundingBox.minY) * i / slices;
+            double maxY = this.boundingBox.minY + (this.boundingBox.maxY - this.boundingBox.minY) * (i + 1) / slices;
+            AxisAlignedBB slice = AxisAlignedBB.getBoundingBox(
+                this.boundingBox.minX,
+                minY,
+                this.boundingBox.minZ,
+                this.boundingBox.maxX,
+                maxY,
+                this.boundingBox.maxZ);
+            if (this.worldObj.isAABBInMaterial(slice, Material.water)) {
+                submerged += 1.0D / slices;
+            }
+        }
+
+        if (!this.worldObj.isRemote) {
+            if (submerged > 0.0D) {
+                if (updateFishing()) {
+                    // Being dragged by a biting fish: no floating or drag this tick.
+                    this.setPosition(this.posX, this.posY, this.posZ);
+                    return;
+                }
+            } else {
+                stopFishing();
+            }
+        }
+
+        this.motionY += 0.04D * (submerged * 2.0D - 1.0D);
+        if (submerged > 0.0D) {
+            drag *= 0.9F;
+            this.motionY *= 0.8D;
+        }
+        this.motionX *= drag;
+        this.motionY *= drag;
+        this.motionZ *= drag;
+        this.setPosition(this.posX, this.posY, this.posZ);
+    }
+
+    /** Points the bobber along its flight path, smoothly (as vanilla). */
+    private void updateFlightRotation() {
+        float horizontal = MathHelper.sqrt_double(this.motionX * this.motionX + this.motionZ * this.motionZ);
+        this.rotationYaw = (float) (Math.atan2(this.motionX, this.motionZ) * 180.0D / Math.PI);
+        this.rotationPitch = (float) (Math.atan2(this.motionY, horizontal) * 180.0D / Math.PI);
+        while (this.rotationPitch - this.prevRotationPitch < -180.0F) {
+            this.prevRotationPitch -= 360.0F;
+        }
+        while (this.rotationPitch - this.prevRotationPitch >= 180.0F) {
+            this.prevRotationPitch += 360.0F;
+        }
+        while (this.rotationYaw - this.prevRotationYaw < -180.0F) {
+            this.prevRotationYaw -= 360.0F;
+        }
+        while (this.rotationYaw - this.prevRotationYaw >= 180.0F) {
+            this.prevRotationYaw += 360.0F;
+        }
+        this.rotationPitch = this.prevRotationPitch + (this.rotationPitch - this.prevRotationPitch) * 0.2F;
+        this.rotationYaw = this.prevRotationYaw + (this.rotationYaw - this.prevRotationYaw) * 0.2F;
+    }
+
+    /**
+     * Sends players the bobber's exact position now and then (every tick or two while a fish has it).
+     *
+     * <p>
+     * Vanilla 1.7.10 has a long-standing bug (MC-11877) where a bobber cast close by, or onto land, shows on the client
+     * about a block higher than it really is: the client's starting position gets out of step with the server's, and
+     * the small position updates sent afterwards only carry the difference, so the error never goes away. An exact
+     * position (a teleport packet) fixes it. Sending it often while a fish is biting also makes nibbles and runs look
+     * smoother than vanilla's every-5-ticks updates.
+     */
+    private void syncPosition() {
+        int interval = this.biteTicks > 0 ? 2 : this.engagedFish != null ? 5 : 20;
+        if (++this.syncTimer < interval) {
+            return;
+        }
+        this.syncTimer = 0;
+        ((WorldServer) this.worldObj).getEntityTracker()
+            .func_151247_a(this, new S18PacketEntityTeleport(this));
+    }
+
+    // ---------------------------------------------------------------- fishing (server)
+
+    /** Server, while the bobber is in water. Returns true if a biting fish is dragging the bobber this tick. */
+    private boolean updateFishing() {
+        ++this.ticksFloating;
+
+        // A bite is on: the fish has the bobber in its mouth and drags it under until the window runs out.
+        if (this.biteTicks > 0) {
+            if (--this.biteTicks == 0 || this.engagedFish == null || !this.engagedFish.isEntityAlive()) {
+                this.biteTicks = 0;
+                missedBite();
+                return false;
+            }
+            towToMouth(this.engagedFish);
+            return true;
+        }
+
+        if (this.engagedFish != null) {
+            if (!this.engagedFish.isEntityAlive() || this.engagedFish.getBaitHook() != this) {
+                this.engagedFish = null; // it lost interest
+                this.searchCooldown = 20;
+            }
+            return false;
+        }
+
+        if (this.ticksFloating < SETTLE_TICKS || --this.searchCooldown > 0) {
+            return false;
+        }
+        int lure = EnchantmentHelper.func_151387_h(this.field_146042_b);
+        this.searchCooldown = Math.max(10, 40 - lure * 8);
+        findFish(lure, EnchantmentHelper.func_151386_g(this.field_146042_b));
+        return false;
+    }
+
+    /** Moves the bobber to the front of the fish's head, so it looks held in its mouth. */
+    private void towToMouth(EntitySwimmingFish fish) {
+        float yaw = fish.swimYaw * (float) Math.PI / 180.0F;
+        double reach = fish.width * 0.55D;
+        double mouthX = fish.posX - MathHelper.sin(yaw) * reach;
+        double mouthY = fish.posY + fish.height * 0.5D - this.height * 0.5D;
+        double mouthZ = fish.posZ + MathHelper.cos(yaw) * reach;
+        this.motionX = (mouthX - this.posX) * 0.6D;
+        this.motionY = (mouthY - this.posY) * 0.6D;
+        this.motionZ = (mouthZ - this.posZ) * 0.6D;
+    }
+
+    /**
+     * Looks for a fish near the bobber that decides to go for it. Lure: fish notice from further away, check more
+     * often and are a bit bolder. Luck of the Sea: rare fish are more willing. Rain makes every fish bolder.
+     */
+    private void findFish(int lure, int luck) {
+        double range = 6.0D + lure * 2.0D;
+        List<?> candidates = this.worldObj
+            .getEntitiesWithinAABB(EntitySwimmingFish.class, this.boundingBox.expand(range, 4.0D, range));
+        if (candidates.isEmpty()) {
+            return;
+        }
+        Collections.shuffle(candidates, this.rand);
+
+        float weather = this.worldObj.canLightningStrikeAt(
+            MathHelper.floor_double(this.posX),
+            MathHelper.floor_double(this.posY) + 1,
+            MathHelper.floor_double(this.posZ)) ? 1.25F : 1.0F;
+
+        for (Object object : candidates) {
+            EntitySwimmingFish fish = (EntitySwimmingFish) object;
+            if (!fish.canTakeBait() || fish.getDistanceSqToEntity(this) > range * range) {
+                continue;
+            }
+            BiteProfile profile = BiteProfile.of(fish.getFishiesFood());
+            float chance = profile.boldness * (1.0F + lure * 0.25F) * weather;
+            if (profile.rare) {
+                chance *= 1.0F + luck * 0.75F;
+            }
+            if (this.rand.nextFloat() < chance) {
+                this.engagedFish = fish;
+                fish.takeBait(this);
+                return;
+            }
+        }
+    }
+
+    /** The bobber left the water (or never landed in it): any fish on the way loses interest. */
+    private void stopFishing() {
+        this.ticksFloating = 0;
+        this.biteTicks = 0;
+        if (this.engagedFish != null) {
+            this.engagedFish.releaseBait(this);
+            this.engagedFish = null;
+        }
+    }
+
+    /** True while the bobber is pulled under and a right-click lands the fish. */
+    public boolean isBiting() {
+        return this.biteTicks > 0;
+    }
+
+    /** A small dip: a fish mouthing the bait. */
+    public void nibble(EntitySwimmingFish fish) {
+        if (fish != this.engagedFish || this.biteTicks > 0) {
+            return;
+        }
+        this.motionY -= 0.06D;
+        this.playSound("random.splash", 0.08F, 1.6F + (this.rand.nextFloat() - 0.5F) * 0.3F);
+        double surface = MathHelper.floor_double(this.boundingBox.minY) + 1.0D;
+        ((WorldServer) this.worldObj)
+            .func_147487_a("splash", this.posX, surface, this.posZ, 3, 0.1D, 0.0D, 0.1D, 0.0D);
+    }
+
+    /** The real bite: the bobber is pulled under and the reel window opens. */
+    public void bite(EntitySwimmingFish fish) {
+        if (fish != this.engagedFish || this.biteTicks > 0) {
+            return;
+        }
+        this.biteTicks = RUN_MIN_TICKS + this.rand.nextInt(RUN_MAX_TICKS - RUN_MIN_TICKS + 1);
+        this.motionY -= 0.2D;
+        this.playSound("random.splash", 0.25F, 1.0F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.4F);
+        double surface = MathHelper.floor_double(this.boundingBox.minY) + 1.0D;
+        int count = (int) (1.0F + this.width * 20.0F);
+        WorldServer world = (WorldServer) this.worldObj;
+        world.func_147487_a("bubble", this.posX, surface, this.posZ, count, this.width, 0.0D, this.width, 0.2D);
+        world.func_147487_a("wake", this.posX, surface, this.posZ, count, this.width, 0.0D, this.width, 0.2D);
+    }
+
+    /** Called by a fish that gives up on the bobber by itself. */
+    public void releaseFish(EntitySwimmingFish fish) {
+        if (fish == this.engagedFish) {
+            this.engagedFish = null;
+            this.biteTicks = 0;
+            this.searchCooldown = 20;
+        }
+    }
+
+    /** Nobody reeled in during the bite: the fish is spooked and swims off. */
+    private void missedBite() {
+        if (this.engagedFish != null) {
+            this.engagedFish.spook(this.posX, this.posZ);
+            this.engagedFish = null;
+        }
+        this.searchCooldown = 40;
+    }
+
+    // ---------------------------------------------------------------- reeling in
+
+    /**
+     * Reeling in (right-click with the rod). Returns the damage to the rod, as vanilla: 3 for a hooked mob, 1 for a
+     * catch, 2 if stuck in a block.
+     */
+    @Override
+    public int func_146034_e() {
+        if (this.worldObj.isRemote) {
+            return 0;
+        }
+        EntityPlayer angler = this.field_146042_b;
+        int damage = 0;
+
+        if (this.field_146043_c != null) {
+            // Pull the hooked mob toward the player (vanilla).
+            double dx = angler.posX - this.posX;
+            double dy = angler.posY - this.posY;
+            double dz = angler.posZ - this.posZ;
+            double distance = MathHelper.sqrt_double(dx * dx + dy * dy + dz * dz);
+            this.field_146043_c.motionX += dx * 0.1D;
+            this.field_146043_c.motionY += dy * 0.1D + MathHelper.sqrt_double(distance) * 0.08D;
+            this.field_146043_c.motionZ += dz * 0.1D;
+            damage = 3;
+        } else if (this.biteTicks > 0 && this.engagedFish != null && this.engagedFish.isEntityAlive()) {
+            landFish(this.engagedFish);
+            damage = 1;
+        } else if (this.engagedFish != null) {
+            // Too early: the fish bolts.
+            this.engagedFish.spook(this.posX, this.posZ);
+        }
+        this.engagedFish = null;
+        this.biteTicks = 0;
+
+        if (this.inGround) {
+            damage = 2;
+        }
+
+        this.setDead();
+        angler.fishEntity = null;
+        return damage;
+    }
+
+    /** The fish comes out of the water as its item and flies to the player, like a vanilla catch. */
+    private void landFish(EntitySwimmingFish fish) {
+        EntityPlayer angler = this.field_146042_b;
+        FishiesFood food = fish.getFishiesFood();
+        ItemStack stack = CommonProxy.rawFish.stackOf(food, 1);
+
+        double startY = Math.max(fish.posY, this.posY);
+        EntityItem item = new EntityItem(this.worldObj, fish.posX, startY, fish.posZ, stack);
+        double dx = angler.posX - fish.posX;
+        double dy = angler.posY - startY;
+        double dz = angler.posZ - fish.posZ;
+        double distance = MathHelper.sqrt_double(dx * dx + dy * dy + dz * dz);
+        item.motionX = dx * 0.1D;
+        item.motionY = dy * 0.1D + MathHelper.sqrt_double(distance) * 0.08D;
+        item.motionZ = dz * 0.1D;
+        this.worldObj.spawnEntityInWorld(item);
+
+        this.worldObj.spawnEntityInWorld(
+            new EntityXPOrb(
+                this.worldObj,
+                angler.posX,
+                angler.posY + 0.5D,
+                angler.posZ + 0.5D,
+                this.rand.nextInt(6) + 1));
+        angler.addStat(StatList.fishCaughtStat, 1);
+
+        float size = MathHelper.clamp_float(fish.width, 0.3F, 1.0F);
+        this.worldObj.playSoundAtEntity(fish, "random.splash", 0.3F + size * 0.5F, 1.4F - size * 0.6F);
+        ((WorldServer) this.worldObj).func_147487_a(
+            "splash",
+            fish.posX,
+            MathHelper.floor_double(this.boundingBox.minY) + 1.0D,
+            fish.posZ,
+            6 + (int) (size * 14.0F),
+            fish.width * 0.5D,
+            0.0D,
+            fish.width * 0.5D,
+            0.0D);
+
+        fish.releaseBait(this);
+        fish.setDead();
+    }
+
+    @Override
+    public void setDead() {
+        if (this.engagedFish != null) {
+            this.engagedFish.releaseBait(this);
+            this.engagedFish = null;
+        }
+        super.setDead();
+    }
+}
