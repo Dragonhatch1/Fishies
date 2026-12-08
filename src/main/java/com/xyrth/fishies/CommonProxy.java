@@ -1,5 +1,6 @@
 package com.xyrth.fishies;
 
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.MinecraftForge;
 
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -13,6 +14,9 @@ import com.xyrth.fishies.fishing.FishingHandler;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.item.ItemFishiesFood;
 import com.xyrth.fishies.item.ItemFishiesSpawnEgg;
+import com.xyrth.fishies.log.FishingLogEvents;
+import com.xyrth.fishies.network.FishiesNetwork;
+import com.xyrth.fishies.network.MessageCatch;
 import com.xyrth.fishies.spawn.FreshwaterSpawning;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
 
@@ -47,6 +51,14 @@ public class CommonProxy {
             .register(new RiverTopUpSpawner());
         MinecraftForge.EVENT_BUS.register(new FishingHandler());
 
+        // Fishing Log: kept with each player, sent to them on login and on every catch.
+        FishiesNetwork.init();
+        FishingLogEvents logEvents = new FishingLogEvents();
+        MinecraftForge.EVENT_BUS.register(logEvents);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(logEvents);
+
         Fishies.LOG.info("Fishies " + Tags.VERSION + " loaded");
     }
 
@@ -59,4 +71,10 @@ public class CommonProxy {
     }
 
     public void postInit(FMLPostInitializationEvent event) {}
+
+    /** Client only (see ClientProxy): the player's whole Fishing Log arrived. */
+    public void receiveFishingLog(NBTTagCompound log) {}
+
+    /** Client only (see ClientProxy): the player landed a fish. */
+    public void receiveCatch(MessageCatch message) {}
 }

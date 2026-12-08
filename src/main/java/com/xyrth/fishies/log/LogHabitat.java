@@ -1,0 +1,51 @@
+package com.xyrth.fishies.log;
+
+import static com.xyrth.fishies.item.FishiesFood.ALLIGATOR_GAR;
+import static com.xyrth.fishies.item.FishiesFood.AMERICAN_SHAD;
+import static com.xyrth.fishies.item.FishiesFood.ARAPAIMA;
+import static com.xyrth.fishies.item.FishiesFood.BLUEGILL;
+import static com.xyrth.fishies.item.FishiesFood.CARP;
+import static com.xyrth.fishies.item.FishiesFood.CATFISH;
+import static com.xyrth.fishies.item.FishiesFood.FRESHWATER_DRUM;
+import static com.xyrth.fishies.item.FishiesFood.LAKE_STURGEON;
+import static com.xyrth.fishies.item.FishiesFood.LARGEMOUTH_BASS;
+import static com.xyrth.fishies.item.FishiesFood.NORTHERN_PIKE;
+import static com.xyrth.fishies.item.FishiesFood.PEACOCK_BASS;
+import static com.xyrth.fishies.item.FishiesFood.SALMON;
+import static com.xyrth.fishies.item.FishiesFood.TROUT;
+import static com.xyrth.fishies.item.FishiesFood.WALLEYE;
+import static com.xyrth.fishies.item.FishiesFood.YELLOW_PERCH;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import com.xyrth.fishies.item.FishiesFood;
+
+/**
+ * The habitat pages of the Fishing Log, one bookmark each, in bookmark order (top to bottom).
+ *
+ * <p>
+ * A fish can be on more than one page. When adding a fish, add it to every page where it spawns. A new habitat is a
+ * new entry here plus its name in the lang file (gui.fishies.log.habitat.&lt;key&gt;).
+ */
+public enum LogHabitat {
+
+    RIVERS("rivers", 0x2F6F99, SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM, LAKE_STURGEON, ALLIGATOR_GAR),
+    COLD_LAKES("cold_lakes", 0x3D6A80, TROUT, YELLOW_PERCH, WALLEYE, NORTHERN_PIKE),
+    TEMPERATE_LAKES("temperate_lakes", 0x3F7A31, BLUEGILL, YELLOW_PERCH, LARGEMOUTH_BASS, CARP, CATFISH),
+    TROPICAL_WATERS("tropical_waters", 0xA35A16, BLUEGILL, CATFISH, PEACOCK_BASS, ARAPAIMA, ALLIGATOR_GAR);
+
+    /** Lang key part: gui.fishies.log.habitat.&lt;key&gt;. */
+    public final String key;
+    /** Bookmark and progress bar colour (RGB). */
+    public final int color;
+    /** The fish on this page, in order. */
+    public final List<FishiesFood> fish;
+
+    LogHabitat(String key, int color, FishiesFood... fish) {
+        this.key = key;
+        this.color = color;
+        this.fish = Collections.unmodifiableList(Arrays.asList(fish));
+    }
+}

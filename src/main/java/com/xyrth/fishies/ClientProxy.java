@@ -1,9 +1,24 @@
 package com.xyrth.fishies;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+
+import org.lwjgl.input.Keyboard;
+
+import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.InputEvent;
 
+import com.xyrth.fishies.client.gui.GuiFishingLog;
+import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.client.model.ModelAlligatorGar;
 import com.xyrth.fishies.client.model.ModelArapaima;
 import com.xyrth.fishies.client.model.ModelCarp;
@@ -42,8 +57,13 @@ import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
+import com.xyrth.fishies.item.FishiesFood;
+import com.xyrth.fishies.network.MessageCatch;
 
 public class ClientProxy extends CommonProxy {
+
+    /** Opens the Fishing Log. F by default; players can change it in Controls. */
+    public static KeyBinding logKey;
 
     @Override
     public void init(FMLInitializationEvent event) {
@@ -118,5 +138,68 @@ public class ClientProxy extends CommonProxy {
         FMLCommonHandler.instance()
             .bus()
             .register(new BlueCrawfishSounds());
+
+        // Fishing Log key
+        logKey = new KeyBinding("key.fishies.log", Keyboard.KEY_F, "key.categories.fishies");
+        ClientRegistry.registerKeyBinding(logKey);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(this);
+    }
+
+    /** Opens the Fishing Log when its key is pressed in game (not while another screen is open). */
+    @SubscribeEvent
+    public void onKeyInput(InputEvent.KeyInputEvent event) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (logKey.isPressed() && mc.currentScreen == null && mc.thePlayer != null) {
+            mc.displayGuiScreen(new GuiFishingLog());
+        }
+    }
+
+    /** The server sent the whole log (on login). Network thread, so hand it to the game thread. */
+    @Override
+    public void receiveFishingLog(final NBTTagCompound log) {
+        Minecraft.getMinecraft()
+            .func_152344_a(new Runnable() {
+
+                @Override
+                public void run() {
+                    ClientFishingLog.LOG.readFromNBT(log);
+                }
+            });
+    }
+
+    /**
+     * The player landed a fish: add it to the log copy and tell them, in chat, its length and weight in their units,
+     * and whether it's a new personal best.
+     */
+    @Override
+    public void receiveCatch(final MessageCatch message) {
+        Minecraft.getMinecraft()
+            .func_152344_a(new Runnable() {
+
+                @Override
+                public void run() {
+                    FishiesFood food = FishiesFood.byDamage(message.food);
+                    ClientFishingLog.LOG.record(food, message.length, message.weight, message.date);
+                    Minecraft mc = Minecraft.getMinecraft();
+                    if (mc.thePlayer == null) {
+                        return;
+                    }
+                    ChatComponentTranslation chat = new ChatComponentTranslation(
+                        "fishies.catch",
+                        ClientFishingLog.speciesName(food),
+                        ClientFishingLog.formatLength(message.length),
+                        ClientFishingLog.formatWeight(message.weight));
+                    chat.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA));
+                    if (message.newBest) {
+                        ChatComponentTranslation best = new ChatComponentTranslation("fishies.catch.best");
+                        best.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
+                        chat.appendSibling(new ChatComponentText(" "))
+                            .appendSibling(best);
+                    }
+                    mc.thePlayer.addChatMessage(chat);
+                }
+            });
     }
 }

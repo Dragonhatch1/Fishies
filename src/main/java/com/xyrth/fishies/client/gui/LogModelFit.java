@@ -1,0 +1,63 @@
+package com.xyrth.fishies.client.gui;
+
+import com.xyrth.fishies.item.FishiesFood;
+
+/**
+ * How big each fish model is as drawn in the world (species scale included), so the Fishing Log can fit and centre it
+ * in its picture box. In blocks: nose-to-tail length, height, the middle's height above its feet, and how far the
+ * middle sits from the model's origin along its length (toward the tail).
+ *
+ * <p>
+ * Measured from the model boxes. If a model or its render scale changes, update its line here.
+ */
+final class LogModelFit {
+
+    final float length;
+    final float height;
+    final float centreHeight;
+    final float centreAlong;
+
+    private LogModelFit(float length, float height, float centreHeight, float centreAlong) {
+        this.length = length;
+        this.height = height;
+        this.centreHeight = centreHeight;
+        this.centreAlong = centreAlong;
+    }
+
+    static LogModelFit of(FishiesFood food) {
+        switch (food) {
+            case SALMON:
+                return new LogModelFit(0.703F, 0.328F, 0.164F, 0.023F);
+            case TROUT:
+                return new LogModelFit(0.609F, 0.284F, 0.142F, 0.020F);
+            case CATFISH:
+                return new LogModelFit(1.125F, 0.344F, 0.203F, 0.062F);
+            case LARGEMOUTH_BASS:
+                return new LogModelFit(0.750F, 0.350F, 0.175F, 0.025F);
+            case BLUEGILL:
+                return new LogModelFit(0.412F, 0.300F, 0.150F, 0.019F);
+            case YELLOW_PERCH:
+                return new LogModelFit(0.516F, 0.241F, 0.120F, 0.017F);
+            case CARP:
+                return new LogModelFit(1.012F, 0.394F, 0.225F, 0.056F);
+            case NORTHERN_PIKE:
+                return new LogModelFit(1.172F, 0.328F, 0.117F, -0.070F);
+            case WALLEYE:
+                return new LogModelFit(0.703F, 0.328F, 0.164F, 0.023F);
+            case PEACOCK_BASS:
+                return new LogModelFit(0.750F, 0.350F, 0.175F, 0.025F);
+            case ARAPAIMA:
+                return new LogModelFit(1.750F, 0.500F, 0.188F, 0.250F);
+            case AMERICAN_SHAD:
+                return new LogModelFit(0.656F, 0.306F, 0.153F, 0.022F);
+            case FRESHWATER_DRUM:
+                return new LogModelFit(0.844F, 0.328F, 0.188F, 0.047F);
+            case LAKE_STURGEON:
+                return new LogModelFit(1.913F, 0.450F, 0.169F, 0.169F);
+            case ALLIGATOR_GAR:
+                return new LogModelFit(1.856F, 0.394F, 0.141F, 0.084F);
+            default:
+                return new LogModelFit(0.7F, 0.33F, 0.16F, 0.0F);
+        }
+    }
+}

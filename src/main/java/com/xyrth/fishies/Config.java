@@ -9,6 +9,10 @@ public class Config {
 
     private static final String CATEGORY_SPAWNING = "spawning";
     private static final String CATEGORY_FISHING = "fishing";
+    private static final String CATEGORY_LOG = "fishinglog";
+
+    /** Fishing Log and catch messages: inches and pounds (true) or centimetres and kilograms (false). Client side. */
+    public static boolean imperialUnits = true;
 
     /**
      * Fishies fishing: fishing rods catch the real fish swimming near the bobber instead of vanilla's random catches.
@@ -71,6 +75,13 @@ public class Config {
             0,
             100,
             "How many Fishies lake and pond creatures can exist around each player.");
+        imperialUnits = configuration.getBoolean(
+            "imperialUnits",
+            CATEGORY_LOG,
+            imperialUnits,
+            "Client: show fish lengths and weights in the Fishing Log and catch messages in inches and pounds (true) "
+                + "or centimetres and kilograms (false).");
+
         fishiesFishing = configuration.getBoolean(
             "fishiesFishing",
             CATEGORY_FISHING,

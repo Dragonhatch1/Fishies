@@ -10,6 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.entity.projectile.EntityFishHook;
 import net.minecraft.item.ItemFishingRod;
 import net.minecraft.item.ItemStack;
@@ -27,6 +28,10 @@ import net.minecraft.world.WorldServer;
 import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.entity.EntitySwimmingFish;
 import com.xyrth.fishies.item.FishiesFood;
+import com.xyrth.fishies.log.FishingLogProperties;
+import com.xyrth.fishies.network.FishiesNetwork;
+import com.xyrth.fishies.network.MessageCatch;
+import com.xyrth.fishies.size.FishSizes;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
 
 /**
@@ -499,6 +504,7 @@ public class EntityFishiesHook extends EntityFishHook {
                 angler.posZ + 0.5D,
                 this.rand.nextInt(6) + 1));
         angler.addStat(StatList.fishCaughtStat, 1);
+        logCatch(angler, fish, food);
 
         float size = MathHelper.clamp_float(fish.width, 0.3F, 1.0F);
         this.worldObj.playSoundAtEntity(fish, "random.splash", 0.3F + size * 0.5F, 1.4F - size * 0.6F);
@@ -515,6 +521,25 @@ public class EntityFishiesHook extends EntityFishHook {
 
         fish.releaseBait(this);
         fish.setDead();
+    }
+
+    /**
+     * Measures the catch (its length from its size, a weight rolled from that), adds it to the player's Fishing Log
+     * and tells only that player, in chat, what they caught.
+     */
+    private void logCatch(EntityPlayer angler, EntitySwimmingFish fish, FishiesFood food) {
+        if (!FishSizes.isSized(food)) {
+            return;
+        }
+        float length = fish.getLengthCm();
+        float weight = FishSizes.rollWeight(food, length, this.rand);
+        long date = System.currentTimeMillis();
+        boolean newBest = FishingLogProperties.get(angler)
+            .record(food, length, weight, date);
+        if (angler instanceof EntityPlayerMP) {
+            FishiesNetwork.CHANNEL
+                .sendTo(new MessageCatch(food, length, weight, date, newBest), (EntityPlayerMP) angler);
+        }
     }
 
     @Override

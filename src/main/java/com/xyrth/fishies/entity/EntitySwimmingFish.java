@@ -23,6 +23,7 @@ import com.xyrth.fishies.entity.ai.AIFishFlee;
 import com.xyrth.fishies.entity.ai.AIFishWander;
 import com.xyrth.fishies.fishing.EntityFishiesHook;
 import com.xyrth.fishies.item.FishiesFood;
+import com.xyrth.fishies.size.FishSizes;
 import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
 
@@ -117,6 +118,16 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     private int pendingJumpDelay;
     /** True while doing a jump someone else started (so followers don't set off more followers). */
     private boolean followingJump;
+
+    // ---- size (see FishSizes)
+
+    /** DataWatcher slot for the fish's length (cm; 0 = not sized), so clients draw it at the right size. */
+    private static final int DATA_SIZE = 17;
+    /** The species' hitbox at scale 1, captured the first time the size is applied. */
+    private float baseWidth;
+    private float baseHeight;
+    /** The scale the hitbox currently has. */
+    private float appliedSizeScale = 1.0F;
 
     // ---- fishing (server side)
 
@@ -256,6 +267,65 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         }
         spot[1] = y + 1.0D - this.height - 0.05D;
         return spot;
+    }
+
+    // ---------------------------------------------------------------- size
+
+    @Override
+    protected void entityInit() {
+        super.entityInit();
+        this.dataWatcher.addObject(DATA_SIZE, Float.valueOf(0.0F));
+    }
+
+    /**
+     * How big this fish looks compared with a typical one of its species: follows its length, capped at 60%-150% (1
+     * for unsized creatures and fish not yet measured).
+     */
+    public float getSizeScale() {
+        FishiesFood food = getFishiesFood();
+        float length = this.dataWatcher.getWatchableObjectFloat(DATA_SIZE);
+        return length > 0.0F && FishSizes.isSized(food) ? FishSizes.visualScale(food, length) : 1.0F;
+    }
+
+    /** Length of this fish in centimetres (0 for unsized creatures). */
+    public float getLengthCm() {
+        return FishSizes.isSized(getFishiesFood()) ? this.dataWatcher.getWatchableObjectFloat(DATA_SIZE) : 0.0F;
+    }
+
+    /** Server: sets the length, shared with clients, and scales the hitbox to match. */
+    public void setLengthCm(float length) {
+        this.dataWatcher.updateObject(DATA_SIZE, Float.valueOf(length));
+        applySizeScale(getSizeScale());
+    }
+
+    /** Scales the hitbox from the species' normal one. */
+    private void applySizeScale(float scale) {
+        if (this.baseWidth <= 0.0F) {
+            this.baseWidth = this.width;
+            this.baseHeight = this.height;
+        }
+        this.appliedSizeScale = scale;
+        this.setSize(this.baseWidth * scale, this.baseHeight * scale);
+    }
+
+    /** Server: gives a freshly spawned (or old, unsized) fish its random length. */
+    private void rollSize() {
+        FishiesFood food = getFishiesFood();
+        if (FishSizes.isSized(food)) {
+            setLengthCm(FishSizes.rollLength(food, this.rand));
+        }
+    }
+
+    /**
+     * Client, for the Fishing Log: animates this (not spawned) fish as if swimming slowly, facing the given yaw,
+     * without moving it or running any of its normal update.
+     */
+    public void tickLogDisplay(float yaw) {
+        this.prevSwimYaw = this.swimYaw;
+        this.swimYaw = yaw;
+        this.prevSwimPitch = this.swimPitch = 0.0F;
+        updateSwimStroke();
+        ++this.ticksExisted;
     }
 
     // ---------------------------------------------------------------- fishing
@@ -434,6 +504,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         data = super.onSpawnWithEgg(data);
         if (!this.worldObj.isRemote) {
             this.habitat = FreshwaterHabitat.classify(this);
+            rollSize();
         }
         return data;
     }
@@ -456,6 +527,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     public void writeEntityToNBT(NBTTagCompound tag) {
         super.writeEntityToNBT(tag);
         tag.setByte("FishiesHabitat", this.habitat);
+        tag.setFloat("FishiesLength", this.dataWatcher.getWatchableObjectFloat(DATA_SIZE));
     }
 
     @Override
@@ -463,6 +535,15 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         super.readEntityFromNBT(tag);
         if (tag.hasKey("FishiesHabitat")) {
             this.habitat = tag.getByte("FishiesHabitat");
+        }
+        FishiesFood food = getFishiesFood();
+        if (tag.hasKey("FishiesLength") && tag.getFloat("FishiesLength") > 0.0F) {
+            setLengthCm(tag.getFloat("FishiesLength"));
+        } else if (tag.hasKey("FishiesSize") && FishSizes.isSized(food)) {
+            // Saved by the first size version (a 0.7-1.3 scale): keep the same length.
+            setLengthCm(FishSizes.typicalLength(food) * tag.getFloat("FishiesSize"));
+        } else {
+            rollSize(); // fish from before sizes existed, or /summon
         }
     }
 
@@ -554,6 +635,9 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
 
     @Override
     public void onLivingUpdate() {
+        if (this.worldObj.isRemote && getSizeScale() != this.appliedSizeScale) {
+            applySizeScale(getSizeScale()); // size arrived from the server
+        }
         this.savedMotionX = this.motionX;
         this.savedMotionY = this.motionY;
         this.savedMotionZ = this.motionZ;

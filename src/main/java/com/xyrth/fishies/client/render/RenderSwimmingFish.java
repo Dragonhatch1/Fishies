@@ -83,7 +83,9 @@ public class RenderSwimmingFish extends RenderLiving {
 
     @Override
     protected void preRenderCallback(EntityLivingBase entity, float partialTicks) {
-        GL11.glScalef(this.scale, this.scale, this.scale);
+        // Species scale, times this fish's own size (see FishSizes).
+        float size = entity instanceof EntitySwimmingFish ? ((EntitySwimmingFish) entity).getSizeScale() : 1.0F;
+        GL11.glScalef(this.scale * size, this.scale * size, this.scale * size);
     }
 
     @Override
