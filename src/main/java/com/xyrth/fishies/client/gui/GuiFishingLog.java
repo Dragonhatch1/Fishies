@@ -22,10 +22,12 @@ import org.lwjgl.opengl.GL12;
 import com.xyrth.fishies.ClientProxy;
 import com.xyrth.fishies.Fishies;
 import com.xyrth.fishies.client.log.ClientFishingLog;
+import com.xyrth.fishies.client.log.ClientServerRecords;
 import com.xyrth.fishies.entity.EntitySwimmingFish;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.log.FishingLog;
 import com.xyrth.fishies.log.LogHabitat;
+import com.xyrth.fishies.log.ServerRecords;
 
 /**
  * The Fishing Log (default key F): an open book.
@@ -35,7 +37,9 @@ import com.xyrth.fishies.log.LogHabitat;
  * sticks out further.</li>
  * <li>The left page shows that habitat's fish in a 5-wide grid. Past 5 rows it scrolls (mouse wheel), with a
  * scrollbar.</li>
- * <li>The right page shows the selected fish: where it lives, how it bites, and your best (heaviest) catch.</li>
+ * <li>The right page shows the selected fish: where it lives, how it bites, your best (heaviest) catch and, on a
+ * server, the server's best with who caught it. Fish whose server record you hold get a little gold crown, on their
+ * tile and beside your name.</li>
  * </ul>
  *
  * <p>
@@ -47,7 +51,7 @@ public class GuiFishingLog extends GuiScreen {
     private static final int COVER_PAD = 3;
     private static final int EDGE_W = 5;
     private static final int PAGE_W = 136;
-    private static final int PAGE_H = 190;
+    private static final int PAGE_H = 224;
     private static final int SPINE_W = 1;
     private static final int BOOK_W = COVER_PAD * 2 + EDGE_W * 2 + PAGE_W * 2 + SPINE_W;
     private static final int BOOK_H = COVER_PAD * 2 + PAGE_H;
@@ -91,6 +95,14 @@ public class GuiFishingLog extends GuiScreen {
     private static final int INK_LABEL = 0x7A6440;
     private static final int SELECTED = 0xFF3A2A14;
     private static final int HOVER = 0xFF8A7550;
+    /** The Server Best box when you hold the record. */
+    private static final int RECORD_PANEL = 0xFFF3E3A6;
+    private static final int RECORD_EDGE = 0xFFC9A23A;
+    private static final int CROWN_GOLD = 0xFFF5C542;
+    private static final int CROWN_DARK = 0xFFA87A12;
+    private static final int CROWN_GEM = 0xFFC0392B;
+    private static final int CROWN_SAPPHIRE = 0xFF2F6F99;
+    private static final int CROWN_PEARL = 0xFFFFF4C2;
     /** Shadow colour for fish not caught yet (35% black over the panel colour). */
     private static final float[] SILHOUETTE = { 0x95 / 255.0F, 0x8C / 255.0F, 0x70 / 255.0F, 1.0F };
 
@@ -327,6 +339,7 @@ public class GuiFishingLog extends GuiScreen {
 
         // Fish grid (5 rows visible)
         FishiesFood hovered = cellAt(mouseX, mouseY);
+        boolean showRecords = ClientServerRecords.shown();
         for (int i = 0; i < h.fish.size(); ++i) {
             int[] r = cellRect(i);
             if (r == null) {
@@ -337,6 +350,9 @@ public class GuiFishingLog extends GuiScreen {
             drawRect(r[0], r[1], r[2], r[3], edge);
             drawRect(r[0] + 1, r[1] + 1, r[2] - 1, r[3] - 1, PANEL);
             drawFish(food, (r[0] + r[2]) / 2.0F, (r[1] + r[3]) / 2.0F, r[2] - r[0] - 2, r[3] - r[1] - 4, partialTicks);
+            if (showRecords && ClientServerRecords.isMine(food)) {
+                drawCrown(r[2] - CROWN_W - 2, r[1] + 2);
+            }
         }
 
         // Scrollbar, only when there are more than 5 rows
@@ -391,33 +407,122 @@ public class GuiFishingLog extends GuiScreen {
         String habit = StatCollector.translateToLocal("gui.fishies.log." + food.name + ".habit");
         this.fontRendererObj.drawSplitString(habit, x + 8, textY, PAGE_W - 16, 0x4A3820);
 
+        // Total caught, along the bottom
+        int totalY = y + PAGE_H - 13;
+        this.fontRendererObj
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
+        String count = "x" + (caught ? entry.count : 0);
+        this.fontRendererObj
+            .drawString(count, x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(count), totalY, INK);
+
+        // Server best (on a server or LAN only), above the total
+        int panelX = x + 8;
+        int panelW = PAGE_W - 16;
+        int bestBottom = totalY - 4;
+        if (ClientServerRecords.shown()) {
+            int serverY = totalY - 4 - 36;
+            drawServerBest(food, panelX, serverY, panelW);
+            bestBottom = serverY - 3;
+        }
+
         // Personal best
-        int bestY = y + PAGE_H - 72;
-        int bestX = x + 8;
-        int bestW = PAGE_W - 16;
-        drawRect(bestX, bestY, bestX + bestW, bestY + 50, PANEL_EDGE);
-        drawRect(bestX + 1, bestY + 1, bestX + bestW - 1, bestY + 49, PANEL);
+        int bestY = bestBottom - 50;
+        drawRect(panelX, bestY, panelX + panelW, bestY + 50, PANEL_EDGE);
+        drawRect(panelX + 1, bestY + 1, panelX + panelW - 1, bestY + 49, PANEL);
         this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.best"), bestX + 5, bestY + 4, INK_LABEL);
-        int col2 = bestX + bestW / 2 + 2;
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.best"), panelX + 5, bestY + 4, INK_LABEL);
+        int col2 = panelX + panelW / 2 + 2;
         this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.length"), bestX + 5, bestY + 15, INK_LABEL);
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.length"), panelX + 5, bestY + 15, INK_LABEL);
         this.fontRendererObj
             .drawString(StatCollector.translateToLocal("gui.fishies.log.weight"), col2, bestY + 15, INK_LABEL);
         String length = caught ? ClientFishingLog.formatLength(entry.bestLength) : "-";
         String weight = caught ? ClientFishingLog.formatWeight(entry.bestWeight) : "-";
-        this.fontRendererObj.drawString(length, bestX + 5, bestY + 25, INK);
+        this.fontRendererObj.drawString(length, panelX + 5, bestY + 25, INK);
         this.fontRendererObj.drawString(weight, col2, bestY + 25, INK);
         String date = caught ? ClientFishingLog.formatDate(entry.bestDate)
             : StatCollector.translateToLocal("gui.fishies.log.notcaught");
-        this.fontRendererObj.drawString(date, bestX + 5, bestY + 38, INK_SOFT);
+        this.fontRendererObj.drawString(date, panelX + 5, bestY + 38, INK_SOFT);
+    }
 
-        // Total caught
-        int totalY = y + PAGE_H - 13;
-        this.fontRendererObj.drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
-        String count = "x" + (caught ? entry.count : 0);
+    /**
+     * The server's heaviest catch of this species: its weight, who caught it (with a crown if it's you, and the box
+     * turns gold), and its length and date. 36 pixels tall.
+     */
+    private void drawServerBest(FishiesFood food, int x, int y, int w) {
+        ServerRecords.Record record = ClientServerRecords.get(food);
+        boolean mine = ClientServerRecords.isMine(food);
+        drawRect(x, y, x + w, y + 36, mine ? RECORD_EDGE : PANEL_EDGE);
+        drawRect(x + 1, y + 1, x + w - 1, y + 35, mine ? RECORD_PANEL : PANEL);
         this.fontRendererObj
-            .drawString(count, x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(count), totalY, INK);
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.server"), x + 5, y + 4, INK_LABEL);
+        if (record == null) {
+            this.fontRendererObj.drawSplitString(
+                StatCollector.translateToLocal("gui.fishies.log.norecord"),
+                x + 5,
+                y + 15,
+                w - 10,
+                INK_SOFT);
+            return;
+        }
+        String weight = ClientFishingLog.formatWeight(record.weight);
+        this.fontRendererObj.drawString(weight, x + 5, y + 15, INK);
+
+        // Holder, right-aligned, after the crown; long names are cut to fit beside the weight.
+        int nameRight = x + w - 5;
+        int crownW = mine ? CROWN_W + 2 : 0;
+        int room = nameRight - (x + 5 + this.fontRendererObj.getStringWidth(weight) + 6) - crownW;
+        String name = this.fontRendererObj.trimStringToWidth(record.name, Math.max(0, room));
+        int nameX = nameRight - this.fontRendererObj.getStringWidth(name);
+        this.fontRendererObj.drawString(name, nameX, y + 15, INK);
+        if (mine) {
+            drawCrown(nameX - crownW, y + 15);
+        }
+
+        String details = ClientFishingLog.formatLength(record.length) + " \u00b7 "
+            + ClientFishingLog.formatDate(record.date);
+        this.fontRendererObj.drawString(
+            this.fontRendererObj.trimStringToWidth(details, w - 10),
+            x + 5,
+            y + 26,
+            INK_SOFT);
+    }
+
+    /** The Royal crown's pixels, top row first: W pearl, G gold, B sapphire, R ruby, D dark gold rim. 9x6. */
+    private static final String[] CROWN = { "W.W.W.W.W", "G.G.G.G.G", "GGGGGGGGG", "GBGGRGGBG", "GGGGGGGGG",
+        "DDDDDDDDD" };
+    private static final int CROWN_W = 9;
+
+    /** The little pixel-art Royal crown, top-left at x, y. Drawn in front of the fish models. */
+    private void drawCrown(int x, int y) {
+        GL11.glPushMatrix();
+        GL11.glTranslatef(0.0F, 0.0F, 300.0F);
+        for (int row = 0; row < CROWN.length; ++row) {
+            for (int col = 0; col < CROWN_W; ++col) {
+                int colour;
+                switch (CROWN[row].charAt(col)) {
+                    case 'W':
+                        colour = CROWN_PEARL;
+                        break;
+                    case 'G':
+                        colour = CROWN_GOLD;
+                        break;
+                    case 'B':
+                        colour = CROWN_SAPPHIRE;
+                        break;
+                    case 'R':
+                        colour = CROWN_GEM;
+                        break;
+                    case 'D':
+                        colour = CROWN_DARK;
+                        break;
+                    default:
+                        continue;
+                }
+                drawRect(x + col, y + row, x + col + 1, y + row + 1, colour);
+            }
+        }
+        GL11.glPopMatrix();
     }
 
     // ---------------------------------------------------------------- layout
