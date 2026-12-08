@@ -13,10 +13,10 @@ import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.Config.Decor;
-
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
  * River decorations: plants and objects drawn on the client only, nothing is added to the world.
@@ -32,8 +32,9 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
  * temperate (cattails, bulrushes, sedge, pickerelweed) or tropical (papyrus, pickerelweed).</li>
  * <li>Underwater plants on the bottom of water 2+ deep: eelgrass (fresh, 2-4 deep), pondweed (fresh, 2-4 deep, lakes
  * only), algae (anywhere).</li>
- * <li>On the bottom: pebbles (dirt, sand, gravel, clay), algae patches on stone, and rare sunken driftwood (2+
- * deep). These can share a spot with a plant.</li>
+ * <li>On the bottom: pebbles (dirt, sand, gravel, clay), algae patches on stone, rare sunken driftwood (2+ deep),
+ * and medium rocks (about 1/3 block): lumps of 2-3 stone boxes, about a third with a mossy top. Pebbles
+ * can share a spot with a plant; driftwood and rocks take the whole spot.</li>
  * </ul>
  *
  * <p>
@@ -176,6 +177,10 @@ public final class RiverDecorations {
             drawDriftwood(world, ground, x, y, z, hash);
             return true; // the log takes the whole spot
         }
+        if (roll(hash, 16, Config.MEDIUM_ROCKS)) {
+            drawRock(world, ground, x, y, z, hash, 0.17D);
+            return true;
+        }
 
         // Plants
         if (depth == 1) {
@@ -262,9 +267,7 @@ public final class RiverDecorations {
             .getMaterial() == Material.water;
     }
 
-    /**
-     * True if this spot is picked for a decoration with this population (0-64). Different shifts = independent rolls.
-     */
+    /** True if this spot is picked for a decoration with this population (0-64). Different shifts = independent rolls. */
     private static boolean roll(int hash, int shift, Decor decor) {
         return decor.enabled && ((hash >>> shift) & 63) < decor.population;
     }
@@ -352,6 +355,7 @@ public final class RiverDecorations {
                 y + 1,
                 z,
                 icon,
+                null,
                 px,
                 y + 1.0D + size * 0.35D,
                 pz,
@@ -378,6 +382,7 @@ public final class RiverDecorations {
             y + 1,
             z,
             bark,
+            null,
             x + 0.5D + offset(hash, 14) * 0.5D,
             y + 1.0D + radius,
             z + 0.5D + offset(hash, 18) * 0.5D,
@@ -386,6 +391,34 @@ public final class RiverDecorations {
             radius,
             angle(hash) * 4.0D,
             0.5F);
+    }
+
+    /**
+     * A rock: a main lump plus 1-2 smaller lumps against it, sitting slightly sunk into the bottom. size is the main
+     * lump's half-width (0.17 for medium rocks). About a third get a mossy top.
+     */
+    private static void drawRock(IBlockAccess world, Block ground, int x, int y, int z, int hash, double size) {
+        Tessellator t = Tessellator.instance;
+        IIcon stone = Blocks.stone.getIcon(1, 0);
+        IIcon top = ((hash >>> 6) & 0xFF) % 3 == 0 ? Blocks.mossy_cobblestone.getIcon(1, 0) : stone;
+        double cx = x + 0.5D + offset(hash, 14) * (1.0D - size * 2.0D);
+        double cz = z + 0.5D + offset(hash, 18) * (1.0D - size * 2.0D);
+        double yaw = angle(hash) * 4.0D;
+        float tone = 0.75F + ((hash >>> 24) & 3) * 0.05F;
+        double hy = size * 0.7D;
+        box(t, world, ground, x, y + 1, z, stone, top, cx, y + 1.0D + hy * 0.85D, cz, size, hy, size * 0.85D, yaw, tone);
+
+        int lumps = 1 + ((hash >>> 26) & 1);
+        int h = hash;
+        for (int i = 0; i < lumps; ++i) {
+            h = h * 1103515245 + 12345;
+            double a = yaw + ((h >>> 8) & 255) / 255.0D * Math.PI * 2.0D;
+            double s = size * (0.5D + ((h >>> 16) & 7) / 28.0D);
+            double lx = cx + Math.cos(a) * size * 0.8D;
+            double lz = cz + Math.sin(a) * size * 0.8D;
+            double ly = s * 0.65D;
+            box(t, world, ground, x, y + 1, z, stone, top, lx, y + 1.0D + ly * 0.8D, lz, s, ly, s * 0.9D, a, tone * 0.95F);
+        }
     }
 
     // ---------------------------------------------------------------- drawing
@@ -429,7 +462,7 @@ public final class RiverDecorations {
      * like a block (top brightest), times tone. The texture is cropped to the box's size so it isn't squashed.
      */
     private static void box(Tessellator t, IBlockAccess world, Block ground, int bx, int by, int bz, IIcon icon,
-        double cx, double cy, double cz, double hx, double hy, double hz, double yaw, float tone) {
+        IIcon topIcon, double cx, double cy, double cz, double hx, double hy, double hz, double yaw, float tone) {
         double cos = Math.cos(yaw);
         double sin = Math.sin(yaw);
         double[][] c = new double[8][];
@@ -439,16 +472,17 @@ public final class RiverDecorations {
             double lz = (i & 4) == 0 ? -hz : hz;
             c[i] = new double[] { cx + lx * cos - lz * sin, cy + ly, cz + lx * sin + lz * cos };
         }
-        double u0 = icon.getMinU();
-        double v0 = icon.getMinV();
-        double du = (icon.getMaxU() - u0) * Math.min(1.0D, hx * 2.0D);
-        double dv = (icon.getMaxV() - v0) * Math.min(1.0D, hy * 4.0D);
         t.setBrightness(ground.getMixedBrightnessForBlock(world, bx, by, bz));
         // corner indices per face, wound counter-clockwise seen from outside
         int[][] faces = { { 2, 6, 7, 3 }, { 0, 1, 5, 4 }, { 0, 2, 3, 1 }, { 4, 5, 7, 6 }, { 0, 4, 6, 2 },
             { 1, 3, 7, 5 } };
         float[] faceShade = { 1.0F, 0.5F, 0.8F, 0.8F, 0.6F, 0.6F };
         for (int f = 0; f < faces.length; ++f) {
+            IIcon faceIcon = f == 0 && topIcon != null ? topIcon : icon;
+            double u0 = faceIcon.getMinU();
+            double v0 = faceIcon.getMinV();
+            double du = (faceIcon.getMaxU() - u0) * Math.min(1.0D, hx * 2.0D);
+            double dv = (faceIcon.getMaxV() - v0) * Math.min(1.0D, (f == 0 ? hz : hy) * 4.0D);
             float s = faceShade[f] * tone;
             t.setColorOpaque_F(s, s, s);
             int[] q = faces[f];
