@@ -4,6 +4,7 @@ import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.util.MathHelper;
 
 import com.xyrth.fishies.entity.EntityCrustacean;
+import com.xyrth.fishies.spawn.FreshwaterHabitat;
 
 /** Slowly potters around the riverbed, mostly staying in water, with long pauses. */
 public class AICrawfishWander extends EntityAIBase {
@@ -39,7 +40,9 @@ public class AICrawfishWander extends EntityAIBase {
 
             // In water: only pick water spots, so it stays in the river.
             // Already on land: anything goes, and water spots are fine too.
-            if (!inWater || this.crawfish.isWaterAt(x, y, z)) {
+            // Never onto mud, quicksand and other blocks it would sink into.
+            if ((!inWater || this.crawfish.isWaterAt(x, y, z))
+                && !FreshwaterHabitat.isSinkingBlock(this.crawfish.worldObj, x, y - 1, z)) {
                 this.targetX = x + 0.5D;
                 this.targetY = y;
                 this.targetZ = z + 0.5D;

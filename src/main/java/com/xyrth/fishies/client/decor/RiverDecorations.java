@@ -13,10 +13,10 @@ import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.Config.Decor;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
  * River decorations: plants and objects drawn on the client only, nothing is added to the world.
@@ -267,7 +267,9 @@ public final class RiverDecorations {
             .getMaterial() == Material.water;
     }
 
-    /** True if this spot is picked for a decoration with this population (0-64). Different shifts = independent rolls. */
+    /**
+     * True if this spot is picked for a decoration with this population (0-64). Different shifts = independent rolls.
+     */
     private static boolean roll(int hash, int shift, Decor decor) {
         return decor.enabled && ((hash >>> shift) & 63) < decor.population;
     }
@@ -406,7 +408,23 @@ public final class RiverDecorations {
         double yaw = angle(hash) * 4.0D;
         float tone = 0.75F + ((hash >>> 24) & 3) * 0.05F;
         double hy = size * 0.7D;
-        box(t, world, ground, x, y + 1, z, stone, top, cx, y + 1.0D + hy * 0.85D, cz, size, hy, size * 0.85D, yaw, tone);
+        box(
+            t,
+            world,
+            ground,
+            x,
+            y + 1,
+            z,
+            stone,
+            top,
+            cx,
+            y + 1.0D + hy * 0.85D,
+            cz,
+            size,
+            hy,
+            size * 0.85D,
+            yaw,
+            tone);
 
         int lumps = 1 + ((hash >>> 26) & 1);
         int h = hash;
@@ -417,7 +435,23 @@ public final class RiverDecorations {
             double lx = cx + Math.cos(a) * size * 0.8D;
             double lz = cz + Math.sin(a) * size * 0.8D;
             double ly = s * 0.65D;
-            box(t, world, ground, x, y + 1, z, stone, top, lx, y + 1.0D + ly * 0.8D, lz, s, ly, s * 0.9D, a, tone * 0.95F);
+            box(
+                t,
+                world,
+                ground,
+                x,
+                y + 1,
+                z,
+                stone,
+                top,
+                lx,
+                y + 1.0D + ly * 0.8D,
+                lz,
+                s,
+                ly,
+                s * 0.9D,
+                a,
+                tone * 0.95F);
         }
     }
 

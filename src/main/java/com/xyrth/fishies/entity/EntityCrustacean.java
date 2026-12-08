@@ -214,6 +214,27 @@ public abstract class EntityCrustacean extends EntityCreature implements IFreshw
         super.setAIMoveSpeed(this.isInWater() ? speed : speed * LAND_SPEED_FACTOR);
     }
 
+    /**
+     * Crustaceans never suffocate inside blocks: on soft floors like Biomes O' Plenty mud they sink in up to their
+     * eyes. They just crawl slowly through it instead.
+     */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        if (source == DamageSource.inWall) {
+            return false;
+        }
+        return super.attackEntityFrom(source, amount);
+    }
+
+    /** Sinking through a block with no floor (quicksand): climb back up out of it. */
+    @Override
+    public void onLivingUpdate() {
+        if (!this.worldObj.isRemote && FreshwaterHabitat.isSinkingThrough(this)) {
+            this.motionY = Math.max(this.motionY, 0.12D);
+        }
+        super.onLivingUpdate();
+    }
+
     public boolean isWaterAt(int x, int y, int z) {
         return this.worldObj.getBlock(x, y, z)
             .getMaterial() == Material.water;

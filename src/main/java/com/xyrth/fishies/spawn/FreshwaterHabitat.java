@@ -2,8 +2,10 @@ package com.xyrth.fishies.spawn;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -241,7 +243,54 @@ public final class FreshwaterHabitat {
         int z = MathHelper.floor_double(entity.posZ);
         byte habitat = classify(entity.worldObj, x, y, z);
         boolean placeOk = habitat == LAKE || (habitat == RIVER && entity.posY > 40.0D && entity.posY < 64.0D);
-        return placeOk && entity.worldObj.checkNoEntityCollision(entity.boundingBox);
+        return placeOk && !overSinkingFloor(entity.worldObj, x, y, z)
+            && entity.worldObj.checkNoEntityCollision(entity.boundingBox);
+    }
+
+    // ---------------------------------------------------------------- sinking blocks (mud, quicksand, ...)
+
+    /**
+     * True for a block that looks like a full solid block but that creatures sink into: its collision box is lower
+     * than its top, or missing. For example Biomes O' Plenty mud (collision top at 0.65) and quicksand (no collision),
+     * or soul sand. Checked by shape, not by name, so it works with any mod's blocks.
+     */
+    public static boolean isSinkingBlock(World world, int x, int y, int z) {
+        Block block = world.getBlock(x, y, z);
+        Material material = block.getMaterial();
+        if (material == Material.water || material == Material.air || !block.isNormalCube()) {
+            return false;
+        }
+        AxisAlignedBB box = block.getCollisionBoundingBoxFromPool(world, x, y, z);
+        return box == null || box.maxY < y + 0.99D;
+    }
+
+    /** True if the floor under this water (the first non-water block within 6 below) is a sinking block. */
+    public static boolean overSinkingFloor(World world, int x, int y, int z) {
+        for (int yy = y - 1; yy > y - 7 && yy > 0; --yy) {
+            if (world.getBlock(x, yy, z)
+                .getMaterial() != Material.water) {
+                return isSinkingBlock(world, x, yy, z);
+            }
+        }
+        return false;
+    }
+
+    /** True if the bottom of an entity is inside a sinking block (it has sunk into it). */
+    public static boolean isSunkIn(Entity entity) {
+        int x = MathHelper.floor_double(entity.posX);
+        int y = MathHelper.floor_double(entity.boundingBox.minY + 0.01D);
+        int z = MathHelper.floor_double(entity.posZ);
+        return isSinkingBlock(entity.worldObj, x, y, z);
+    }
+
+    /** True if the entity is inside a block that has no floor at all (quicksand): it would keep sinking. */
+    public static boolean isSinkingThrough(Entity entity) {
+        int x = MathHelper.floor_double(entity.posX);
+        int y = MathHelper.floor_double(entity.boundingBox.minY + 0.01D);
+        int z = MathHelper.floor_double(entity.posZ);
+        Block block = entity.worldObj.getBlock(x, y, z);
+        return isSinkingBlock(entity.worldObj, x, y, z)
+            && block.getCollisionBoundingBoxFromPool(entity.worldObj, x, y, z) == null;
     }
 
     /** Habitat at an entity's position. */

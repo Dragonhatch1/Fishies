@@ -253,7 +253,9 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         while (y > 1 && isWaterAt(x + 0.5D, y - 1, z + 0.5D)) {
             --y;
         }
-        spot[1] = y + 0.1D;
+        // Hover just above the floor; well above it over mud or quicksand, so it doesn't sink in
+        boolean soft = FreshwaterHabitat.isSinkingBlock(this.worldObj, x, y - 1, z);
+        spot[1] = y + (soft && isWaterAt(x + 0.5D, y + 1, z + 0.5D) ? 0.6D : 0.2D);
         return spot;
     }
 
@@ -413,6 +415,18 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     }
 
     // ---------------------------------------------------------------- basics
+
+    /**
+     * Fish never suffocate inside blocks. Soft blocks like Biomes O' Plenty mud let them sink in until their head is
+     * "inside a wall"; they float back out instead (see onLivingUpdate).
+     */
+    @Override
+    public boolean attackEntityFrom(DamageSource source, float amount) {
+        if (source == DamageSource.inWall) {
+            return false;
+        }
+        return super.attackEntityFrom(source, amount);
+    }
 
     @Override
     protected void applyEntityAttributes() {
@@ -627,7 +641,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
             int bz = MathHelper.floor_double(z) + this.rand.nextInt(rangeXZ * 2 + 1) - rangeXZ;
 
             if (this.worldObj.getBlock(bx, by, bz)
-                .getMaterial() == Material.water) {
+                .getMaterial() == Material.water && !FreshwaterHabitat.isSinkingBlock(this.worldObj, bx, by - 1, bz)) {
                 return new double[] { bx + 0.5D, by + 0.3D, bz + 0.5D };
             }
         }
@@ -642,6 +656,12 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         this.savedMotionX = this.motionX;
         this.savedMotionY = this.motionY;
         this.savedMotionZ = this.motionZ;
+
+        // Sunk into mud or quicksand: float back up out of it
+        if (!this.worldObj.isRemote && FreshwaterHabitat.isSunkIn(this)) {
+            this.savedMotionY = Math.max(this.savedMotionY, 0.12D);
+            this.motionY = this.savedMotionY;
+        }
 
         super.onLivingUpdate(); // AI runs here, then moveEntityWithHeading (where swimming happens)
 
