@@ -26,8 +26,8 @@ import com.xyrth.fishies.item.FishiesFood;
  */
 public final class FishSizes {
 
-    public static final float MIN_VISUAL_SCALE = 0.6F;
-    public static final float MAX_VISUAL_SCALE = 1.5F;
+    public static final float MIN_VISUAL_SCALE = 0.3F;
+    public static final float MAX_VISUAL_SCALE = 3.0F;
     /** The range ends sit this many standard deviations from typical. */
     private static final double SIGMAS_TO_EDGE = 2.5D;
     /** Weight wobble: +/- this fraction. */
