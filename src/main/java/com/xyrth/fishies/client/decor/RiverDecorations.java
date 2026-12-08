@@ -294,13 +294,19 @@ public final class RiverDecorations {
         }
     }
 
-    /** Eelgrass and pondweed reach up to just under the surface; algae stays short. */
+    /**
+     * Eelgrass and pondweed reach up to just under the surface; algae stays short. Only algae gets the shader sway:
+     * eelgrass and pondweed ripple through their animated textures instead.
+     */
     private static void drawUnderwaterPlant(IBlockAccess world, Block ground, int x, int y, int z, int depth,
         IIcon[] icons, boolean shortTuft, int hash) {
         double height = shortTuft ? 0.4D + ((hash >>> 20) & 7) / 14.0D
             : Math.min(0.9D + ((hash >>> 20) & 15) / 16.0D, depth - 0.3D);
         Tessellator t = Tessellator.instance;
-        AngelicaShaderCompat.beginGrass();
+        boolean sway = shortTuft;
+        if (sway) {
+            AngelicaShaderCompat.beginGrass();
+        }
         try {
             light(t, world, ground, x, y + 1, z, shade(hash));
             tuft(
@@ -313,7 +319,9 @@ public final class RiverDecorations {
                 height,
                 angle(hash));
         } finally {
-            AngelicaShaderCompat.end();
+            if (sway) {
+                AngelicaShaderCompat.end();
+            }
         }
     }
 
