@@ -414,8 +414,7 @@ public class GuiFishingLog extends GuiScreen {
 
         // Total caught
         int totalY = y + PAGE_H - 13;
-        this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
+        this.fontRendererObj.drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
         String count = "x" + (caught ? entry.count : 0);
         this.fontRendererObj
             .drawString(count, x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(count), totalY, INK);

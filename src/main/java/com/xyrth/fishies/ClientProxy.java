@@ -7,16 +7,11 @@ import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraftforge.common.MinecraftForge;
 
 import org.lwjgl.input.Keyboard;
 
-import cpw.mods.fml.client.registry.ClientRegistry;
-import cpw.mods.fml.client.registry.RenderingRegistry;
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.InputEvent;
-
+import com.xyrth.fishies.client.decor.RiverDecorations;
 import com.xyrth.fishies.client.gui.GuiFishingLog;
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.client.model.ModelAlligatorGar;
@@ -60,6 +55,14 @@ import com.xyrth.fishies.entity.EntityYellowPerch;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.network.MessageCatch;
 
+import cpw.mods.fml.client.event.ConfigChangedEvent;
+import cpw.mods.fml.client.registry.ClientRegistry;
+import cpw.mods.fml.client.registry.RenderingRegistry;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.InputEvent;
+
 public class ClientProxy extends CommonProxy {
 
     /** Opens the Fishing Log. F by default; players can change it in Controls. */
@@ -70,12 +73,15 @@ public class ClientProxy extends CommonProxy {
         super.init(event);
 
         // Salmon and trout share a body shape; each has its own texture and size.
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntitySalmon.class, new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityTrout.class, new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityCatfish.class, new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntitySalmon.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityTrout.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityCatfish.class,
+            new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
         // Lake fish. Bass, perch, walleye and peacock bass share the salmon/trout body.
         RenderingRegistry.registerEntityRenderingHandler(
             EntityLargemouthBass.class,
@@ -83,13 +89,15 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityYellowPerch.class,
             new RenderSwimmingFish(new ModelRiverFish(), "yellow_perch", 0.55F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityWalleye.class, new RenderSwimmingFish(new ModelRiverFish(), "walleye", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityWalleye.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "walleye", 0.75F));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityPeacockBass.class,
             new RenderSwimmingFish(new ModelRiverFish(), "peacock_bass", 0.8F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityBluegill.class, new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBluegill.class,
+            new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
         RenderingRegistry.registerEntityRenderingHandler(
@@ -145,6 +153,28 @@ public class ClientProxy extends CommonProxy {
         FMLCommonHandler.instance()
             .bus()
             .register(this);
+
+        // River decorations: their textures (the drawing itself is hooked in by MixinRenderBlocks)
+        MinecraftForge.EVENT_BUS.register(new RiverDecorations());
+    }
+
+    /**
+     * Settings changed in the Mod Options screen: re-read them, save, and rebuild the visible chunks so decoration
+     * changes show straight away.
+     */
+    @SubscribeEvent
+    public void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
+        if (!Fishies.MODID.equals(event.modID)) {
+            return;
+        }
+        Config.load();
+        if (Config.configuration.hasChanged()) {
+            Config.configuration.save();
+        }
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.renderGlobal != null && mc.theWorld != null) {
+            mc.renderGlobal.loadRenderers();
+        }
     }
 
     /** Opens the Fishing Log when its key is pressed in game (not while another screen is open). */

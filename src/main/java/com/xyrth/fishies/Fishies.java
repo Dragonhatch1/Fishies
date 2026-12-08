@@ -10,7 +10,12 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 
 /** Fishies: more life in rivers and swamps. Salmon, trout, catfish and crawfish. */
-@Mod(modid = Fishies.MODID, version = Tags.VERSION, name = "Fishies", acceptedMinecraftVersions = "[1.7.10]")
+@Mod(
+    modid = Fishies.MODID,
+    version = Tags.VERSION,
+    name = "Fishies",
+    acceptedMinecraftVersions = "[1.7.10]",
+    guiFactory = "com.xyrth.fishies.client.gui.FishiesGuiFactory")
 public class Fishies {
 
     public static final String MODID = "fishies";

@@ -13,9 +13,6 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
 import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.ai.AIFishBait;
@@ -26,6 +23,9 @@ import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.size.FishSizes;
 import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Base class for fish that swim freely in water (every Fishies fish; the crawfish walks instead).
@@ -587,7 +587,8 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     }
 
     public boolean isWaterAt(double x, double y, double z) {
-        return this.worldObj.getBlock(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z))
+        return this.worldObj
+            .getBlock(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z))
             .getMaterial() == Material.water;
     }
 

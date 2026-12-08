@@ -10,6 +10,56 @@ public class Config {
     private static final String CATEGORY_SPAWNING = "spawning";
     private static final String CATEGORY_FISHING = "fishing";
     private static final String CATEGORY_LOG = "fishinglog";
+    public static final String CATEGORY_DECORATIONS = "decorations";
+
+    /** The loaded config file, kept so the in-game Mod Options screen can edit it. */
+    public static Configuration configuration;
+
+    /** One river decoration's settings: on/off and population (how many of every 64 suitable spots get one). */
+    public static final class Decor {
+
+        public final String key;
+        public final String comment;
+        public boolean enabled = true;
+        public int population;
+
+        Decor(String key, int population, String comment) {
+            this.key = key;
+            this.population = population;
+            this.comment = comment;
+        }
+    }
+
+    // Shoreline plants: 1-deep fresh water within 2 blocks of a bank, by climate
+    public static final Decor REEDS = new Decor("reeds", 40, "Cattails. Temperate shores.");
+    public static final Decor BULRUSHES = new Decor("bulrushes", 24, "Bulrushes. Temperate shores.");
+    public static final Decor SEDGE = new Decor("sedge", 32, "Sedge grass. Cold and temperate shores.");
+    public static final Decor PICKERELWEED = new Decor(
+        "pickerelweed",
+        16,
+        "Pickerelweed (purple flower spikes). Temperate and tropical shores.");
+    public static final Decor HORSETAILS = new Decor("horsetails", 32, "Horsetails. Cold shores.");
+    public static final Decor PAPYRUS = new Decor("papyrus", 32, "Papyrus. Tropical shores.");
+    // Underwater plants
+    public static final Decor EELGRASS = new Decor("eelgrass", 24, "Eelgrass. 2-4 deep fresh water.");
+    public static final Decor PONDWEED = new Decor(
+        "pondweed",
+        20,
+        "Pondweed. 2-4 deep fresh water in lakes and ponds (not rivers).");
+    public static final Decor ALGAE = new Decor("algae", 32, "Algae tufts. 2+ deep water anywhere, oceans included.");
+    // On the bottom
+    public static final Decor PEBBLES = new Decor(
+        "pebbles",
+        16,
+        "River pebbles on underwater dirt, sand, gravel and clay.");
+    public static final Decor STONE_ALGAE = new Decor("stoneAlgae", 40, "Green algae patches on underwater stone.");
+    public static final Decor DRIFTWOOD = new Decor("driftwood", 2, "Sunken driftwood on the bottom of water 2+ deep.");
+
+    public static final Decor[] DECORATIONS = { REEDS, BULRUSHES, SEDGE, PICKERELWEED, HORSETAILS, PAPYRUS, EELGRASS,
+        PONDWEED, ALGAE, PEBBLES, STONE_ALGAE, DRIFTWOOD };
+
+    /** With an Angelica shader pack on, let the pack wave the decorations like grass. */
+    public static boolean decorationShaderSway = true;
 
     /** Fishing Log and catch messages: inches and pounds (true) or centimetres and kilograms (false). Client side. */
     public static boolean imperialUnits = true;
@@ -52,7 +102,33 @@ public class Config {
     public static int glassShrimpWeight = 8;
 
     public static void synchronizeConfiguration(File configFile) {
-        Configuration configuration = new Configuration(configFile);
+        configuration = new Configuration(configFile);
+        load();
+    }
+
+    /** Reads every setting from the loaded config (again after it's edited in game) and saves any changes. */
+    public static void load() {
+        configuration.setCategoryComment(
+            CATEGORY_DECORATIONS,
+            "River plants and objects drawn on your screen only (nothing is added to the world). Population: out of "
+                + "every 64 suitable spots, how many get one (0 = none, 64 = all).");
+        for (Decor decor : DECORATIONS) {
+            decor.enabled = configuration
+                .getBoolean(decor.key + "Enabled", CATEGORY_DECORATIONS, decor.enabled, decor.comment);
+            decor.population = configuration.getInt(
+                decor.key + "Population",
+                CATEGORY_DECORATIONS,
+                decor.population,
+                0,
+                64,
+                decor.comment + " Spots out of 64.");
+        }
+        decorationShaderSway = configuration.getBoolean(
+            "shaderSway",
+            CATEGORY_DECORATIONS,
+            decorationShaderSway,
+            "With Angelica and a shader pack on, let the pack wave the plants like grass. (Without shaders they are "
+                + "still.)");
 
         riverFishPerChunk = configuration.getInt(
             "riverFishPerChunk",
@@ -104,7 +180,11 @@ public class Config {
         americanShadWeight = weight(configuration, "americanShadWeight", americanShadWeight, "American Shad");
         freshwaterDrumWeight = weight(configuration, "freshwaterDrumWeight", freshwaterDrumWeight, "Freshwater Drum");
         mittenCrabWeight = weight(configuration, "mittenCrabWeight", mittenCrabWeight, "Chinese Mitten Crab");
-        giantRiverPrawnWeight = weight(configuration, "giantRiverPrawnWeight", giantRiverPrawnWeight, "Giant River Prawn");
+        giantRiverPrawnWeight = weight(
+            configuration,
+            "giantRiverPrawnWeight",
+            giantRiverPrawnWeight,
+            "Giant River Prawn");
         signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
         glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
 

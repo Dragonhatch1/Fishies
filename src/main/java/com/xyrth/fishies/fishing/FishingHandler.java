@@ -4,9 +4,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityFishHook;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-
 import com.xyrth.fishies.Config;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
  * Swaps the bobber thrown by a fishing rod for a Fishies bobber, when Fishies fishing is on in the config.

@@ -56,8 +56,7 @@ public class ItemFishiesFood extends ItemFood {
     /** item.fishies.raw.largemouth_bass, item.fishies.cooked.largemouth_bass, ... */
     @Override
     public String getUnlocalizedName(ItemStack stack) {
-        return this.getUnlocalizedName() + "."
-            + FishiesFood.byDamage(stack.getItemDamage()).name;
+        return this.getUnlocalizedName() + "." + FishiesFood.byDamage(stack.getItemDamage()).name;
     }
 
     @Override

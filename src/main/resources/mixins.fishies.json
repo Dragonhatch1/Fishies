@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.xyrth.fishies.mixins",
+  "refmap": "mixins.fishies.refmap.json",
+  "target": "@env(DEFAULT)",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [],
+  "client": [
+    "MixinRenderBlocks"
+  ],
+  "server": []
+}

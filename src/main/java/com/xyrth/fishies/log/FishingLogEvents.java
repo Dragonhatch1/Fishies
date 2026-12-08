@@ -5,10 +5,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.event.entity.EntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 
+import com.xyrth.fishies.network.FishiesNetwork;
+
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
-
-import com.xyrth.fishies.network.FishiesNetwork;
 
 /**
  * Keeps each player's Fishing Log attached to them: created with the player, carried over on death and dimension
