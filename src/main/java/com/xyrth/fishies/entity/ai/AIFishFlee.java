@@ -8,8 +8,8 @@ import net.minecraft.util.MathHelper;
 import com.xyrth.fishies.entity.EntitySwimmingFish;
 
 /**
- * Darts away from players who come close (sneaking players can get twice as close), and from anything that just hurt
- * the fish.
+ * Darts away from players who come close (sneaking players can get twice as close, and so can anyone while the fish
+ * is under cover), and from anything that just hurt the fish.
  */
 public class AIFishFlee extends EntityAIBase {
 
@@ -42,10 +42,15 @@ public class AIFishFlee extends EntityAIBase {
         }
 
         EntityPlayer player = this.fish.worldObj.getClosestPlayerToEntity(this.fish, this.range);
-        if (player != null && player.isSneaking() && this.fish.getDistanceToEntity(player) > this.range * 0.5D) {
+        if (player == null) {
             return null;
         }
-        return player;
+        // Under cover it feels safer: you can get twice as close (and sneaking halves that again).
+        double range = Cover.isUnder(this.fish) ? this.range * Cover.COVERED_FLEE_RANGE : this.range;
+        if (player.isSneaking()) {
+            range *= 0.5D;
+        }
+        return this.fish.getDistanceToEntity(player) <= range ? player : null;
     }
 
     @Override
@@ -75,8 +80,17 @@ public class AIFishFlee extends EntityAIBase {
         this.threat = null;
     }
 
-    /** Heads for water about 6 blocks directly away from the threat; failing that, any water further away. */
+    /**
+     * By day, cover-loving fish dart into the nearest cover away from the threat. Otherwise: water about 6 blocks
+     * directly away from the threat; failing that, any water further away.
+     */
     private void pickEscapeSpot() {
+        double[] cover = this.fish.findCoverAwayFrom(this.threat.posX, this.threat.posZ);
+        if (cover != null) {
+            this.fish.setSwimTarget(this, cover[0], cover[1], cover[2], this.acceleration);
+            return;
+        }
+
         double dx = this.fish.posX - this.threat.posX;
         double dz = this.fish.posZ - this.threat.posZ;
         double length = MathHelper.sqrt_double(dx * dx + dz * dz);

@@ -60,6 +60,14 @@ public abstract class EntityCrustacean extends EntityCreature implements IFreshw
 
     protected abstract double getMaxHealthValue();
 
+    /**
+     * True if it tucks itself under ledges, overhangs and other cover on the bottom by day (crawfish and crayfish).
+     * Default false.
+     */
+    public boolean hidesUnderCover() {
+        return false;
+    }
+
     /** True if it chases and pinches whatever hurts it (neutral); false if it just flees. */
     public abstract boolean canPinch();
 

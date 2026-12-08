@@ -2,13 +2,13 @@ package com.xyrth.fishies.client.gui;
 
 import net.minecraft.client.resources.I18n;
 
+import com.xyrth.fishies.Config;
+
 import cpw.mods.fml.client.config.GuiConfig;
 import cpw.mods.fml.client.config.GuiConfigEntries;
 import cpw.mods.fml.client.config.GuiConfigEntries.IConfigEntry;
 import cpw.mods.fml.client.config.GuiUtils;
 import cpw.mods.fml.client.config.IConfigElement;
-
-import com.xyrth.fishies.Config;
 
 /**
  * Mod Options entries for the Decorations tab that grey out while the "all decorations" switch at the top is off.

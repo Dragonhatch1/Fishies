@@ -57,4 +57,10 @@ public class EntityNorthernPike extends EntitySwimmingFish {
     public int getWanderChance() {
         return 400;
     }
+
+    /** Hides under docks, lily pads and overhangs by day. */
+    @Override
+    public int getCoverStyle() {
+        return COVER_UNDER;
+    }
 }

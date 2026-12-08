@@ -8,11 +8,11 @@ import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.ConfigElement;
 import net.minecraftforge.common.config.Property;
 
-import cpw.mods.fml.client.config.GuiConfig;
-import cpw.mods.fml.client.config.IConfigElement;
-
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.Fishies;
+
+import cpw.mods.fml.client.config.GuiConfig;
+import cpw.mods.fml.client.config.IConfigElement;
 
 /**
  * The Fishies settings screen in Mod Options: one button per config section (decorations first). In Decorations, the

@@ -17,7 +17,9 @@ import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.ai.AIFishBait;
 import com.xyrth.fishies.entity.ai.AIFishFlee;
+import com.xyrth.fishies.entity.ai.AIFishSeekCover;
 import com.xyrth.fishies.entity.ai.AIFishWander;
+import com.xyrth.fishies.entity.ai.Cover;
 import com.xyrth.fishies.fishing.EntityFishiesHook;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.size.FishSizes;
@@ -148,7 +150,8 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         super(world);
         this.tasks.addTask(0, new AIFishBait(this));
         this.tasks.addTask(1, new AIFishFlee(this, getFleeAcceleration(), getFleeRange()));
-        this.tasks.addTask(2, new AIFishWander(this, getWanderAcceleration()));
+        this.tasks.addTask(2, new AIFishSeekCover(this, getWanderAcceleration()));
+        this.tasks.addTask(3, new AIFishWander(this, getWanderAcceleration()));
     }
 
     // ---------------------------------------------------------------- per-species settings
@@ -194,6 +197,36 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
      */
     public double[] adjustWanderSpot(double[] spot) {
         return spot;
+    }
+
+    // ---------------------------------------------------------------- cover (per species)
+
+    /** Doesn't look for cover. */
+    public static final int COVER_NONE = 0;
+    /** Hides under cover by day (bass, pike, peacock bass, catfish). */
+    public static final int COVER_UNDER = 1;
+    /** Hangs around the edges of cover by day, in loose groups, and darts in when scared (bluegill, perch). */
+    public static final int COVER_NEAR = 2;
+
+    /** How this species uses cover (water with something over it). The default ignores it. */
+    public int getCoverStyle() {
+        return COVER_NONE;
+    }
+
+    /** How many fish can share one cover spot: a couple under it, a loose group around it. */
+    public int getMaxFishPerCover() {
+        return getCoverStyle() == COVER_NEAR ? 5 : 2;
+    }
+
+    /**
+     * Where a scared cover-loving fish bolts to by day: the nearest cover it can find further from the threat, or
+     * null (then it flees the usual way).
+     */
+    public double[] findCoverAwayFrom(double threatX, double threatZ) {
+        if (getCoverStyle() == COVER_NONE || !Cover.isDay(this.worldObj)) {
+            return null;
+        }
+        return Cover.find(this, false, getMaxFishPerCover() + 2, threatX, threatZ);
     }
 
     /** Lets a species change where it flees to (for example, gar sink away). The default keeps the spot as picked. */
@@ -394,9 +427,14 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
             dz = this.rand.nextDouble() - 0.5D;
             length = MathHelper.sqrt_double(dx * dx + dz * dz);
         }
-        double[] spot = findWaterSpot(this.posX + dx / length * 6.0D, this.posY, this.posZ + dz / length * 6.0D, 2, 1);
+        double[] spot = findCoverAwayFrom(fromX, fromZ);
+        if (spot == null) {
+            spot = findWaterSpot(this.posX + dx / length * 6.0D, this.posY, this.posZ + dz / length * 6.0D, 2, 1);
+            if (spot != null) {
+                spot = adjustFleeSpot(spot);
+            }
+        }
         if (spot != null) {
-            spot = adjustFleeSpot(spot);
             setSwimTarget(this.spookOwner, spot[0], spot[1], spot[2], getFleeAcceleration());
         }
     }

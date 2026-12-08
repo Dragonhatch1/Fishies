@@ -112,4 +112,10 @@ public class EntityCrawfish extends EntityCrustacean {
                 (this.rand.nextDouble() - 0.5D) * 0.1D);
         }
     }
+
+    /** Tucks itself under ledges and overhangs on the bottom by day. */
+    @Override
+    public boolean hidesUnderCover() {
+        return true;
+    }
 }

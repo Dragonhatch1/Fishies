@@ -36,4 +36,10 @@ public class EntityYellowPerch extends EntitySwimmingFish {
     protected int getDropFishType() {
         return 0;
     }
+
+    /** Hangs around the edges of cover by day, and darts in when scared. */
+    @Override
+    public int getCoverStyle() {
+        return COVER_NEAR;
+    }
 }

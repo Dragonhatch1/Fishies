@@ -8,7 +8,8 @@ import net.minecraft.util.MathHelper;
 import com.xyrth.fishies.entity.EntityCrustacean;
 
 /**
- * Backs away from players who come close (sneaking players can get twice as close). The range and speed come from the
+ * Backs away from players who come close (sneaking players can get twice as close, and so can anyone while it's under
+ * cover). The range and speed come from the
  * crawfish, so blue crawfish notice you sooner and back away faster. Species that don't pinch also run (faster and
  * further) from anything that hurts them.
  */
@@ -44,7 +45,14 @@ public class AICrawfishFlee extends EntityAIBase {
         if (player == null) {
             return false;
         }
-        if (player.isSneaking() && this.crawfish.getDistanceToEntity(player) > range * 0.5D) {
+        // Under cover it feels safer: you can get twice as close (and sneaking halves that again).
+        if (Cover.isUnder(this.crawfish)) {
+            range *= Cover.COVERED_FLEE_RANGE;
+        }
+        if (player.isSneaking()) {
+            range *= 0.5D;
+        }
+        if (this.crawfish.getDistanceToEntity(player) > range) {
             return false;
         }
         this.threat = player;

@@ -22,4 +22,10 @@ public class EntitySignalCrayfish extends EntityCrustacean {
     public boolean canPinch() {
         return true;
     }
+
+    /** Tucks itself under ledges and overhangs on the bottom by day. */
+    @Override
+    public boolean hidesUnderCover() {
+        return true;
+    }
 }

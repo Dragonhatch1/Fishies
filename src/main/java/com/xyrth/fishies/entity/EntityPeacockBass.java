@@ -36,4 +36,10 @@ public class EntityPeacockBass extends EntitySwimmingFish {
     protected int getDropFishType() {
         return 0;
     }
+
+    /** Hides under docks, lily pads and overhangs by day. */
+    @Override
+    public int getCoverStyle() {
+        return COVER_UNDER;
+    }
 }
