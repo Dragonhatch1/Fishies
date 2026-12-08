@@ -1,6 +1,8 @@
 package com.xyrth.fishies;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraftforge.common.config.Configuration;
 
@@ -48,10 +50,7 @@ public class Config {
         "Pondweed. 2-4 deep fresh water in lakes and ponds (not rivers).");
     public static final Decor ALGAE = new Decor("algae", 32, "Algae tufts. 2+ deep water anywhere, oceans included.");
     // On the bottom
-    public static final Decor PEBBLES = new Decor(
-        "pebbles",
-        16,
-        "River pebbles on underwater dirt, sand, gravel and clay.");
+    public static final Decor PEBBLES = new Decor("pebbles", 16, "River pebbles on underwater dirt, sand, gravel and clay.");
     public static final Decor STONE_ALGAE = new Decor("stoneAlgae", 40, "Green algae patches on underwater stone.");
     public static final Decor DRIFTWOOD = new Decor("driftwood", 2, "Sunken driftwood on the bottom of water 2+ deep.");
     public static final Decor MEDIUM_ROCKS = new Decor(
@@ -61,6 +60,12 @@ public class Config {
 
     public static final Decor[] DECORATIONS = { REEDS, BULRUSHES, SEDGE, PICKERELWEED, HORSETAILS, PAPYRUS, EELGRASS,
         PONDWEED, ALGAE, PEBBLES, STONE_ALGAE, DRIFTWOOD, MEDIUM_ROCKS };
+
+    /** The master switch: false turns every river decoration off, whatever their own settings say. */
+    public static boolean decorationsEnabled = true;
+
+    /** Config key of the master switch; the Mod Options screen keeps it at the top and greys the rest when it's off. */
+    public static final String DECORATIONS_MASTER_KEY = "allDecorations";
 
     /** With an Angelica shader pack on, let the pack wave the decorations like grass. */
     public static boolean decorationShaderSway = true;
@@ -108,6 +113,21 @@ public class Config {
     public static int signalCrayfishWeight = 8;
     public static int glassShrimpWeight = 8;
 
+    /**
+     * Decorations tab order: the master switch first, then each decoration's on/off and population, then shader sway.
+     * (The Mod Options screen greys out everything but the master while it's off.)
+     */
+    private static void decorationOrder() {
+        List<String> order = new ArrayList<String>();
+        order.add(DECORATIONS_MASTER_KEY);
+        for (Decor decor : DECORATIONS) {
+            order.add(decor.key + "Enabled");
+            order.add(decor.key + "Population");
+        }
+        order.add("shaderSway");
+        configuration.setCategoryPropertyOrder(CATEGORY_DECORATIONS, order);
+    }
+
     public static void synchronizeConfiguration(File configFile) {
         configuration = new Configuration(configFile);
         load();
@@ -119,6 +139,11 @@ public class Config {
             CATEGORY_DECORATIONS,
             "River plants and objects drawn on your screen only (nothing is added to the world). Population: out of "
                 + "every 64 suitable spots, how many get one (0 = none, 64 = all).");
+        decorationsEnabled = configuration.getBoolean(
+            DECORATIONS_MASTER_KEY,
+            CATEGORY_DECORATIONS,
+            decorationsEnabled,
+            "Turns every river decoration on or off at once. When off, the settings below are kept but ignored.");
         for (Decor decor : DECORATIONS) {
             decor.enabled = configuration
                 .getBoolean(decor.key + "Enabled", CATEGORY_DECORATIONS, decor.enabled, decor.comment);
@@ -136,6 +161,7 @@ public class Config {
             decorationShaderSway,
             "With Angelica and a shader pack on, let the pack wave the plants like grass. (Without shaders they are "
                 + "still.)");
+        decorationOrder();
 
         riverFishPerChunk = configuration.getInt(
             "riverFishPerChunk",
@@ -193,11 +219,7 @@ public class Config {
         americanShadWeight = weight(configuration, "americanShadWeight", americanShadWeight, "American Shad");
         freshwaterDrumWeight = weight(configuration, "freshwaterDrumWeight", freshwaterDrumWeight, "Freshwater Drum");
         mittenCrabWeight = weight(configuration, "mittenCrabWeight", mittenCrabWeight, "Chinese Mitten Crab");
-        giantRiverPrawnWeight = weight(
-            configuration,
-            "giantRiverPrawnWeight",
-            giantRiverPrawnWeight,
-            "Giant River Prawn");
+        giantRiverPrawnWeight = weight(configuration, "giantRiverPrawnWeight", giantRiverPrawnWeight, "Giant River Prawn");
         signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
         glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
 
