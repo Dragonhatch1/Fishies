@@ -15,6 +15,7 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
     version = Tags.VERSION,
     name = "Fishies",
     acceptedMinecraftVersions = "[1.7.10]",
+    dependencies = "after:harvestcraft",
     guiFactory = "com.xyrth.fishies.client.gui.FishiesGuiFactory")
 public class Fishies {
 

@@ -2,12 +2,12 @@ package com.xyrth.fishies.network;
 
 import net.minecraft.nbt.NBTTagCompound;
 
+import com.xyrth.fishies.Fishies;
+
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
-
-import com.xyrth.fishies.Fishies;
 import io.netty.buffer.ByteBuf;
 
 /**

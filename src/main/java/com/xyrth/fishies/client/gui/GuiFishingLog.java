@@ -409,8 +409,7 @@ public class GuiFishingLog extends GuiScreen {
 
         // Total caught, along the bottom
         int totalY = y + PAGE_H - 13;
-        this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
+        this.fontRendererObj.drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
         String count = "x" + (caught ? entry.count : 0);
         this.fontRendererObj
             .drawString(count, x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(count), totalY, INK);
@@ -481,11 +480,8 @@ public class GuiFishingLog extends GuiScreen {
 
         String details = ClientFishingLog.formatLength(record.length) + " \u00b7 "
             + ClientFishingLog.formatDate(record.date);
-        this.fontRendererObj.drawString(
-            this.fontRendererObj.trimStringToWidth(details, w - 10),
-            x + 5,
-            y + 26,
-            INK_SOFT);
+        this.fontRendererObj
+            .drawString(this.fontRendererObj.trimStringToWidth(details, w - 10), x + 5, y + 26, INK_SOFT);
     }
 
     /** The Royal crown's pixels, top row first: W pearl, G gold, B sapphire, R ruby, D dark gold rim. 9x6. */

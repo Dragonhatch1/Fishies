@@ -158,7 +158,8 @@ public class EntityFishiesHook extends EntityFishHook {
 
         // Flight: hit blocks or mobs.
         Vec3 start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
-        Vec3 end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
+        Vec3 end = Vec3
+            .createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
         MovingObjectPosition hit = this.worldObj.rayTraceBlocks(start, end);
         start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
         end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
@@ -401,8 +402,7 @@ public class EntityFishiesHook extends EntityFishHook {
         this.motionY -= 0.06D;
         this.playSound("random.splash", 0.08F, 1.6F + (this.rand.nextFloat() - 0.5F) * 0.3F);
         double surface = MathHelper.floor_double(this.boundingBox.minY) + 1.0D;
-        ((WorldServer) this.worldObj)
-            .func_147487_a("splash", this.posX, surface, this.posZ, 3, 0.1D, 0.0D, 0.1D, 0.0D);
+        ((WorldServer) this.worldObj).func_147487_a("splash", this.posX, surface, this.posZ, 3, 0.1D, 0.0D, 0.1D, 0.0D);
     }
 
     /** The real bite: the bobber is pulled under and the reel window opens. */

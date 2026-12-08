@@ -116,3 +116,21 @@ gui.fishies.log.habitat.rivers=Rivers
 gui.fishies.log.habitat.cold_lakes=Cold Lakes
 gui.fishies.log.habitat.temperate_lakes=Temperate Lakes
 gui.fishies.log.habitat.tropical_waters=Tropical Waters
+
+# HarvestCraft dishes
+item.fishies.dish.blackened_catfish.name=Blackened Catfish
+item.fishies.dish.crawfish_boil.name=Crawfish Boil
+item.fishies.dish.panfish_fry.name=Panfish Fry
+item.fishies.dish.walleye_shore_lunch.name=Walleye Shore Lunch
+item.fishies.dish.trout_amandine.name=Trout Amandine
+item.fishies.dish.pike_fishcakes.name=Pike Fishcakes
+item.fishies.dish.gefilte_fish.name=Gefilte Fish
+item.fishies.dish.shad_roe_toast.name=Shad Roe on Toast
+item.fishies.dish.sturgeon_caviar.name=Sturgeon Caviar
+item.fishies.dish.caviar_toast.name=Caviar on Toast
+item.fishies.dish.gar_balls.name=Gar Balls
+item.fishies.dish.arapaima_steak.name=Arapaima Steak
+item.fishies.dish.peacock_bass_ceviche.name=Peacock Bass Ceviche
+item.fishies.dish.drum_chowder.name=Drum Chowder
+item.fishies.dish.prawn_scampi.name=Prawn Scampi
+item.fishies.dish.steamed_mitten_crab.name=Steamed Mitten Crab
