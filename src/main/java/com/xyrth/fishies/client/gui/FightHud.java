@@ -10,19 +10,18 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
 import org.lwjgl.opengl.GL11;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.fishing.LineFight;
 import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageReel;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
-
 /**
  * Tension fishing's line bar, over the hotbar while a hooked fish is being fought: "Fish on!" (the fish stays a mystery
- * until it's landed), "Hold right-click to reel", the tension bar (slack on the left in blue, the sweet spot in green,
- * drifting with the fish, the snap zone on
+ * until it's landed), "Hold right-click to reel", the tension bar (slack on the left in blue, the sweet spot in green, drifting with the fish, the snap zone on
  * the right in red, and a marker for the tension) and the fish's stamina underneath. After a snap or a thrown hook, a
  * short message shows where the bar was.
  *
@@ -31,8 +30,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * tugs away from it, splashing.
  *
  * <p>
- * A little spool to the left of the bar shows how much line is out (metres, or feet with imperial units), with a ring
- * of
+ * A little spool to the left of the bar shows how much line is out (metres, or feet with imperial units), with a ring of
  * line around it that empties as the fish comes in.
  *
  * <p>
@@ -58,8 +56,8 @@ public class FightHud {
     private static final int FISH_EYE = 0xFF111111;
     private static final int DROP = 0xFFE8F2FF;
     /** The little fish (11 x 6): B body, F fins and tail, E eye. */
-    private static final String[] FISH = { "........F..", "..BBBBBBFF.", ".BEBBBBB...", ".BBBBBBB...", "..BBBBBBFF.",
-        "........F.." };
+    private static final String[] FISH = { "........F..", "..BBBBBBFF.", ".BEBBBBB...", ".BBBBBBB...",
+        "..BBBBBBFF.", "........F.." };
 
     private static boolean active;
     private static int food = -1;
@@ -151,6 +149,17 @@ public class FightHud {
         return mc.currentScreen == null && mc.gameSettings.keyBindUseItem.getIsKeyPressed();
     }
 
+    /** No crosshair while the bobber is out (there's nothing to aim at). */
+    @SubscribeEvent
+    public void onOverlayPre(RenderGameOverlayEvent.Pre event) {
+        if (event.type == RenderGameOverlayEvent.ElementType.CROSSHAIRS) {
+            Minecraft mc = Minecraft.getMinecraft();
+            if (mc.thePlayer != null && mc.thePlayer.fishEntity != null) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Post event) {
         if (event.type != RenderGameOverlayEvent.ElementType.ALL) {
@@ -185,9 +194,6 @@ public class FightHud {
         boolean held = isReelHeld();
         float perTick = (held ? LineFight.REEL_RATE : -LineFight.RELAX_RATE) + pull;
         float next = shownTension + perTick * 20.0F * dt;
-        if (!held && next > shownTension) {
-            next = Math.min(next, Math.max(shownTension, LineFight.PULL_CEILING)); // as the server: never into the red
-        }
         shownTension = Math.max(0.0F, Math.min(1.0F, next));
         shownTension += (tension - shownTension) * Math.min(1.0F, dt * 12.0F);
         float ease = Math.min(1.0F, dt * 20.0F);

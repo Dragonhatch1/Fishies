@@ -10,8 +10,7 @@ import java.util.Random;
  * <li>Holding right-click reels in: tension rises and line comes in. Letting go relaxes the line.</li>
  * <li>The fish pulls all the time, harder in sudden runs (surges), and less as it tires.</li>
  * <li>A sweet spot drifts along the bar with the fish. Holding the tension in it wears the fish out.</li>
- * <li>Reeling too long in the red (high tension) snaps the line; too long slack lets the fish throw the hook. Letting
- * go
+ * <li>Reeling too long in the red (high tension) snaps the line; too long slack lets the fish throw the hook. Letting go
  * always saves the line: the fish alone can't pull it into the red, and the red only counts while you're reeling.</li>
  * <li>Bigger fish of a species pull harder, take longer to tire, run further and come in slower.</li>
  * <li>Reeling all the line in lands it.</li>
@@ -32,13 +31,11 @@ public final class LineFight {
 
     /** Tension at or above this is in the red. */
     public static final float RED = 0.9F;
-    /** With right-click let go, the fish alone can't pull the tension past this (just under the red). */
-    public static final float PULL_CEILING = 0.85F;
     /** Most line a fish can take (blocks), short of the 32-block line limit. */
     public static final float MAX_LINE = 28.0F;
     /** Tension at or below this is slack. */
     public static final float SLACK = 0.06F;
-    /** Ticks in the red before the line snaps. */
+    /** Ticks reeling in the red before the line snaps (0.2 s). */
     private static final int SNAP_TICKS = 4;
     /** Ticks slack before the fish throws the hook (3 s). */
     private static final int THROW_TICKS = 60;
@@ -112,12 +109,9 @@ public final class LineFight {
         this.pull = (this.surgeTicks > 0 ? 0.045F : 0.006F) * this.power * fatigue;
 
         // The angler: reeling tightens the line, letting go relaxes it.
-        float before = this.tension;
+        // A strong run can drag the line into the red even with right-click let go, but only reeling counts toward a
+        // snap (see redTicks below), so letting go is always safe.
         this.tension += (reeling ? REEL_RATE : -RELAX_RATE) + this.pull;
-        if (!reeling && this.tension > before) {
-            // Let go: a run can hold the line up, but never drag it into the red.
-            this.tension = Math.min(this.tension, Math.max(before, PULL_CEILING));
-        }
         this.tension = Math.max(0.0F, Math.min(1.0F, this.tension));
 
         // The sweet spot drifts with the fish.
