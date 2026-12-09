@@ -77,8 +77,18 @@ gui.fishies.log.length=长度
 gui.fishies.log.weight=重量
 gui.fishies.log.notcaught=尚未捕获
 gui.fishies.log.caught=捕获总数
+gui.fishies.log.server=全服最佳纪录
+gui.fishies.log.norecord=服务器中还没有人捕获过这种鱼。
 fishies.catch=钓获 %s：长度 %s，重量 %s
 fishies.catch.best=刷新个人最佳纪录！
+fishies.notice.title=全服最佳纪录！
+fishies.notice.line=%s · %s（%s）
+fishies.fight.fishon=鱼上钩了！
+fishies.fight.running=鱼正在逃窜！
+fishies.fight.hint=按住鼠标右键收线
+fishies.fight.snapped=鱼线断了！
+fishies.fight.thrown=鱼脱钩了！
+fishies.notice.chat=%s 创下了新的全服纪录：%s（%s）！
 
 gui.fishies.log.salmon.where=任意河流。
 gui.fishies.log.salmon.habit=谨慎。会先轻啄鱼饵几次，再咬钩。
@@ -115,4 +125,53 @@ gui.fishies.log.habitat.rivers=河流
 gui.fishies.log.habitat.cold_lakes=寒冷湖泊
 gui.fishies.log.habitat.temperate_lakes=温带湖泊
 gui.fishies.log.habitat.tropical_waters=热带水域
+
+# HarvestCraft dishes
+item.fishies.dish.blackened_catfish.name=黑椒煎鲶鱼
+item.fishies.dish.crawfish_boil.name=香料煮小龙虾
+item.fishies.dish.panfish_fry.name=香煎小型淡水鱼
+item.fishies.dish.walleye_shore_lunch.name=湖畔炸大眼梭鲈
+item.fishies.dish.trout_amandine.name=杏仁黄油鳟鱼
+item.fishies.dish.pike_fishcakes.name=白斑狗鱼饼
+item.fishies.dish.gefilte_fish.name=犹太鱼糕
+item.fishies.dish.shad_roe_toast.name=美洲西鲱鱼籽吐司
+item.fishies.dish.sturgeon_caviar.name=鲟鱼子酱
+item.fishies.dish.caviar_toast.name=鱼子酱吐司
+item.fishies.dish.gar_balls.name=鳄雀鳝鱼丸
+item.fishies.dish.arapaima_steak.name=巨骨舌鱼排
+item.fishies.dish.peacock_bass_ceviche.name=孔雀鲈酸橘汁腌鱼
+item.fishies.dish.drum_chowder.name=淡水鼓鱼浓汤
+item.fishies.dish.prawn_scampi.name=蒜香罗氏沼虾
+item.fishies.dish.steamed_mitten_crab.name=清蒸中华绒螯蟹
+
+# Bait
+item.fishies.worms.name=蚯蚓
+fishies.bait.tooltip=鱼饵
+gui.fishies.log.rumour=传闻
+gui.fishies.log.salmon.rumour=喜欢追食虾类或鱼卵。
+gui.fishies.log.trout.rumour=喜食蚯蚓，也有人坚信鱼卵更合它的胃口。
+gui.fishies.log.catfish.rumour=只要是会蠕动或已经腐烂的东西，它都来者不拒。
+gui.fishies.log.largemouth_bass.rumour=无法抵挡蚯蚓或小龙虾的诱惑。
+gui.fishies.log.bluegill.rumour=普通蚯蚓就足以吸引它。
+gui.fishies.log.yellow_perch.rumour=喜欢啄食蚯蚓和虾类。
+gui.fishies.log.carp.rumour=喜爱蚯蚓、面包和玉米。
+gui.fishies.log.northern_pike.rumour=对蚯蚓不感兴趣，会攻击小鱼。
+gui.fishies.log.walleye.rumour=喜食蚯蚓和小龙虾。
+gui.fishies.log.peacock_bass.rumour=会捕食小龙虾和小鱼。
+gui.fishies.log.arapaima.rumour=只有活鱼才能引起它的兴趣。
+gui.fishies.log.american_shad.rumour=喜食蚯蚓和面包屑。
+gui.fishies.log.freshwater_drum.rumour=喜欢咬碎小龙虾和虾类。
+gui.fishies.log.lake_sturgeon.rumour=会在水底翻找虾类和鱼卵。
+gui.fishies.log.alligator_gar.rumour=喜欢肉食：小鱼，甚至更大的猎物。
+
+# Archerfish
+entity.fishies.Archerfish.name=射水鱼
+entity.fishies.WaterSpit.name=水柱
+item.fishies.raw.archerfish.name=生射水鱼
+item.fishies.cooked.archerfish.name=熟射水鱼
+item.fishies.insects.name=昆虫
+gui.fishies.log.archerfish.where=温暖的湖泊、河流和沼泽。
+gui.fishies.log.archerfish.habit=会向岸边的人喷水。
+gui.fishies.log.archerfish.rumour=会射落上方叶片上的昆虫。
+
 
