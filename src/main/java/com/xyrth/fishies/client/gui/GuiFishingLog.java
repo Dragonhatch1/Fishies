@@ -5,11 +5,13 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -24,6 +26,7 @@ import com.xyrth.fishies.Fishies;
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.client.log.ClientServerRecords;
 import com.xyrth.fishies.entity.EntitySwimmingFish;
+import com.xyrth.fishies.fishing.Bait;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.log.FishingLog;
 import com.xyrth.fishies.log.LogHabitat;
@@ -109,6 +112,10 @@ public class GuiFishingLog extends GuiScreen {
     private final Map<FishiesFood, EntitySwimmingFish> models = new EnumMap<FishiesFood, EntitySwimmingFish>(
         FishiesFood.class);
     private LogHabitat habitat = LogHabitat.values()[0];
+    /** The bait item under the mouse on the detail page this frame (its tooltip is drawn last). */
+    private ItemStack hoveredBait;
+    /** Baits shown at once on the detail page. */
+    private static final int BAIT_ICONS = 3;
     private FishiesFood selected;
     private int scrollRow;
     /** Left edge of the book (the bookmarks stick out to the left of it). */
@@ -269,12 +276,18 @@ public class GuiFishingLog extends GuiScreen {
         drawRect(spineX, py, spineX + SPINE_W, py + PAGE_H, HOVER);
 
         drawHabitatPage(lx, py, mouseX, mouseY, partialTicks);
-        drawDetailPage(rx, py, partialTicks);
+        this.hoveredBait = null;
+        drawDetailPage(rx, py, mouseX, mouseY, partialTicks);
 
         // Bookmarks last, so they sit over the cover and page edges
         drawBookmarks(mouseX, mouseY);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
+
+        // The hovered bait's item tooltip, over everything
+        if (this.hoveredBait != null) {
+            this.renderToolTip(this.hoveredBait, mouseX, mouseY);
+        }
     }
 
     /** The stack of page edges along the book's outer side. */
@@ -376,7 +389,7 @@ public class GuiFishingLog extends GuiScreen {
             0x6B5634);
     }
 
-    private void drawDetailPage(int x, int y, float partialTicks) {
+    private void drawDetailPage(int x, int y, int mouseX, int mouseY, float partialTicks) {
         FishiesFood food = this.selected;
         FishingLog.Entry entry = ClientFishingLog.LOG.get(food);
         boolean caught = entry != null;
@@ -409,7 +422,8 @@ public class GuiFishingLog extends GuiScreen {
 
         // Total caught, along the bottom
         int totalY = y + PAGE_H - 13;
-        this.fontRendererObj.drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
+        this.fontRendererObj
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
         String count = "x" + (caught ? entry.count : 0);
         this.fontRendererObj
             .drawString(count, x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(count), totalY, INK);
@@ -424,8 +438,26 @@ public class GuiFishingLog extends GuiScreen {
             bestBottom = serverY - 3;
         }
 
-        // Personal best
+        // Not caught yet: a rumour (a hint at its bait) where the personal best goes
         int bestY = bestBottom - 50;
+        if (!caught) {
+            drawRect(panelX, bestY, panelX + panelW, bestY + 50, RECORD_EDGE);
+            drawRect(panelX + 1, bestY + 1, panelX + panelW - 1, bestY + 49, RECORD_PANEL);
+            this.fontRendererObj.drawString(
+                StatCollector.translateToLocal("gui.fishies.log.rumour"),
+                panelX + 5,
+                bestY + 4,
+                INK_LABEL);
+            this.fontRendererObj.drawSplitString(
+                "\u00a7o" + StatCollector.translateToLocal("gui.fishies.log." + food.name + ".rumour"),
+                panelX + 5,
+                bestY + 15,
+                panelW - 10,
+                0x6B4A12);
+            return;
+        }
+
+        // Personal best
         drawRect(panelX, bestY, panelX + panelW, bestY + 50, PANEL_EDGE);
         drawRect(panelX + 1, bestY + 1, panelX + panelW - 1, bestY + 49, PANEL);
         this.fontRendererObj
@@ -442,6 +474,46 @@ public class GuiFishingLog extends GuiScreen {
         String date = caught ? ClientFishingLog.formatDate(entry.bestDate)
             : StatCollector.translateToLocal("gui.fishies.log.notcaught");
         this.fontRendererObj.drawString(date, panelX + 5, bestY + 38, INK_SOFT);
+
+        // The baits it takes, as items along the bottom of the picture row (hover for the name). Drawn last, as
+        // item drawing changes the GL state the text relies on.
+        drawBaits(food, boxX + boxW + 6, boxY + boxH - 16, mouseX, mouseY);
+    }
+
+    /**
+     * The baits this fish takes, as items in a row (up to 3; with more, the row slowly cycles through them). Baits with
+     * several items (crawfish or signal crayfish, say) flip between them. Remembers the hovered one for its tooltip.
+     */
+    private void drawBaits(FishiesFood food, int x, int y, int mouseX, int mouseY) {
+        List<Bait> baits = Bait.forFish(food);
+        if (baits.isEmpty()) {
+            return;
+        }
+        long tick = Minecraft.getSystemTime() / 1000L;
+        int shown = Math.min(BAIT_ICONS, baits.size());
+        int start = baits.size() > BAIT_ICONS ? (int) (tick / 2L % baits.size()) : 0;
+
+        RenderHelper.enableGUIStandardItemLighting();
+        GL11.glEnable(GL12.GL_RESCALE_NORMAL);
+        for (int i = 0; i < shown; ++i) {
+            List<ItemStack> icons = baits.get((start + i) % baits.size())
+                .getIcons();
+            ItemStack stack = icons.get((int) (tick % icons.size()));
+            int ix = x + i * 17;
+            itemRender.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), stack, ix, y);
+            if (mouseX >= ix && mouseX < ix + 16 && mouseY >= y && mouseY < y + 16) {
+                this.hoveredBait = stack;
+            }
+        }
+        GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+        RenderHelper.disableStandardItemLighting();
+        // Put back what the item drawing changed (text and boxes drawn after this need blending and alpha test).
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glEnable(GL11.GL_ALPHA_TEST);
+        GL11.glEnable(GL11.GL_BLEND);
+        OpenGlHelper.glBlendFunc(770, 771, 1, 0);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     /**
@@ -480,8 +552,11 @@ public class GuiFishingLog extends GuiScreen {
 
         String details = ClientFishingLog.formatLength(record.length) + " \u00b7 "
             + ClientFishingLog.formatDate(record.date);
-        this.fontRendererObj
-            .drawString(this.fontRendererObj.trimStringToWidth(details, w - 10), x + 5, y + 26, INK_SOFT);
+        this.fontRendererObj.drawString(
+            this.fontRendererObj.trimStringToWidth(details, w - 10),
+            x + 5,
+            y + 26,
+            INK_SOFT);
     }
 
     /** The Royal crown's pixels, top row first: W pearl, G gold, B sapphire, R ruby, D dark gold rim. 9x6. */

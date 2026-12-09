@@ -50,10 +50,7 @@ public class Config {
         "Pondweed. 2-4 deep fresh water in lakes and ponds (not rivers).");
     public static final Decor ALGAE = new Decor("algae", 32, "Algae tufts. 2+ deep water anywhere, oceans included.");
     // On the bottom
-    public static final Decor PEBBLES = new Decor(
-        "pebbles",
-        16,
-        "River pebbles on underwater dirt, sand, gravel and clay.");
+    public static final Decor PEBBLES = new Decor("pebbles", 16, "River pebbles on underwater dirt, sand, gravel and clay.");
     public static final Decor STONE_ALGAE = new Decor("stoneAlgae", 40, "Green algae patches on underwater stone.");
     public static final Decor DRIFTWOOD = new Decor("driftwood", 2, "Sunken driftwood on the bottom of water 2+ deep.");
     public static final Decor MEDIUM_ROCKS = new Decor(
@@ -90,6 +87,9 @@ public class Config {
      * in the sweet spot). false: the simple catch, where right-clicking the bite lands the fish straight away.
      */
     public static boolean tensionFishing = true;
+
+    /** Chance (0-1) that digging dirt or grass turns up worms. */
+    public static float wormDropChance = 0.08F;
 
     /** Rivers: how many Fishies creatures the top-up spawner keeps in each river chunk near players. */
     public static int riverFishPerChunk = 10;
@@ -221,6 +221,14 @@ public class Config {
             "true: right-clicking a bite sets the hook and starts a fight. Hold right-click to reel in, keep the line "
                 + "tension in the green, don't let it sit in the red (the line snaps) or go slack (the fish throws "
                 + "the hook). false: right-clicking the bite lands the fish straight away. (Needs fishiesFishing.)");
+        wormDropChance = configuration.getFloat(
+            "wormDropChance",
+            CATEGORY_FISHING,
+            wormDropChance,
+            0.0F,
+            1.0F,
+            "Chance (0-1) that digging up dirt or grass by hand or tool (not Silk Touch) also drops Worms, the "
+                + "everyday fishing bait.");
         salmonWeight = weight(configuration, "salmonWeight", salmonWeight, "Salmon");
         troutWeight = weight(configuration, "troutWeight", troutWeight, "Trout");
         catfishWeight = weight(configuration, "catfishWeight", catfishWeight, "Catfish");
@@ -235,11 +243,7 @@ public class Config {
         americanShadWeight = weight(configuration, "americanShadWeight", americanShadWeight, "American Shad");
         freshwaterDrumWeight = weight(configuration, "freshwaterDrumWeight", freshwaterDrumWeight, "Freshwater Drum");
         mittenCrabWeight = weight(configuration, "mittenCrabWeight", mittenCrabWeight, "Chinese Mitten Crab");
-        giantRiverPrawnWeight = weight(
-            configuration,
-            "giantRiverPrawnWeight",
-            giantRiverPrawnWeight,
-            "Giant River Prawn");
+        giantRiverPrawnWeight = weight(configuration, "giantRiverPrawnWeight", giantRiverPrawnWeight, "Giant River Prawn");
         signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
         glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
 

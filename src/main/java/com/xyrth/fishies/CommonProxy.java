@@ -3,14 +3,24 @@ package com.xyrth.fishies;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.MinecraftForge;
 
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.registry.EntityRegistry;
+import cpw.mods.fml.common.registry.GameRegistry;
+
 import com.xyrth.fishies.compat.HungerOverhaulValues;
+import com.xyrth.fishies.fishing.Bait;
 import com.xyrth.fishies.fishing.FishingHandler;
+import com.xyrth.fishies.fishing.WormDrops;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.item.FishiesOreDict;
 import com.xyrth.fishies.item.HarvestCraftDishes;
 import com.xyrth.fishies.item.ItemFishiesDish;
 import com.xyrth.fishies.item.ItemFishiesFood;
 import com.xyrth.fishies.item.ItemFishiesSpawnEgg;
+import com.xyrth.fishies.item.ItemWorms;
 import com.xyrth.fishies.log.FishingLogEvents;
 import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageCatch;
@@ -18,13 +28,6 @@ import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.spawn.FreshwaterSpawning;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
-
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLPostInitializationEvent;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.registry.EntityRegistry;
-import cpw.mods.fml.common.registry.GameRegistry;
 
 /** Server-side proxy, and the setup shared by both sides. */
 public class CommonProxy {
@@ -34,6 +37,8 @@ public class CommonProxy {
     public static ItemFishiesFood cookedFish;
     /** The HarvestCraft dishes; null when HarvestCraft isn't installed. */
     public static ItemFishiesDish dish;
+    /** Worms: the everyday fishing bait. */
+    public static ItemWorms worms;
 
     public void preInit(FMLPreInitializationEvent event) {
         Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
@@ -41,8 +46,7 @@ public class CommonProxy {
         // Each creature is registered under the name "fishies.<Name>", e.g. /summon fishies.Catfish
         int id = 0;
         for (FishiesSpecies species : FishiesSpecies.values()) {
-            EntityRegistry
-                .registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
+            EntityRegistry.registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
         }
 
         spawnEgg = new ItemFishiesSpawnEgg();
@@ -53,6 +57,9 @@ public class CommonProxy {
         GameRegistry.registerItem(rawFish, "raw_fish");
         GameRegistry.registerItem(cookedFish, "cooked_fish");
         HarvestCraftDishes.registerItem();
+        worms = new ItemWorms();
+        GameRegistry.registerItem(worms, "worms");
+        MinecraftForge.EVENT_BUS.register(new WormDrops());
 
         FreshwaterSpawning.createSpawnCategories();
         MinecraftForge.EVENT_BUS.register(new FreshwaterSpawning());
@@ -83,6 +90,9 @@ public class CommonProxy {
 
         // Fishies dishes made with HarvestCraft tools and ingredients (only with HarvestCraft).
         HarvestCraftDishes.registerRecipes();
+
+        // Fishing bait (after the Ore Dictionary names and HarvestCraft dishes are in).
+        Bait.init();
     }
 
     public void postInit(FMLPostInitializationEvent event) {

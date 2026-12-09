@@ -139,3 +139,23 @@ item.fishies.dish.peacock_bass_ceviche.name=Peacock Bass Ceviche
 item.fishies.dish.drum_chowder.name=Drum Chowder
 item.fishies.dish.prawn_scampi.name=Prawn Scampi
 item.fishies.dish.steamed_mitten_crab.name=Steamed Mitten Crab
+
+# Bait
+item.fishies.worms.name=Worms
+fishies.bait.tooltip=Fishing Bait
+gui.fishies.log.rumour=Rumour
+gui.fishies.log.salmon.rumour=Rises for shrimp, or fish eggs.
+gui.fishies.log.trout.rumour=Takes worms. Some swear by fish eggs.
+gui.fishies.log.catfish.rumour=Eats anything that wriggles, or rots.
+gui.fishies.log.largemouth_bass.rumour=Can't resist a worm or a crawfish.
+gui.fishies.log.bluegill.rumour=Any old worm will do.
+gui.fishies.log.yellow_perch.rumour=Nibbles at worms and shrimp.
+gui.fishies.log.carp.rumour=Fond of worms, bread and corn.
+gui.fishies.log.northern_pike.rumour=Ignores worms. Strikes at small fish.
+gui.fishies.log.walleye.rumour=Takes worms and crawfish.
+gui.fishies.log.peacock_bass.rumour=Hunts crawfish and small fish.
+gui.fishies.log.arapaima.rumour=Only a live fish will tempt it.
+gui.fishies.log.american_shad.rumour=Takes worms, and bits of bread.
+gui.fishies.log.freshwater_drum.rumour=Crunches crawfish and shrimp.
+gui.fishies.log.lake_sturgeon.rumour=Sifts the bottom for shrimp and eggs.
+gui.fishies.log.alligator_gar.rumour=Wants meat: small fish, or worse.

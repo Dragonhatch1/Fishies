@@ -164,8 +164,7 @@ public class EntityFishiesHook extends EntityFishHook {
 
         // Flight: hit blocks or mobs.
         Vec3 start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
-        Vec3 end = Vec3
-            .createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
+        Vec3 end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
         MovingObjectPosition hit = this.worldObj.rayTraceBlocks(start, end);
         start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
         end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
@@ -360,6 +359,11 @@ public class EntityFishiesHook extends EntityFishHook {
      * often and are a bit bolder. Luck of the Sea: rare fish are more willing. Rain makes every fish bolder.
      */
     private void findFish(int lure, int luck) {
+        // Only fish that like the bait on the hook (the first bait in the angler's hotbar) are interested.
+        ItemStack bait = Bait.firstBait(this.field_146042_b);
+        if (bait == null) {
+            return;
+        }
         double range = 6.0D + lure * 2.0D;
         List<?> candidates = this.worldObj
             .getEntitiesWithinAABB(EntitySwimmingFish.class, this.boundingBox.expand(range, 4.0D, range));
@@ -375,7 +379,8 @@ public class EntityFishiesHook extends EntityFishHook {
 
         for (Object object : candidates) {
             EntitySwimmingFish fish = (EntitySwimmingFish) object;
-            if (!fish.canTakeBait() || fish.getDistanceSqToEntity(this) > range * range) {
+            if (!fish.canTakeBait() || fish.getDistanceSqToEntity(this) > range * range
+                || !Bait.attracts(bait, fish.getFishiesFood())) {
                 continue;
             }
             BiteProfile profile = BiteProfile.of(fish.getFishiesFood());
@@ -441,7 +446,8 @@ public class EntityFishiesHook extends EntityFishHook {
         this.motionY -= 0.06D;
         this.playSound("random.splash", 0.08F, 1.6F + (this.rand.nextFloat() - 0.5F) * 0.3F);
         double surface = MathHelper.floor_double(this.boundingBox.minY) + 1.0D;
-        ((WorldServer) this.worldObj).func_147487_a("splash", this.posX, surface, this.posZ, 3, 0.1D, 0.0D, 0.1D, 0.0D);
+        ((WorldServer) this.worldObj)
+            .func_147487_a("splash", this.posX, surface, this.posZ, 3, 0.1D, 0.0D, 0.1D, 0.0D);
     }
 
     /** The real bite: the bobber is pulled under and the reel window opens. */
@@ -471,6 +477,8 @@ public class EntityFishiesHook extends EntityFishHook {
     /** Nobody reeled in during the bite: the fish is spooked and swims off. */
     private void missedBite() {
         if (this.engagedFish != null) {
+            // It got away with the bait.
+            Bait.useOne(this.field_146042_b, Bait.firstBaitSlot(this.field_146042_b));
             this.engagedFish.spook(this.posX, this.posZ);
             this.engagedFish = null;
         }
@@ -495,11 +503,23 @@ public class EntityFishiesHook extends EntityFishHook {
         if (this.fight != null) {
             return 0;
         }
-        // Tension fishing: right-clicking the bite sets the hook and the fight begins.
-        if (Config.tensionFishing && this.field_146043_c == null
-            && this.biteTicks > 0
+        // Setting the hook on a bite uses up one bait. If the bait on the hook isn't one this fish takes any more
+        // (the hotbar changed), it lets go: handled below like reeling in too early.
+        boolean onBite = this.field_146043_c == null && this.biteTicks > 0
             && this.engagedFish != null
-            && this.engagedFish.isEntityAlive()) {
+            && this.engagedFish.isEntityAlive();
+        if (onBite) {
+            int slot = Bait.firstBaitSlot(angler);
+            if (slot >= 0 && Bait.attracts(angler.inventory.mainInventory[slot], this.engagedFish.getFishiesFood())) {
+                Bait.useOne(angler, slot);
+            } else {
+                onBite = false;
+                this.biteTicks = 0;
+            }
+        }
+
+        // Tension fishing: right-clicking the bite sets the hook and the fight begins.
+        if (Config.tensionFishing && onBite) {
             startFight(this.engagedFish);
             return 0;
         }
@@ -514,7 +534,7 @@ public class EntityFishiesHook extends EntityFishHook {
             this.field_146043_c.motionY += dy * 0.1D + MathHelper.sqrt_double(distance) * 0.08D;
             this.field_146043_c.motionZ += dz * 0.1D;
             damage = 3;
-        } else if (this.biteTicks > 0 && this.engagedFish != null && this.engagedFish.isEntityAlive()) {
+        } else if (onBite) {
             landFish(this.engagedFish);
             damage = 1;
         } else if (this.engagedFish != null) {
@@ -585,16 +605,8 @@ public class EntityFishiesHook extends EntityFishHook {
         // Splashes when it makes a run near the surface.
         if (this.fight.isSurging() && this.ticksExisted % 6 == 0) {
             double surface = MathHelper.floor_double(this.posY) + 1.0D;
-            ((WorldServer) this.worldObj).func_147487_a(
-                "splash",
-                this.posX,
-                surface,
-                this.posZ,
-                4,
-                fish.width * 0.4D,
-                0.0D,
-                fish.width * 0.4D,
-                0.0D);
+            ((WorldServer) this.worldObj)
+                .func_147487_a("splash", this.posX, surface, this.posZ, 4, fish.width * 0.4D, 0.0D, fish.width * 0.4D, 0.0D);
         }
         sendFight(MessageFight.FIGHTING);
     }
@@ -646,16 +658,20 @@ public class EntityFishiesHook extends EntityFishHook {
         FishiesFood food = fish.getFishiesFood();
         ItemStack stack = CommonProxy.rawFish.stackOf(food, 1);
 
-        double startY = Math.max(fish.posY, this.posY);
-        EntityItem item = new EntityItem(this.worldObj, fish.posX, startY, fish.posZ, stack);
-        double dx = angler.posX - fish.posX;
-        double dy = angler.posY - startY;
-        double dz = angler.posZ - fish.posZ;
-        double distance = MathHelper.sqrt_double(dx * dx + dy * dy + dz * dz);
-        item.motionX = dx * 0.1D;
-        item.motionY = dy * 0.1D + MathHelper.sqrt_double(distance) * 0.08D;
-        item.motionZ = dz * 0.1D;
-        this.worldObj.spawnEntityInWorld(item);
+        // Straight into the angler's inventory (a thrown item can fall short underwater). Full inventory: it drops
+        // at their feet instead.
+        if (!angler.inventory.addItemStackToInventory(stack)) {
+            angler.dropPlayerItemWithRandomChoice(stack, false);
+        } else if (angler instanceof EntityPlayerMP) {
+            // Send the whole inventory: when this happens during the rod's right-click, vanilla holds back updates to
+            // every slot but the held one, so the fish wouldn't show until the stack was picked up.
+            ((EntityPlayerMP) angler).sendContainerToPlayer(angler.inventoryContainer);
+        }
+        this.worldObj.playSoundAtEntity(
+            angler,
+            "random.pop",
+            0.2F,
+            ((this.rand.nextFloat() - this.rand.nextFloat()) * 0.7F + 1.0F) * 2.0F);
 
         this.worldObj.spawnEntityInWorld(
             new EntityXPOrb(
