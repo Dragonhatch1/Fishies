@@ -2,13 +2,13 @@ package com.xyrth.fishies.network;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 
-import cpw.mods.fml.common.network.NetworkRegistry;
-import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
-import cpw.mods.fml.relauncher.Side;
-
 import com.xyrth.fishies.Fishies;
 import com.xyrth.fishies.log.FishingLogProperties;
 import com.xyrth.fishies.log.ServerRecords;
+
+import cpw.mods.fml.common.network.NetworkRegistry;
+import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
+import cpw.mods.fml.relauncher.Side;
 
 /**
  * Fishies' network channel: sends players their Fishing Log, their catches, the server's records and Server Best
@@ -31,7 +31,11 @@ public final class FishiesNetwork {
 
     /** Sends a player their whole Fishing Log. */
     public static void sendLog(EntityPlayerMP player) {
-        CHANNEL.sendTo(new MessageLogSync(FishingLogProperties.get(player).writeToNBT()), player);
+        CHANNEL.sendTo(
+            new MessageLogSync(
+                FishingLogProperties.get(player)
+                    .writeToNBT()),
+            player);
     }
 
     /** Sends a player the server's records. */

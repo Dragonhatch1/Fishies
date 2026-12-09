@@ -1,0 +1,90 @@
+package com.xyrth.fishies.fishing;
+
+import com.xyrth.fishies.item.FishiesFood;
+
+/**
+ * How hard each fish fights on the line (tension fishing, see {@link LineFight}).
+ *
+ * <ul>
+ * <li>power: how hard it pulls and how far its surges take line (1 = an average bass)</li>
+ * <li>endurance: seconds of being held in the sweet spot before it's worn out</li>
+ * <li>surgeChance: chance per tick of a sudden run (head shake, jump, dive)</li>
+ * <li>surgeMin/surgeMax: how long a run lasts (ticks)</li>
+ * <li>zoneWidth: width of the sweet spot (0-1 of the bar); harder fish give less room</li>
+ * </ul>
+ *
+ * Bigger fish of a species fight harder: power grows with the square root of its size, endurance with its size.
+ */
+public final class FightProfile {
+
+    public final float power;
+    public final float endurance;
+    public final float surgeChance;
+    public final int surgeMin;
+    public final int surgeMax;
+    public final float zoneWidth;
+
+    private FightProfile(float power, float endurance, float surgeChance, int surgeMin, int surgeMax, float zoneWidth) {
+        this.power = power;
+        this.endurance = endurance;
+        this.surgeChance = surgeChance;
+        this.surgeMin = surgeMin;
+        this.surgeMax = surgeMax;
+        this.zoneWidth = zoneWidth;
+    }
+
+    /** Bluegill, perch: short twitchy tugs, tire fast. */
+    private static final FightProfile PANFISH = new FightProfile(0.6F, 3.0F, 0.02F, 6, 14, 0.32F);
+    /** Bass: head shakes and jumps. */
+    private static final FightProfile BASS = new FightProfile(1.0F, 6.0F, 0.03F, 8, 18, 0.26F);
+    /** Trout, walleye, shad: steady fighters. */
+    private static final FightProfile STEADY = new FightProfile(0.9F, 6.0F, 0.025F, 10, 20, 0.26F);
+    /** Salmon: strong runs. */
+    private static final FightProfile SALMON = new FightProfile(1.1F, 8.0F, 0.025F, 15, 30, 0.24F);
+    /** Carp, catfish, drum: long heavy runs for the bottom. */
+    private static final FightProfile HEAVY = new FightProfile(1.2F, 10.0F, 0.012F, 25, 50, 0.24F);
+    /** Pike: sudden bursts. */
+    private static final FightProfile PIKE = new FightProfile(1.2F, 7.0F, 0.035F, 6, 14, 0.22F);
+    /** Alligator gar: big, mean and long. */
+    private static final FightProfile GAR = new FightProfile(1.4F, 14.0F, 0.03F, 12, 30, 0.2F);
+    /** Arapaima: a marathon with a few huge runs. */
+    private static final FightProfile ARAPAIMA = new FightProfile(1.6F, 20.0F, 0.02F, 25, 50, 0.18F);
+    /** Sturgeon: slow, heavy and tireless. */
+    private static final FightProfile STURGEON = new FightProfile(1.5F, 20.0F, 0.015F, 30, 60, 0.2F);
+    /** Anything else (shrimp and the like): barely a fight. */
+    private static final FightProfile TINY = new FightProfile(0.4F, 2.0F, 0.01F, 4, 8, 0.36F);
+
+    public static FightProfile of(FishiesFood food) {
+        if (food == null) {
+            return TINY;
+        }
+        switch (food) {
+            case BLUEGILL:
+            case YELLOW_PERCH:
+                return PANFISH;
+            case LARGEMOUTH_BASS:
+            case PEACOCK_BASS:
+                return BASS;
+            case TROUT:
+            case WALLEYE:
+            case AMERICAN_SHAD:
+                return STEADY;
+            case SALMON:
+                return SALMON;
+            case CARP:
+            case CATFISH:
+            case FRESHWATER_DRUM:
+                return HEAVY;
+            case NORTHERN_PIKE:
+                return PIKE;
+            case ALLIGATOR_GAR:
+                return GAR;
+            case ARAPAIMA:
+                return ARAPAIMA;
+            case LAKE_STURGEON:
+                return STURGEON;
+            default:
+                return TINY;
+        }
+    }
+}
