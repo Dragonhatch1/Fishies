@@ -26,12 +26,14 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
 import com.xyrth.fishies.CommonProxy;
+import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.EntitySwimmingFish;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.log.FishingLogProperties;
 import com.xyrth.fishies.log.ServerRecords;
 import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageCatch;
+import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.size.FishSizes;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
@@ -78,6 +80,10 @@ public class EntityFishiesHook extends EntityFishHook {
     private int biteTicks;
     /** Ticks since the last exact position sent to players (see syncPosition). */
     private int syncTimer;
+    /** Tension fishing: the fight after the hook is set, or null. */
+    private LineFight fight;
+    /** Whether the angler is holding right-click, straight from their client (see MessageReel). */
+    private volatile boolean reeling;
 
     /** Thrown by a player (server only). */
     public EntityFishiesHook(World world, EntityPlayer angler) {
@@ -158,8 +164,7 @@ public class EntityFishiesHook extends EntityFishHook {
 
         // Flight: hit blocks or mobs.
         Vec3 start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
-        Vec3 end = Vec3
-            .createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
+        Vec3 end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
         MovingObjectPosition hit = this.worldObj.rayTraceBlocks(start, end);
         start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
         end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
@@ -234,6 +239,12 @@ public class EntityFishiesHook extends EntityFishHook {
         }
 
         if (!this.worldObj.isRemote) {
+            if (this.fight != null) {
+                // Fighting a hooked fish: the bobber stays in its mouth wherever it goes (even out of the water).
+                stepFight();
+                this.setPosition(this.posX, this.posY, this.posZ);
+                return;
+            }
             if (submerged > 0.0D) {
                 if (updateFishing()) {
                     // Being dragged by a biting fish: no floating or drag this tick.
@@ -288,7 +299,7 @@ public class EntityFishiesHook extends EntityFishHook {
      * smoother than vanilla's every-5-ticks updates.
      */
     private void syncPosition() {
-        int interval = this.biteTicks > 0 ? 2 : this.engagedFish != null ? 5 : 20;
+        int interval = this.biteTicks > 0 || this.fight != null ? 2 : this.engagedFish != null ? 5 : 20;
         if (++this.syncTimer < interval) {
             return;
         }
@@ -389,9 +400,36 @@ public class EntityFishiesHook extends EntityFishHook {
         }
     }
 
-    /** True while the bobber is pulled under and a right-click lands the fish. */
+    /** True while the bobber is pulled under (a bite, or a hooked fish being fought). */
     public boolean isBiting() {
-        return this.biteTicks > 0;
+        return this.biteTicks > 0 || this.fight != null;
+    }
+
+    /** True while a hooked fish is being fought (tension fishing). */
+    public boolean isFighting() {
+        return this.fight != null;
+    }
+
+    /**
+     * While fighting: true if the fish is pulling away (making a run, or the angler isn't reeling); false if it's being
+     * brought in.
+     */
+    public boolean isFishRunning() {
+        return this.fight != null && (this.fight.isSurging() || !isReeling());
+    }
+
+    /** While fighting: how much line is out (blocks); 0 otherwise. */
+    public float getFightLine() {
+        return this.fight != null ? this.fight.getLineLeft() : 0.0F;
+    }
+
+    private boolean isReeling() {
+        return this.reeling;
+    }
+
+    /** From the angler's client: right-click held (true) or let go (false) during a fight. */
+    public void setReeling(boolean reeling) {
+        this.reeling = reeling;
     }
 
     /** A small dip: a fish mouthing the bait. */
@@ -402,12 +440,13 @@ public class EntityFishiesHook extends EntityFishHook {
         this.motionY -= 0.06D;
         this.playSound("random.splash", 0.08F, 1.6F + (this.rand.nextFloat() - 0.5F) * 0.3F);
         double surface = MathHelper.floor_double(this.boundingBox.minY) + 1.0D;
-        ((WorldServer) this.worldObj).func_147487_a("splash", this.posX, surface, this.posZ, 3, 0.1D, 0.0D, 0.1D, 0.0D);
+        ((WorldServer) this.worldObj)
+            .func_147487_a("splash", this.posX, surface, this.posZ, 3, 0.1D, 0.0D, 0.1D, 0.0D);
     }
 
     /** The real bite: the bobber is pulled under and the reel window opens. */
     public void bite(EntitySwimmingFish fish) {
-        if (fish != this.engagedFish || this.biteTicks > 0) {
+        if (fish != this.engagedFish || this.biteTicks > 0 || this.fight != null) {
             return;
         }
         this.biteTicks = RUN_MIN_TICKS + this.rand.nextInt(RUN_MAX_TICKS - RUN_MIN_TICKS + 1);
@@ -452,6 +491,19 @@ public class EntityFishiesHook extends EntityFishHook {
         EntityPlayer angler = this.field_146042_b;
         int damage = 0;
 
+        // Tension fishing: while fighting, right-click is the reel (its hold state comes from MessageReel).
+        if (this.fight != null) {
+            return 0;
+        }
+        // Tension fishing: right-clicking the bite sets the hook and the fight begins.
+        if (Config.tensionFishing && this.field_146043_c == null
+            && this.biteTicks > 0
+            && this.engagedFish != null
+            && this.engagedFish.isEntityAlive()) {
+            startFight(this.engagedFish);
+            return 0;
+        }
+
         if (this.field_146043_c != null) {
             // Pull the hooked mob toward the player (vanilla).
             double dx = angler.posX - this.posX;
@@ -479,6 +531,105 @@ public class EntityFishiesHook extends EntityFishHook {
         this.setDead();
         angler.fishEntity = null;
         return damage;
+    }
+
+    // ---------------------------------------------------------------- tension fight
+
+    private void startFight(EntitySwimmingFish fish) {
+        this.biteTicks = 0;
+        double dx = fish.posX - this.field_146042_b.posX;
+        double dz = fish.posZ - this.field_146042_b.posZ;
+        float distance = MathHelper.sqrt_double(dx * dx + dz * dz);
+        this.fight = new LineFight(FightProfile.of(fish.getFishiesFood()), fish.getSizeScale(), distance, this.rand);
+        this.reeling = true; // the click that set the hook is still held
+        this.playSound("random.splash", 0.3F, 0.8F + this.rand.nextFloat() * 0.3F);
+        sendFight(MessageFight.FIGHTING);
+    }
+
+    /** One tick of the fight: the bobber follows the fish's mouth, and the fight plays out. */
+    private void stepFight() {
+        EntitySwimmingFish fish = this.engagedFish;
+        if (fish == null || !fish.isEntityAlive()) {
+            endFight(MessageFight.THROWN);
+            return;
+        }
+        towToMouth(fish);
+
+        LineFight.Result result = this.fight.step(isReeling());
+        switch (result) {
+            case LANDED:
+                landFish(fish);
+                damageRod(1);
+                endFight(MessageFight.LANDED);
+                this.setDead();
+                this.field_146042_b.fishEntity = null;
+                return;
+            case SNAPPED:
+                // The line breaks: the fish swims off with a fright, the rod takes a beating, and the bobber is gone.
+                fish.spook(this.field_146042_b.posX, this.field_146042_b.posZ);
+                this.playSound("random.break", 0.6F, 1.2F);
+                damageRod(5);
+                endFight(MessageFight.SNAPPED);
+                this.setDead();
+                this.field_146042_b.fishEntity = null;
+                return;
+            case THROWN:
+                // Too much slack: it shakes the hook and bolts. The bobber floats up again.
+                fish.spook(this.field_146042_b.posX, this.field_146042_b.posZ);
+                endFight(MessageFight.THROWN);
+                return;
+            default:
+                break;
+        }
+
+        // Splashes when it makes a run near the surface.
+        if (this.fight.isSurging() && this.ticksExisted % 6 == 0) {
+            double surface = MathHelper.floor_double(this.posY) + 1.0D;
+            ((WorldServer) this.worldObj)
+                .func_147487_a("splash", this.posX, surface, this.posZ, 4, fish.width * 0.4D, 0.0D, fish.width * 0.4D, 0.0D);
+        }
+        sendFight(MessageFight.FIGHTING);
+    }
+
+    /** The fight is over (any way): tell the angler's HUD and let go of the fish. */
+    private void endFight(byte how) {
+        sendFight(how);
+        this.fight = null;
+        if (this.engagedFish != null) {
+            this.engagedFish.releaseBait(this);
+            this.engagedFish = null;
+        }
+        this.searchCooldown = 40;
+    }
+
+    private void sendFight(byte state) {
+        if (!(this.field_146042_b instanceof EntityPlayerMP) || this.fight == null) {
+            return;
+        }
+        FishiesFood food = this.engagedFish != null ? this.engagedFish.getFishiesFood() : null;
+        FishiesNetwork.CHANNEL.sendTo(
+            new MessageFight(
+                state,
+                food != null ? food.ordinal() : -1,
+                this.fight.tension,
+                this.fight.zoneCenter,
+                this.fight.zoneWidth,
+                this.fight.stamina,
+                this.fight.pull,
+                this.fight.isSurging(),
+                this.fight.getLineLeft()),
+            (EntityPlayerMP) this.field_146042_b);
+    }
+
+    /** Wears the rod in the angler's hand (vanilla only does this on a right-click). */
+    private void damageRod(int amount) {
+        ItemStack held = this.field_146042_b.getCurrentEquippedItem();
+        if (held != null && held.getItem() instanceof ItemFishingRod) {
+            held.damageItem(amount, this.field_146042_b);
+            if (held.stackSize <= 0) {
+                this.field_146042_b.destroyCurrentEquippedItem();
+            }
+        }
     }
 
     /** The fish comes out of the water as its item and flies to the player, like a vanilla catch. */
@@ -553,6 +704,13 @@ public class EntityFishiesHook extends EntityFishHook {
 
     @Override
     public void setDead() {
+        // Reeled in some other way (switched items, walked off): a fight in progress is lost.
+        if (this.fight != null && !this.worldObj.isRemote) {
+            if (this.engagedFish != null) {
+                this.engagedFish.spook(this.posX, this.posZ);
+            }
+            endFight(MessageFight.THROWN);
+        }
         if (this.engagedFish != null) {
             this.engagedFish.releaseBait(this);
             this.engagedFish = null;

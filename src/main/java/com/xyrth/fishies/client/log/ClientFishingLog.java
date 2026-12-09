@@ -38,6 +38,14 @@ public final class ClientFishingLog {
         return String.format(Locale.ROOT, value < 10.0F ? "%.2f %s" : "%.1f %s", value, unit);
     }
 
+    /** Line out for the fight HUD's spool, short: "12m" or "39ft", per the imperialUnits setting. */
+    public static String formatLineOut(float blocks) {
+        if (Config.imperialUnits) {
+            return Math.round(blocks * 3.28084F) + "ft";
+        }
+        return Math.round(blocks) + "m";
+    }
+
     /** Real-world date, e.g. "Dec 7, 2026". */
     public static String formatDate(long millis) {
         return new SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(new Date(millis));

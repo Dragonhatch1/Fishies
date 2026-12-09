@@ -3,6 +3,13 @@ package com.xyrth.fishies;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.MinecraftForge;
 
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.registry.EntityRegistry;
+import cpw.mods.fml.common.registry.GameRegistry;
+
 import com.xyrth.fishies.compat.HungerOverhaulValues;
 import com.xyrth.fishies.fishing.FishingHandler;
 import com.xyrth.fishies.item.FishiesFood;
@@ -14,16 +21,10 @@ import com.xyrth.fishies.item.ItemFishiesSpawnEgg;
 import com.xyrth.fishies.log.FishingLogEvents;
 import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageCatch;
+import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.spawn.FreshwaterSpawning;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
-
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLPostInitializationEvent;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.registry.EntityRegistry;
-import cpw.mods.fml.common.registry.GameRegistry;
 
 /** Server-side proxy, and the setup shared by both sides. */
 public class CommonProxy {
@@ -40,8 +41,7 @@ public class CommonProxy {
         // Each creature is registered under the name "fishies.<Name>", e.g. /summon fishies.Catfish
         int id = 0;
         for (FishiesSpecies species : FishiesSpecies.values()) {
-            EntityRegistry
-                .registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
+            EntityRegistry.registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
         }
 
         spawnEgg = new ItemFishiesSpawnEgg();
@@ -97,6 +97,9 @@ public class CommonProxy {
 
     /** Client only (see ClientProxy): the server's records arrived. */
     public void receiveServerRecords(NBTTagCompound records) {}
+
+    /** Client only (see ClientProxy): the state of this player's tension fight. */
+    public void receiveFight(MessageFight message) {}
 
     /** Client only (see ClientProxy): someone set a new Server Best. */
     public void receiveServerBest(MessageServerBest message) {}

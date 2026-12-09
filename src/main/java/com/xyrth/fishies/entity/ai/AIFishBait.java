@@ -34,6 +34,8 @@ public class AIFishBait extends EntityAIBase {
     private int timer;
     private int nibblesLeft;
     private int retargetTimer;
+    /** While hooked: whether it was running last time it picked where to go. */
+    private boolean wasRunning;
 
     public AIFishBait(EntitySwimmingFish fish) {
         this.fish = fish;
@@ -127,6 +129,22 @@ public class AIFishBait extends EntityAIBase {
 
             case PULL:
             default:
+                if (this.hook.isFighting()) {
+                    // Hooked (tension fishing): it runs while making a run or while the line isn't being reeled,
+                    // and is dragged toward the angler otherwise.
+                    // Runs take it away from the angler, but never further than the line that's out.
+                    boolean running = this.hook.isFishRunning() && !beyondLine();
+                    if (running != this.wasRunning || --this.retargetTimer <= 0 || !this.fish.isSwimTargetOwner(this)) {
+                        this.wasRunning = running;
+                        this.retargetTimer = 10;
+                        if (running) {
+                            runFromAngler();
+                        } else {
+                            dragTowardAngler();
+                        }
+                    }
+                    break;
+                }
                 // Running with the bobber (2-3 seconds, timed by the bobber) until reeled in or it lets go.
                 if (--this.retargetTimer <= 0 || !this.fish.isSwimTargetOwner(this)) {
                     this.retargetTimer = 15;
@@ -173,6 +191,39 @@ public class AIFishBait extends EntityAIBase {
         }
         if (spot != null) {
             swimTo(spot, this.fish.getFleeAccelerationValue() * 0.6D);
+        }
+    }
+
+    /** True if the hooked fish is already as far from the angler as the line out allows. */
+    private boolean beyondLine() {
+        if (this.hook.field_146042_b == null) {
+            return false;
+        }
+        double dx = this.fish.posX - this.hook.field_146042_b.posX;
+        double dz = this.fish.posZ - this.hook.field_146042_b.posZ;
+        double reach = Math.min(this.hook.getFightLine() + 1.0D, 26.0D);
+        return dx * dx + dz * dz > reach * reach;
+    }
+
+    /** Hooked and being reeled: pulled through the water a couple of blocks toward the angler, struggling. */
+    private void dragTowardAngler() {
+        if (this.hook.field_146042_b == null) {
+            return;
+        }
+        double dx = this.hook.field_146042_b.posX - this.fish.posX;
+        double dz = this.hook.field_146042_b.posZ - this.fish.posZ;
+        double length = Math.sqrt(dx * dx + dz * dz);
+        if (length < 0.5D) {
+            return;
+        }
+        double[] spot = this.fish.findWaterSpot(
+            this.fish.posX + dx / length * 2.5D,
+            this.fish.posY,
+            this.fish.posZ + dz / length * 2.5D,
+            1,
+            1);
+        if (spot != null) {
+            swimTo(spot, this.fish.getFleeAccelerationValue() * 0.4D);
         }
     }
 

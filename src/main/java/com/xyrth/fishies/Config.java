@@ -50,10 +50,7 @@ public class Config {
         "Pondweed. 2-4 deep fresh water in lakes and ponds (not rivers).");
     public static final Decor ALGAE = new Decor("algae", 32, "Algae tufts. 2+ deep water anywhere, oceans included.");
     // On the bottom
-    public static final Decor PEBBLES = new Decor(
-        "pebbles",
-        16,
-        "River pebbles on underwater dirt, sand, gravel and clay.");
+    public static final Decor PEBBLES = new Decor("pebbles", 16, "River pebbles on underwater dirt, sand, gravel and clay.");
     public static final Decor STONE_ALGAE = new Decor("stoneAlgae", 40, "Green algae patches on underwater stone.");
     public static final Decor DRIFTWOOD = new Decor("driftwood", 2, "Sunken driftwood on the bottom of water 2+ deep.");
     public static final Decor MEDIUM_ROCKS = new Decor(
@@ -84,6 +81,12 @@ public class Config {
      * When on, it replaces vanilla fishing everywhere.
      */
     public static boolean fishiesFishing = true;
+
+    /**
+     * Tension fishing: right-clicking a bite sets the hook and starts a fight (hold right-click to reel, keep the line
+     * in the sweet spot). false: the simple catch, where right-clicking the bite lands the fish straight away.
+     */
+    public static boolean tensionFishing = true;
 
     /** Rivers: how many Fishies creatures the top-up spawner keeps in each river chunk near players. */
     public static int riverFishPerChunk = 10;
@@ -208,6 +211,13 @@ public class Config {
                 + "right-click when the bobber is pulled under). Replaces vanilla fishing everywhere, so no junk or "
                 + "treasure; killed fish drop vanilla raw fish. false: vanilla fishing, and killed fish drop their own "
                 + "species item.");
+        tensionFishing = configuration.getBoolean(
+            "tensionFishing",
+            CATEGORY_FISHING,
+            tensionFishing,
+            "true: right-clicking a bite sets the hook and starts a fight. Hold right-click to reel in, keep the line "
+                + "tension in the green, don't let it sit in the red (the line snaps) or go slack (the fish throws "
+                + "the hook). false: right-clicking the bite lands the fish straight away. (Needs fishiesFishing.)");
         salmonWeight = weight(configuration, "salmonWeight", salmonWeight, "Salmon");
         troutWeight = weight(configuration, "troutWeight", troutWeight, "Trout");
         catfishWeight = weight(configuration, "catfishWeight", catfishWeight, "Catfish");
@@ -222,11 +232,7 @@ public class Config {
         americanShadWeight = weight(configuration, "americanShadWeight", americanShadWeight, "American Shad");
         freshwaterDrumWeight = weight(configuration, "freshwaterDrumWeight", freshwaterDrumWeight, "Freshwater Drum");
         mittenCrabWeight = weight(configuration, "mittenCrabWeight", mittenCrabWeight, "Chinese Mitten Crab");
-        giantRiverPrawnWeight = weight(
-            configuration,
-            "giantRiverPrawnWeight",
-            giantRiverPrawnWeight,
-            "Giant River Prawn");
+        giantRiverPrawnWeight = weight(configuration, "giantRiverPrawnWeight", giantRiverPrawnWeight, "Giant River Prawn");
         signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
         glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
 

@@ -2,13 +2,13 @@ package com.xyrth.fishies.network;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 
-import com.xyrth.fishies.Fishies;
-import com.xyrth.fishies.log.FishingLogProperties;
-import com.xyrth.fishies.log.ServerRecords;
-
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import cpw.mods.fml.relauncher.Side;
+
+import com.xyrth.fishies.Fishies;
+import com.xyrth.fishies.log.FishingLogProperties;
+import com.xyrth.fishies.log.ServerRecords;
 
 /**
  * Fishies' network channel: sends players their Fishing Log, their catches, the server's records and Server Best
@@ -25,15 +25,13 @@ public final class FishiesNetwork {
         CHANNEL.registerMessage(MessageCatch.Handler.class, MessageCatch.class, 1, Side.CLIENT);
         CHANNEL.registerMessage(MessageRecords.Handler.class, MessageRecords.class, 2, Side.CLIENT);
         CHANNEL.registerMessage(MessageServerBest.Handler.class, MessageServerBest.class, 3, Side.CLIENT);
+        CHANNEL.registerMessage(MessageFight.Handler.class, MessageFight.class, 4, Side.CLIENT);
+        CHANNEL.registerMessage(MessageReel.Handler.class, MessageReel.class, 5, Side.SERVER);
     }
 
     /** Sends a player their whole Fishing Log. */
     public static void sendLog(EntityPlayerMP player) {
-        CHANNEL.sendTo(
-            new MessageLogSync(
-                FishingLogProperties.get(player)
-                    .writeToNBT()),
-            player);
+        CHANNEL.sendTo(new MessageLogSync(FishingLogProperties.get(player).writeToNBT()), player);
     }
 
     /** Sends a player the server's records. */
