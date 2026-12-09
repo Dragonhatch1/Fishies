@@ -1,4 +1,3 @@
-
 entity.fishies.Salmon.name=鲑鱼
 entity.fishies.Trout.name=鳟鱼
 entity.fishies.Catfish.name=鲶鱼
@@ -45,7 +44,6 @@ item.fishies.raw.tadpole_shrimp.name=生鲎虫
 item.fishies.raw.signal_crayfish.name=生信号螯虾
 item.fishies.raw.glass_shrimp.name=生玻璃虾
 item.fishies.raw.blue_crawfish.name=生蓝色小龙虾
-
 item.fishies.cooked.salmon.name=熟鲑鱼
 item.fishies.cooked.trout.name=熟鳟鱼
 item.fishies.cooked.catfish.name=熟鲶鱼
@@ -89,7 +87,6 @@ fishies.fight.hint=按住鼠标右键收线
 fishies.fight.snapped=鱼线断了！
 fishies.fight.thrown=鱼脱钩了！
 fishies.notice.chat=%s 创下了新的全服纪录：%s（%s）！
-
 gui.fishies.log.salmon.where=任意河流。
 gui.fishies.log.salmon.habit=谨慎。会先轻啄鱼饵几次，再咬钩。
 gui.fishies.log.trout.where=河流和寒冷的湖泊。
@@ -120,7 +117,6 @@ gui.fishies.log.lake_sturgeon.where=河流，但不会出现在温暖水域。
 gui.fishies.log.lake_sturgeon.habit=稀有。行动缓慢的底栖鱼类。
 gui.fishies.log.alligator_gar.where=温暖的河流和沼泽。
 gui.fishies.log.alligator_gar.habit=稀有。会伏击猎物，不会试探鱼饵，而是直接发动攻击。
-
 gui.fishies.log.habitat.rivers=河流
 gui.fishies.log.habitat.cold_lakes=寒冷湖泊
 gui.fishies.log.habitat.temperate_lakes=温带湖泊
