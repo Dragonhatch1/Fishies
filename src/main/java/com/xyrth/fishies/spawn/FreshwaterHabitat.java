@@ -5,8 +5,10 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.init.Blocks;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
@@ -267,8 +269,7 @@ public final class FreshwaterHabitat {
     /** True if the floor under this water (the first non-water block within 6 below) is a sinking block. */
     public static boolean overSinkingFloor(World world, int x, int y, int z) {
         for (int yy = y - 1; yy > y - 7 && yy > 0; --yy) {
-            if (world.getBlock(x, yy, z)
-                .getMaterial() != Material.water) {
+            if (!isVanillaWater(world.getBlock(x, yy, z))) {
                 return isSinkingBlock(world, x, yy, z);
             }
         }
@@ -319,10 +320,39 @@ public final class FreshwaterHabitat {
 
     /** True if the block is water. Unloaded chunks count as "not water", so surveys never load or generate chunks. */
     public static boolean isWater(World world, int x, int y, int z) {
-        return y >= 0 && y < 256
-            && world.blockExists(x, y, z)
-            && world.getBlock(x, y, z)
-                .getMaterial() == Material.water;
+        return y >= 0 && y < 256 && world.blockExists(x, y, z) && isVanillaWater(world.getBlock(x, y, z));
+    }
+
+    /**
+     * True only for vanilla water (still or flowing). Other mods' liquids often use the water material too
+     * (BuildCraft oil, for one), and fish shouldn't live, spawn or decorate in those.
+     */
+    public static boolean isVanillaWater(Block block) {
+        return block == Blocks.water || block == Blocks.flowing_water;
+    }
+
+    public static boolean isVanillaWater(IBlockAccess world, int x, int y, int z) {
+        return isVanillaWater(world.getBlock(x, y, z));
+    }
+
+    /** True if any block the box touches is vanilla water (for "is this creature in the water"). */
+    public static boolean touchesVanillaWater(World world, AxisAlignedBB box) {
+        int x0 = MathHelper.floor_double(box.minX);
+        int x1 = MathHelper.floor_double(box.maxX + 1.0D);
+        int y0 = MathHelper.floor_double(box.minY);
+        int y1 = MathHelper.floor_double(box.maxY + 1.0D);
+        int z0 = MathHelper.floor_double(box.minZ);
+        int z1 = MathHelper.floor_double(box.maxZ + 1.0D);
+        for (int x = x0; x < x1; ++x) {
+            for (int y = y0; y < y1; ++y) {
+                for (int z = z0; z < z1; ++z) {
+                    if (isVanillaWater(world.getBlock(x, y, z))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean isNearSea(World world, int x, int z) {

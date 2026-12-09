@@ -422,8 +422,7 @@ public class GuiFishingLog extends GuiScreen {
 
         // Total caught, along the bottom
         int totalY = y + PAGE_H - 13;
-        this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
+        this.fontRendererObj.drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
         String count = "x" + (caught ? entry.count : 0);
         this.fontRendererObj
             .drawString(count, x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(count), totalY, INK);
@@ -443,11 +442,8 @@ public class GuiFishingLog extends GuiScreen {
         if (!caught) {
             drawRect(panelX, bestY, panelX + panelW, bestY + 50, RECORD_EDGE);
             drawRect(panelX + 1, bestY + 1, panelX + panelW - 1, bestY + 49, RECORD_PANEL);
-            this.fontRendererObj.drawString(
-                StatCollector.translateToLocal("gui.fishies.log.rumour"),
-                panelX + 5,
-                bestY + 4,
-                INK_LABEL);
+            this.fontRendererObj
+                .drawString(StatCollector.translateToLocal("gui.fishies.log.rumour"), panelX + 5, bestY + 4, INK_LABEL);
             this.fontRendererObj.drawSplitString(
                 "\u00a7o" + StatCollector.translateToLocal("gui.fishies.log." + food.name + ".rumour"),
                 panelX + 5,
@@ -552,11 +548,8 @@ public class GuiFishingLog extends GuiScreen {
 
         String details = ClientFishingLog.formatLength(record.length) + " \u00b7 "
             + ClientFishingLog.formatDate(record.date);
-        this.fontRendererObj.drawString(
-            this.fontRendererObj.trimStringToWidth(details, w - 10),
-            x + 5,
-            y + 26,
-            INK_SOFT);
+        this.fontRendererObj
+            .drawString(this.fontRendererObj.trimStringToWidth(details, w - 10), x + 5, y + 26, INK_SOFT);
     }
 
     /** The Royal crown's pixels, top row first: W pearl, G gold, B sapphire, R ruby, D dark gold rim. 9x6. */

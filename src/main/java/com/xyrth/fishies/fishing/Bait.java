@@ -203,10 +203,7 @@ public final class Bait {
             ItemStack left = player.inventory.mainInventory[slot];
             // Hotbar slot n is slot 36 + n of the player's own inventory window (window 0).
             ((EntityPlayerMP) player).playerNetServerHandler.sendPacket(
-                new S2FPacketSetSlot(
-                    player.inventoryContainer.windowId,
-                    36 + slot,
-                    left == null ? null : left.copy()));
+                new S2FPacketSetSlot(player.inventoryContainer.windowId, 36 + slot, left == null ? null : left.copy()));
         }
     }
 

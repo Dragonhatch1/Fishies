@@ -1,6 +1,6 @@
 package com.xyrth.fishies.entity.ai;
 
-import net.minecraft.block.material.Material;
+import net.minecraft.block.Block;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.MathHelper;
@@ -9,6 +9,7 @@ import net.minecraft.world.World;
 
 import com.xyrth.fishies.entity.EntitySwimmingFish;
 import com.xyrth.fishies.entity.EntityWaterSpit;
+import com.xyrth.fishies.spawn.FreshwaterHabitat;
 
 /**
  * Archerfish: when a player stands near the water (within {@link #RANGE} blocks, out of the water, above the surface
@@ -93,12 +94,15 @@ public class AIArcherSpit extends EntityAIBase {
         this.fish.clearSwimTarget(this);
         this.target = null;
         if (this.nextSpit <= this.fish.ticksExisted) {
-            this.nextSpit = this.fish.ticksExisted + 40 + this.fish.getRNG()
-                .nextInt(40);
+            this.nextSpit = this.fish.ticksExisted + 40
+                + this.fish.getRNG()
+                    .nextInt(40);
         }
     }
 
-    /** The jet leaves the surface right above the fish, aimed a little high at the player's face to allow for the drop. */
+    /**
+     * The jet leaves the surface right above the fish, aimed a little high at the player's face to allow for the drop.
+     */
     private void spit() {
         World world = this.fish.worldObj;
         double x = this.fish.posX;
@@ -112,11 +116,19 @@ public class AIArcherSpit extends EntityAIBase {
         EntityWaterSpit jet = new EntityWaterSpit(world, this.fish, x, y, z);
         jet.setThrowableHeading(dx, dy, dz, SPIT_SPEED, 1.5F);
         world.spawnEntityInWorld(jet);
-        world.playSoundEffect(x, y, z, "random.splash", 0.25F, 1.8F + this.fish.getRNG().nextFloat() * 0.3F);
+        world.playSoundEffect(
+            x,
+            y,
+            z,
+            "random.splash",
+            0.25F,
+            1.8F + this.fish.getRNG()
+                .nextFloat() * 0.3F);
 
         // Rest 4 to 8 seconds before the next shot.
-        this.nextSpit = this.fish.ticksExisted + 80 + this.fish.getRNG()
-            .nextInt(80);
+        this.nextSpit = this.fish.ticksExisted + 80
+            + this.fish.getRNG()
+                .nextInt(80);
     }
 
     /**
@@ -129,12 +141,12 @@ public class AIArcherSpit extends EntityAIBase {
         int z = MathHelper.floor_double(this.fish.posZ);
         int y = MathHelper.floor_double(this.fish.posY);
         for (int i = 0; i <= MAX_DEPTH; ++i, ++y) {
-            Material material = world.getBlock(x, y, z)
-                .getMaterial();
-            if (material == Material.water) {
+            Block block = world.getBlock(x, y, z);
+            if (FreshwaterHabitat.isVanillaWater(block)) {
                 continue;
             }
-            return material.isSolid() ? -1.0D : y;
+            return block.getMaterial()
+                .isSolid() ? -1.0D : y;
         }
         return -1.0D;
     }

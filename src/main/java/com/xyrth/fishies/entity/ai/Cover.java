@@ -33,8 +33,7 @@ public final class Cover {
     /** True if this water block has cover over it. */
     public static boolean isCovered(World world, int x, int y, int z) {
         int top = y;
-        for (int i = 0; i < 16 && world.getBlock(x, top + 1, z)
-            .getMaterial() == Material.water; ++i) {
+        for (int i = 0; i < 16 && FreshwaterHabitat.isVanillaWater(world, x, top + 1, z); ++i) {
             ++top;
         }
         for (int dy = 1; dy <= 3; ++dy) {
@@ -67,8 +66,7 @@ public final class Cover {
         int x = MathHelper.floor_double(entity.posX);
         int y = MathHelper.floor_double(entity.posY);
         int z = MathHelper.floor_double(entity.posZ);
-        return entity.worldObj.getBlock(x, y, z)
-            .getMaterial() == Material.water && isCovered(entity.worldObj, x, y, z);
+        return FreshwaterHabitat.isVanillaWater(entity.worldObj, x, y, z) && isCovered(entity.worldObj, x, y, z);
     }
 
     /** True if it's daytime in this world (cover-seeking fish hide by day). */
@@ -132,8 +130,8 @@ public final class Cover {
     }
 
     private static boolean usableWater(World world, int x, int y, int z) {
-        return world.getBlock(x, y, z)
-            .getMaterial() == Material.water && !FreshwaterHabitat.isSinkingBlock(world, x, y - 1, z);
+        return FreshwaterHabitat.isVanillaWater(world, x, y, z)
+            && !FreshwaterHabitat.isSinkingBlock(world, x, y - 1, z);
     }
 
     /** True if this spot already has enough other fish at it (within 1.5 blocks). */

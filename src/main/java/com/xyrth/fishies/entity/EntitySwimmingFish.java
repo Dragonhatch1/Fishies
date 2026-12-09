@@ -628,7 +628,9 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     @Override
     public boolean handleWaterMovement() {
         if (this.worldObj
-            .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), Material.water, this)) {
+            .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), Material.water, this)
+            && FreshwaterHabitat
+                .touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
             this.fallDistance = 0.0F;
             this.inWater = true;
             this.extinguish();
@@ -639,9 +641,11 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     }
 
     public boolean isWaterAt(double x, double y, double z) {
-        return this.worldObj
-            .getBlock(MathHelper.floor_double(x), MathHelper.floor_double(y), MathHelper.floor_double(z))
-            .getMaterial() == Material.water;
+        return FreshwaterHabitat.isVanillaWater(
+            this.worldObj,
+            MathHelper.floor_double(x),
+            MathHelper.floor_double(y),
+            MathHelper.floor_double(z));
     }
 
     public void setSwimTarget(Object owner, double x, double y, double z, double acceleration) {
@@ -678,8 +682,8 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
             int by = MathHelper.floor_double(y) + this.rand.nextInt(rangeY * 2 + 1) - rangeY;
             int bz = MathHelper.floor_double(z) + this.rand.nextInt(rangeXZ * 2 + 1) - rangeXZ;
 
-            if (this.worldObj.getBlock(bx, by, bz)
-                .getMaterial() == Material.water && !FreshwaterHabitat.isSinkingBlock(this.worldObj, bx, by - 1, bz)) {
+            if (FreshwaterHabitat.isVanillaWater(this.worldObj, bx, by, bz)
+                && !FreshwaterHabitat.isSinkingBlock(this.worldObj, bx, by - 1, bz)) {
                 return new double[] { bx + 0.5D, by + 0.3D, bz + 0.5D };
             }
         }

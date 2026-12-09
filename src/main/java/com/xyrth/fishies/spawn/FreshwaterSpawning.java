@@ -13,8 +13,6 @@ import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.common.util.EnumHelper;
 import net.minecraftforge.event.world.WorldEvent;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
@@ -39,6 +37,8 @@ import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
 /**
  * Spawn rules for Fishies creatures.
  *
@@ -55,7 +55,8 @@ import com.xyrth.fishies.entity.EntityYellowPerch;
  * <li>Cold: yellow perch (pond), signal crayfish (pond), walleye, northern pike, trout</li>
  * <li>Temperate: bluegill (pond), yellow perch (pond), crawfish (pond), glass shrimp (pond), largemouth bass, carp,
  * catfish, mitten crab; the rare tadpole shrimp in ponds only (about 1 in 20 spawns there)</li>
- * <li>Warm: bluegill (pond), crawfish (pond), glass shrimp (pond), peacock bass, archerfish, catfish, giant river prawn; the rare
+ * <li>Warm: bluegill (pond), crawfish (pond), glass shrimp (pond), peacock bass, archerfish, catfish, giant river
+ * prawn; the rare
  * tadpole shrimp in ponds only; the rare arapaima in jungle lakes at least 3 blocks deep (about 1 in 20 spawns
  * there)</li>
  * </ul>

@@ -15,6 +15,7 @@ import net.minecraftforge.common.BiomeDictionary.Type;
 
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.Config.Decor;
+import com.xyrth.fishies.spawn.FreshwaterHabitat;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
@@ -134,7 +135,8 @@ public final class RiverDecorations {
             return false; // all off, textures not loaded yet, or this is the block-breaking crack overlay
         }
         IBlockAccess world = renderer.blockAccess;
-        if (world == null || !isWater(world, x, y + 1, z)) {
+        // Only under a water source block: never under running water (the spread from a placed bucket, say).
+        if (world == null || !isWater(world, x, y + 1, z) || world.getBlockMetadata(x, y + 1, z) != 0) {
             return false;
         }
         Material material = ground.getMaterial();
@@ -262,9 +264,9 @@ public final class RiverDecorations {
         return BiomeDictionary.isBiomeOfType(biome, type);
     }
 
+    /** Vanilla water only: other mods' liquids that use the water material (BuildCraft oil, say) don't count. */
     private static boolean isWater(IBlockAccess world, int x, int y, int z) {
-        return world.getBlock(x, y, z)
-            .getMaterial() == Material.water;
+        return FreshwaterHabitat.isVanillaWater(world, x, y, z);
     }
 
     /**

@@ -206,7 +206,9 @@ public abstract class EntityCrustacean extends EntityCreature implements IFreshw
     @Override
     public boolean handleWaterMovement() {
         if (this.worldObj
-            .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), Material.water, this)) {
+            .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), Material.water, this)
+            && FreshwaterHabitat
+                .touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
             this.fallDistance = 0.0F;
             this.inWater = true;
             this.extinguish();
@@ -244,8 +246,7 @@ public abstract class EntityCrustacean extends EntityCreature implements IFreshw
     }
 
     public boolean isWaterAt(int x, int y, int z) {
-        return this.worldObj.getBlock(x, y, z)
-            .getMaterial() == Material.water;
+        return FreshwaterHabitat.isVanillaWater(this.worldObj, x, y, z);
     }
 
     /** The pinch (only used by species that pinch). */

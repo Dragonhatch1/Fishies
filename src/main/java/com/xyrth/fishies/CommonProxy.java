@@ -3,13 +3,6 @@ package com.xyrth.fishies;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.MinecraftForge;
 
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLPostInitializationEvent;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.registry.EntityRegistry;
-import cpw.mods.fml.common.registry.GameRegistry;
-
 import com.xyrth.fishies.compat.HungerOverhaulValues;
 import com.xyrth.fishies.entity.EntityWaterSpit;
 import com.xyrth.fishies.fishing.Bait;
@@ -31,6 +24,13 @@ import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.spawn.FreshwaterSpawning;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
 
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.registry.EntityRegistry;
+import cpw.mods.fml.common.registry.GameRegistry;
+
 /** Server-side proxy, and the setup shared by both sides. */
 public class CommonProxy {
 
@@ -50,7 +50,8 @@ public class CommonProxy {
         // Each creature is registered under the name "fishies.<Name>", e.g. /summon fishies.Catfish
         int id = 0;
         for (FishiesSpecies species : FishiesSpecies.values()) {
-            EntityRegistry.registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
+            EntityRegistry
+                .registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
         }
         // The archerfish's water jet (its own ID, well clear of the creatures').
         EntityRegistry.registerModEntity(EntityWaterSpit.class, "WaterSpit", 100, Fishies.instance, 64, 10, true);
