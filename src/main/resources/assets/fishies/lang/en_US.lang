@@ -159,3 +159,13 @@ gui.fishies.log.american_shad.rumour=Takes worms, and bits of bread.
 gui.fishies.log.freshwater_drum.rumour=Crunches crawfish and shrimp.
 gui.fishies.log.lake_sturgeon.rumour=Sifts the bottom for shrimp and eggs.
 gui.fishies.log.alligator_gar.rumour=Wants meat: small fish, or worse.
+
+# Archerfish
+entity.fishies.Archerfish.name=Archerfish
+entity.fishies.WaterSpit.name=Water Jet
+item.fishies.raw.archerfish.name=Raw Archerfish
+item.fishies.cooked.archerfish.name=Cooked Archerfish
+item.fishies.insects.name=Insects
+gui.fishies.log.archerfish.where=Warm lakes, rivers and swamps.
+gui.fishies.log.archerfish.habit=Spits water at anyone on the bank.
+gui.fishies.log.archerfish.rumour=Shoots bugs off the leaves above.

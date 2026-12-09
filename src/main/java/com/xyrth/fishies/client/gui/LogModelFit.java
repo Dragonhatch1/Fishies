@@ -35,6 +35,7 @@ final class LogModelFit {
             case LARGEMOUTH_BASS:
                 return new LogModelFit(0.750F, 0.350F, 0.175F, 0.025F);
             case BLUEGILL:
+            case ARCHERFISH:
                 return new LogModelFit(0.412F, 0.300F, 0.150F, 0.019F);
             case YELLOW_PERCH:
                 return new LogModelFit(0.516F, 0.241F, 0.120F, 0.017F);

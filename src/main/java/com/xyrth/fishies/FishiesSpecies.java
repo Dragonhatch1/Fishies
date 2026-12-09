@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityLiving;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
+import com.xyrth.fishies.entity.EntityArcherfish;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
@@ -50,7 +51,8 @@ public enum FishiesSpecies {
     GIANT_RIVER_PRAWN(EntityGiantRiverPrawn.class, "GiantRiverPrawn", 0x8E9EA4, 0x2E6FD0),
     TADPOLE_SHRIMP(EntityTadpoleShrimp.class, "TadpoleShrimp", 0x6E6A3A, 0xC8A070),
     SIGNAL_CRAYFISH(EntitySignalCrayfish.class, "SignalCrayfish", 0x4E5660, 0xE8F0EC),
-    GLASS_SHRIMP(EntityGlassShrimp.class, "GlassShrimp", 0xD8E8E8, 0xE08C46);
+    GLASS_SHRIMP(EntityGlassShrimp.class, "GlassShrimp", 0xD8E8E8, 0xE08C46),
+    ARCHERFISH(EntityArcherfish.class, "Archerfish", 0xD8DCD0, 0x1E1E1E);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

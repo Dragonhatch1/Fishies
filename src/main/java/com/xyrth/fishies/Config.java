@@ -121,6 +121,10 @@ public class Config {
     public static int giantRiverPrawnWeight = 6;
     public static int signalCrayfishWeight = 8;
     public static int glassShrimpWeight = 8;
+    public static int archerfishWeight = 8;
+
+    /** Chance (0-1) that breaking leaves turns up insects. */
+    public static float insectDropChance = 0.05F;
 
     /**
      * Decorations tab order: the master switch first, then each decoration's on/off and population, then shader sway.
@@ -229,6 +233,14 @@ public class Config {
             1.0F,
             "Chance (0-1) that digging up dirt or grass by hand or tool (not Silk Touch) also drops Worms, the "
                 + "everyday fishing bait.");
+        insectDropChance = configuration.getFloat(
+            "insectDropChance",
+            CATEGORY_FISHING,
+            insectDropChance,
+            0.0F,
+            1.0F,
+            "Chance (0-1) that breaking leaves by hand or tool (not shears or Silk Touch) also drops Insects, a "
+                + "fishing bait.");
         salmonWeight = weight(configuration, "salmonWeight", salmonWeight, "Salmon");
         troutWeight = weight(configuration, "troutWeight", troutWeight, "Trout");
         catfishWeight = weight(configuration, "catfishWeight", catfishWeight, "Catfish");
@@ -246,6 +258,7 @@ public class Config {
         giantRiverPrawnWeight = weight(configuration, "giantRiverPrawnWeight", giantRiverPrawnWeight, "Giant River Prawn");
         signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
         glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
+        archerfishWeight = weight(configuration, "archerfishWeight", archerfishWeight, "Archerfish");
 
         if (configuration.hasChanged()) {
             configuration.save();

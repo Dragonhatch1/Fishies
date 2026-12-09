@@ -11,6 +11,7 @@ import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 import com.xyrth.fishies.compat.HungerOverhaulValues;
+import com.xyrth.fishies.entity.EntityWaterSpit;
 import com.xyrth.fishies.fishing.Bait;
 import com.xyrth.fishies.fishing.FishingHandler;
 import com.xyrth.fishies.fishing.WormDrops;
@@ -20,6 +21,7 @@ import com.xyrth.fishies.item.HarvestCraftDishes;
 import com.xyrth.fishies.item.ItemFishiesDish;
 import com.xyrth.fishies.item.ItemFishiesFood;
 import com.xyrth.fishies.item.ItemFishiesSpawnEgg;
+import com.xyrth.fishies.item.ItemInsects;
 import com.xyrth.fishies.item.ItemWorms;
 import com.xyrth.fishies.log.FishingLogEvents;
 import com.xyrth.fishies.network.FishiesNetwork;
@@ -39,6 +41,8 @@ public class CommonProxy {
     public static ItemFishiesDish dish;
     /** Worms: the everyday fishing bait. */
     public static ItemWorms worms;
+    /** Insects: fishing bait (archerfish). */
+    public static ItemInsects insects;
 
     public void preInit(FMLPreInitializationEvent event) {
         Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
@@ -48,6 +52,8 @@ public class CommonProxy {
         for (FishiesSpecies species : FishiesSpecies.values()) {
             EntityRegistry.registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
         }
+        // The archerfish's water jet (its own ID, well clear of the creatures').
+        EntityRegistry.registerModEntity(EntityWaterSpit.class, "WaterSpit", 100, Fishies.instance, 64, 10, true);
 
         spawnEgg = new ItemFishiesSpawnEgg();
         GameRegistry.registerItem(spawnEgg, "spawn_egg");
@@ -59,6 +65,8 @@ public class CommonProxy {
         HarvestCraftDishes.registerItem();
         worms = new ItemWorms();
         GameRegistry.registerItem(worms, "worms");
+        insects = new ItemInsects();
+        GameRegistry.registerItem(insects, "insects");
         MinecraftForge.EVENT_BUS.register(new WormDrops());
 
         FreshwaterSpawning.createSpawnCategories();

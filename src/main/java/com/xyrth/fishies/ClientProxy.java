@@ -42,10 +42,12 @@ import com.xyrth.fishies.client.model.ModelTadpoleShrimp;
 import com.xyrth.fishies.client.render.RenderCrawfish;
 import com.xyrth.fishies.client.render.RenderCrustacean;
 import com.xyrth.fishies.client.render.RenderSwimmingFish;
+import com.xyrth.fishies.client.render.RenderWaterSpit;
 import com.xyrth.fishies.client.sound.BlueCrawfishSounds;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
+import com.xyrth.fishies.entity.EntityArcherfish;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
@@ -63,6 +65,7 @@ import com.xyrth.fishies.entity.EntitySignalCrayfish;
 import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
+import com.xyrth.fishies.entity.EntityWaterSpit;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.network.MessageCatch;
@@ -99,6 +102,9 @@ public class ClientProxy extends CommonProxy {
             new RenderSwimmingFish(new ModelRiverFish(), "peacock_bass", 0.8F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityBluegill.class, new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityArcherfish.class, new RenderSwimmingFish(new ModelPanfish(), "archerfish", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(EntityWaterSpit.class, new RenderWaterSpit());
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
         RenderingRegistry.registerEntityRenderingHandler(

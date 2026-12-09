@@ -13,10 +13,13 @@ import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.common.util.EnumHelper;
 import net.minecraftforge.event.world.WorldEvent;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
+import com.xyrth.fishies.entity.EntityArcherfish;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
@@ -36,8 +39,6 @@ import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-
 /**
  * Spawn rules for Fishies creatures.
  *
@@ -54,7 +55,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
  * <li>Cold: yellow perch (pond), signal crayfish (pond), walleye, northern pike, trout</li>
  * <li>Temperate: bluegill (pond), yellow perch (pond), crawfish (pond), glass shrimp (pond), largemouth bass, carp,
  * catfish, mitten crab; the rare tadpole shrimp in ponds only (about 1 in 20 spawns there)</li>
- * <li>Warm: bluegill (pond), crawfish (pond), glass shrimp (pond), peacock bass, catfish, giant river prawn; the rare
+ * <li>Warm: bluegill (pond), crawfish (pond), glass shrimp (pond), peacock bass, archerfish, catfish, giant river prawn; the rare
  * tadpole shrimp in ponds only; the rare arapaima in jungle lakes at least 3 blocks deep (about 1 in 20 spawns
  * there)</li>
  * </ul>
@@ -96,7 +97,7 @@ public class FreshwaterSpawning {
      * <li>Temperate and cold rivers: the rare lake sturgeon (about 1 in 20 spawns there)</li>
      * <li>Warm rivers and swamps: the rare alligator gar (about 1 in 20 spawns there)</li>
      * <li>Temperate rivers: Chinese mitten crab (groups of 2-4)</li>
-     * <li>Warm rivers and swamps: giant river prawn</li>
+     * <li>Warm rivers and swamps: giant river prawn, archerfish (groups of 2-4)</li>
      * <li>Cold rivers: signal crayfish</li>
      * </ul>
      */
@@ -133,6 +134,7 @@ public class FreshwaterSpawning {
         }
         if ((river || swamp) && climate == FreshwaterHabitat.Climate.WARM) {
             add(list, EntityGiantRiverPrawn.class, Config.giantRiverPrawnWeight, 1, 2);
+            add(list, EntityArcherfish.class, Config.archerfishWeight, 2, 4);
         }
         if (river && climate == FreshwaterHabitat.Climate.COLD) {
             add(list, EntitySignalCrayfish.class, Config.signalCrayfishWeight, 1, 3);
@@ -206,6 +208,7 @@ public class FreshwaterSpawning {
                     add(list, EntityTadpoleShrimp.class, rareWeight(list), 1, 2);
                 } else {
                     add(list, EntityPeacockBass.class, Config.peacockBassWeight, 1, 3);
+                    add(list, EntityArcherfish.class, Config.archerfishWeight, 2, 4);
                     add(list, EntityCatfish.class, Config.catfishWeight, 1, 2);
                     add(list, EntityGiantRiverPrawn.class, Config.giantRiverPrawnWeight, 1, 2);
 

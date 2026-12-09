@@ -67,6 +67,14 @@ public final class Bait {
             FishiesFood.AMERICAN_SHAD);
 
         add(
+            "insects",
+            item(CommonProxy.insects),
+            icons(new ItemStack(CommonProxy.insects)),
+            FishiesFood.ARCHERFISH,
+            FishiesFood.BLUEGILL,
+            FishiesFood.TROUT);
+
+        add(
             "crawfish",
             raw(FishiesFood.CRAWFISH, FishiesFood.SIGNAL_CRAYFISH),
             rawIcons(FishiesFood.CRAWFISH, FishiesFood.SIGNAL_CRAYFISH),

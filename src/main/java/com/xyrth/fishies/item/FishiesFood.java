@@ -41,7 +41,9 @@ public enum FishiesFood {
     SIGNAL_CRAYFISH("signal_crayfish", FishiesSpecies.SIGNAL_CRAYFISH, false, 1, 0.1F, 3, 0.4F),
     GLASS_SHRIMP("glass_shrimp", FishiesSpecies.GLASS_SHRIMP, false, 1, 0.0F, 1, 0.2F),
     /** Dropped by the rare blue crawfish. Both items glint. */
-    BLUE_CRAWFISH("blue_crawfish", null, false, 1, 0.1F, 6, 1.0F);
+    BLUE_CRAWFISH("blue_crawfish", null, false, 1, 0.1F, 6, 1.0F),
+    // New species go after this point (the order is the item damage value).
+    ARCHERFISH("archerfish", FishiesSpecies.ARCHERFISH, true, 1, 0.1F, 4, 0.5F);
 
     /** Used for the item names (item.fishies.raw.&lt;name&gt;) and icons (fishies:raw_&lt;name&gt;). */
     public final String name;

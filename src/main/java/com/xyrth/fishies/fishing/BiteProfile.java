@@ -23,7 +23,8 @@ public final class BiteProfile {
     public final int nibblesMax;
     public final boolean rare;
 
-    private BiteProfile(float boldness, int inspectMin, int inspectMax, int nibblesMin, int nibblesMax, boolean rare) {
+    private BiteProfile(float boldness, int inspectMin, int inspectMax, int nibblesMin, int nibblesMax,
+        boolean rare) {
         this.boldness = boldness;
         this.inspectMin = inspectMin;
         this.inspectMax = inspectMax;
@@ -53,6 +54,7 @@ public final class BiteProfile {
         switch (food) {
             case BLUEGILL:
             case YELLOW_PERCH:
+            case ARCHERFISH:
                 return PANFISH;
             case LARGEMOUTH_BASS:
             case PEACOCK_BASS:
