@@ -129,10 +129,15 @@ public class Config {
     /** 1 in this many fish spawn as a shiny (0 = never). */
     public static int shinyChance = 512;
 
+    /** With GregTech: fish don't spawn in, or swim into, chunks with more pollution than this (0 = ignore pollution). */
+    public static int pollutionLimit = 200000;
+
     /** Extra items (registry names) a tacklebox accepts, besides rods and bait. */
     public static String[] tackleboxExtraItems = new String[0];
     /** Crafting recipes for the Tacklebox and Tackle Tray (turn off if trays should only come from tourneys). */
     public static boolean tackleRecipes = true;
+    /** The tanned leather in the GT5 tacklebox recipes: an item (modid:name) or an Ore Dictionary name. */
+    public static String tannedLeather = "Backpack:tannedLeather";
 
     /**
      * Decorations tab order: the master switch first, then each decoration's on/off and population, then shader sway.
@@ -241,6 +246,14 @@ public class Config {
             1.0F,
             "Chance (0-1) that digging up dirt or grass by hand or tool (not Silk Touch) also drops Worms, the "
                 + "everyday fishing bait.");
+        pollutionLimit = configuration.getInt(
+            "pollutionLimit",
+            CATEGORY_SPAWNING,
+            pollutionLimit,
+            0,
+            Integer.MAX_VALUE,
+            "With GregTech 5: fish and crustaceans don't spawn in chunks with more pollution than this, and won't swim "
+                + "or walk into them from a cleaner chunk. 0 ignores pollution.");
         shinyChance = configuration.getInt(
             "shinyChance",
             CATEGORY_SPAWNING,
@@ -258,8 +271,15 @@ public class Config {
             "tackleRecipes",
             CATEGORY_FISHING,
             tackleRecipes,
-            "Crafting recipes for the Tacklebox and the Tackle Tray. Turn off to hand trays out some other way (say, "
-                + "as tourney prizes). Upgrading a box with a tray always works.");
+            "Crafting recipes for the Tacklebox and the Tackle Tray. The tray can only be crafted in single player; on "
+                + "a server (or a world opened to LAN) trays are handed out some other way (say, as tourney prizes). "
+                + "Upgrading a box with a tray always works.");
+        tannedLeather = configuration.getString(
+            "tannedLeather",
+            CATEGORY_FISHING,
+            tannedLeather,
+            "With GregTech: the tanned leather in the Tacklebox and Tackle Tray recipes, as an item (modid:name) or an "
+                + "Ore Dictionary name.");
         insectDropChance = configuration.getFloat(
             "insectDropChance",
             CATEGORY_FISHING,

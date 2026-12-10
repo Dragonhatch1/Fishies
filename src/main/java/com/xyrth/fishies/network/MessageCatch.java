@@ -1,11 +1,11 @@
 package com.xyrth.fishies.network;
 
+import com.xyrth.fishies.Fishies;
+import com.xyrth.fishies.item.FishiesFood;
+
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
-
-import com.xyrth.fishies.Fishies;
-import com.xyrth.fishies.item.FishiesFood;
 import io.netty.buffer.ByteBuf;
 
 /**

@@ -111,13 +111,7 @@ public class ItemTacklebox extends Item {
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (!world.isRemote) {
-            player.openGui(
-                Fishies.instance,
-                FishiesGuiHandler.TACKLEBOX,
-                world,
-                player.inventory.currentItem,
-                0,
-                0);
+            player.openGui(Fishies.instance, FishiesGuiHandler.TACKLEBOX, world, player.inventory.currentItem, 0, 0);
         }
         return stack;
     }

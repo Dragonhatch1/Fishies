@@ -8,7 +8,8 @@ import com.xyrth.fishies.item.ItemFishiesFood;
 
 /**
  * Glass shrimp: tiny and see-through. Unlike the other crustaceans it swims, using the fish swimming code, and drifts
- * through temperate and warm lakes and ponds in groups of 4-8. It darts away from players. It can't be caught with a rod;
+ * through temperate and warm lakes and ponds in groups of 4-8. It darts away from players. It can't be caught with a
+ * rod;
  * killed, it drops raw glass shrimp.
  */
 public class EntityGlassShrimp extends EntitySwimmingFish {
@@ -18,7 +19,6 @@ public class EntityGlassShrimp extends EntitySwimmingFish {
     public boolean canBeShiny() {
         return false;
     }
-
 
     public EntityGlassShrimp(World world) {
         super(world);

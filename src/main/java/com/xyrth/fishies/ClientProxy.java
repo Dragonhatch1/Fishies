@@ -12,14 +12,6 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.lwjgl.input.Keyboard;
 
-import cpw.mods.fml.client.event.ConfigChangedEvent;
-import cpw.mods.fml.client.registry.ClientRegistry;
-import cpw.mods.fml.client.registry.RenderingRegistry;
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.InputEvent;
-
 import com.xyrth.fishies.client.BaitTooltip;
 import com.xyrth.fishies.client.decor.RiverDecorations;
 import com.xyrth.fishies.client.gui.FightHud;
@@ -76,6 +68,14 @@ import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.tackle.InventoryTacklebox;
 
+import cpw.mods.fml.client.event.ConfigChangedEvent;
+import cpw.mods.fml.client.registry.ClientRegistry;
+import cpw.mods.fml.client.registry.RenderingRegistry;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.InputEvent;
+
 public class ClientProxy extends CommonProxy {
 
     /** Opens the Fishing Log. F by default; players can change it in Controls. */
@@ -86,12 +86,15 @@ public class ClientProxy extends CommonProxy {
         super.init(event);
 
         // Salmon and trout share a body shape; each has its own texture and size.
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntitySalmon.class, new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityTrout.class, new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityCatfish.class, new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntitySalmon.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityTrout.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityCatfish.class,
+            new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
         // Lake fish. Bass, perch, walleye and peacock bass share the salmon/trout body.
         RenderingRegistry.registerEntityRenderingHandler(
             EntityLargemouthBass.class,
@@ -99,15 +102,18 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityYellowPerch.class,
             new RenderSwimmingFish(new ModelRiverFish(), "yellow_perch", 0.55F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityWalleye.class, new RenderSwimmingFish(new ModelRiverFish(), "walleye", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityWalleye.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "walleye", 0.75F));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityPeacockBass.class,
             new RenderSwimmingFish(new ModelRiverFish(), "peacock_bass", 0.8F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityBluegill.class, new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
-        RenderingRegistry
-            .registerEntityRenderingHandler(EntityArcherfish.class, new RenderSwimmingFish(new ModelPanfish(), "archerfish", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBluegill.class,
+            new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityArcherfish.class,
+            new RenderSwimmingFish(new ModelPanfish(), "archerfish", 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(EntityWaterSpit.class, new RenderWaterSpit());
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
@@ -178,7 +184,8 @@ public class ClientProxy extends CommonProxy {
         // "Fishing Bait" line on bait items
         MinecraftForge.EVENT_BUS.register(new BaitTooltip());
 
-        // Server Biggest / Smallest announcement: drawn over the game (Forge bus), its fish animated each tick (FML bus)
+        // Server Biggest / Smallest announcement: drawn over the game (Forge bus), its fish animated each tick (FML
+        // bus)
         ServerBestNotice notice = new ServerBestNotice();
         MinecraftForge.EVENT_BUS.register(notice);
         FMLCommonHandler.instance()
@@ -264,7 +271,8 @@ public class ClientProxy extends CommonProxy {
 
     /**
      * Someone set a new Server Biggest or Server Smallest: a gold chat line for everyone (in their own units) and,
-     * unless turned off, the big on-screen announcement. Both only where records are shown (a server or a world opened to LAN).
+     * unless turned off, the big on-screen announcement. Both only where records are shown (a server or a world opened
+     * to LAN).
      */
     @Override
     public void receiveServerBest(final MessageServerBest message) {

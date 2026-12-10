@@ -39,9 +39,7 @@ public final class ClientServerRecords {
     public static boolean isMine(Kind kind, FishiesFood food) {
         Record record = get(kind, food);
         Minecraft mc = Minecraft.getMinecraft();
-        return record != null && mc.thePlayer != null
-            && record.holder.equals(
-                mc.thePlayer.getUniqueID());
+        return record != null && mc.thePlayer != null && record.holder.equals(mc.thePlayer.getUniqueID());
     }
 
     /**

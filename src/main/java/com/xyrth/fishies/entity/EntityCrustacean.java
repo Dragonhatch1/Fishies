@@ -12,6 +12,7 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
 import com.xyrth.fishies.CommonProxy;
+import com.xyrth.fishies.compat.GTPollution;
 import com.xyrth.fishies.entity.ai.AICrawfishFlee;
 import com.xyrth.fishies.entity.ai.AICrawfishPinch;
 import com.xyrth.fishies.entity.ai.AICrawfishWander;
@@ -32,17 +33,14 @@ import com.xyrth.fishies.spawn.IFreshwaterLife;
 public abstract class EntityCrustacean extends EntityCreature implements IFreshwaterLife {
 
     /**
-     * Speed multiplier on land. The AI speeds are tuned for walking underwater, where water drag slows everything down
-     * a
-     * lot; on land the same speeds would be faster than a zombie. This brings land wandering to a slow crawl and
-     * fleeing
+     * Speed multiplier on land. The AI speeds are tuned for walking underwater, where water drag slows everything down a
+     * lot; on land the same speeds would be faster than a zombie. This brings land wandering to a slow crawl and fleeing
      * or chasing to about a player's walking speed.
      */
     private static final float LAND_SPEED_FACTOR = 0.16F;
 
     /**
-     * Where it spawned (river or lake); decides which spawn cap it counts against. Crawfish from saves made before
-     * lakes
+     * Where it spawned (river or lake); decides which spawn cap it counts against. Crawfish from saves made before lakes
      * existed count as river crawfish.
      */
     private byte habitat = FreshwaterHabitat.RIVER;
@@ -207,8 +205,7 @@ public abstract class EntityCrustacean extends EntityCreature implements IFreshw
     public boolean handleWaterMovement() {
         if (this.worldObj
             .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), Material.water, this)
-            && FreshwaterHabitat
-                .touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
+            && FreshwaterHabitat.touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
             this.fallDistance = 0.0F;
             this.inWater = true;
             this.extinguish();
@@ -245,8 +242,9 @@ public abstract class EntityCrustacean extends EntityCreature implements IFreshw
         super.onLivingUpdate();
     }
 
+    /** Water it can walk into (with GregTech, not into a badly polluted chunk from a cleaner one). */
     public boolean isWaterAt(int x, int y, int z) {
-        return FreshwaterHabitat.isVanillaWater(this.worldObj, x, y, z);
+        return FreshwaterHabitat.isVanillaWater(this.worldObj, x, y, z) && !GTPollution.avoids(this, x, z);
     }
 
     /** The pinch (only used by species that pinch). */

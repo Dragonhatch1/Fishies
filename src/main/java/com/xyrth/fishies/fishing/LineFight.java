@@ -10,7 +10,8 @@ import java.util.Random;
  * <li>Holding right-click reels in: tension rises and line comes in. Letting go relaxes the line.</li>
  * <li>The fish pulls all the time, harder in sudden runs (surges), and less as it tires.</li>
  * <li>A sweet spot drifts along the bar with the fish. Holding the tension in it wears the fish out.</li>
- * <li>Reeling too long in the red (high tension) snaps the line; too long slack lets the fish throw the hook. Letting go
+ * <li>Reeling too long in the red (high tension) snaps the line; too long slack lets the fish throw the hook. Letting
+ * go
  * always saves the line: the fish alone can't pull it into the red, and the red only counts while you're reeling.</li>
  * <li>Bigger fish of a species pull harder, take longer to tire, run further and come in slower.</li>
  * <li>Reeling all the line in lands it.</li>

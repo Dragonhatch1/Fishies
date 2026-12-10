@@ -18,6 +18,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.Config;
+import com.xyrth.fishies.compat.GTPollution;
 import com.xyrth.fishies.entity.ai.AIFishBait;
 import com.xyrth.fishies.entity.ai.AIFishFlee;
 import com.xyrth.fishies.entity.ai.AIFishSeekCover;
@@ -666,12 +667,15 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         return this.inWater;
     }
 
+    /**
+     * Water this fish can swim into. With GregTech, water in a badly polluted chunk next door doesn't count (so the fish
+     * steers away from it as from a bank), unless the fish is already in pollution itself.
+     */
     public boolean isWaterAt(double x, double y, double z) {
-        return FreshwaterHabitat.isVanillaWater(
-            this.worldObj,
-            MathHelper.floor_double(x),
-            MathHelper.floor_double(y),
-            MathHelper.floor_double(z));
+        int bx = MathHelper.floor_double(x);
+        int bz = MathHelper.floor_double(z);
+        return FreshwaterHabitat.isVanillaWater(this.worldObj, bx, MathHelper.floor_double(y), bz)
+            && !GTPollution.avoids(this, bx, bz);
     }
 
     public void setSwimTarget(Object owner, double x, double y, double z, double acceleration) {
@@ -708,7 +712,9 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
             int by = MathHelper.floor_double(y) + this.rand.nextInt(rangeY * 2 + 1) - rangeY;
             int bz = MathHelper.floor_double(z) + this.rand.nextInt(rangeXZ * 2 + 1) - rangeXZ;
 
-            if (FreshwaterHabitat.isVanillaWater(this.worldObj, bx, by, bz) && !FreshwaterHabitat.isSinkingBlock(this.worldObj, bx, by - 1, bz)) {
+            if (FreshwaterHabitat.isVanillaWater(this.worldObj, bx, by, bz)
+                && !FreshwaterHabitat.isSinkingBlock(this.worldObj, bx, by - 1, bz)
+                && !GTPollution.avoids(this, bx, bz)) {
                 return new double[] { bx + 0.5D, by + 0.3D, bz + 0.5D };
             }
         }

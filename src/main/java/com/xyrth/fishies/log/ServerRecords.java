@@ -156,7 +156,8 @@ public class ServerRecords extends WorldSavedData {
     }
 
     /** Reads both tables written by {@link #toNBT()}. */
-    public static void fromNBT(NBTTagCompound tag, Map<FishiesFood, Record> biggest, Map<FishiesFood, Record> smallest) {
+    public static void fromNBT(NBTTagCompound tag, Map<FishiesFood, Record> biggest,
+        Map<FishiesFood, Record> smallest) {
         fromNBT(tag.getCompoundTag(Kind.BIGGEST.key), biggest);
         fromNBT(tag.getCompoundTag(Kind.SMALLEST.key), smallest);
     }

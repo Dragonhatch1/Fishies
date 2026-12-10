@@ -20,14 +20,14 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
-
 import com.xyrth.fishies.Fishies;
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.entity.EntitySwimmingFish;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.log.ServerRecords;
+
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
  * The on-screen record announcement everyone sees: the Royal crown bobbing over a big gold "SERVER BIGGEST!" or
@@ -160,7 +160,8 @@ public class ServerBestNotice {
 
         // SERVER BEST!, 3x size, gold with a dark gold drop shadow
         String title = StatCollector.translateToLocal(
-            notice.kind == ServerRecords.Kind.SMALLEST ? "fishies.notice.title.smallest" : "fishies.notice.title.biggest");
+            notice.kind == ServerRecords.Kind.SMALLEST ? "fishies.notice.title.smallest"
+                : "fishies.notice.title.biggest");
         GL11.glPushMatrix();
         GL11.glTranslatef(cx, top + 24.0F, 0.0F);
         GL11.glScalef(3.0F, 3.0F, 1.0F);

@@ -14,6 +14,8 @@ import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 
+import com.xyrth.fishies.compat.GTPollution;
+
 /**
  * Works out what kind of fresh water a spot is in: a river (river and swamp biomes), a lake (open-sky water in any
  * other land biome), or neither. Everything here uses Forge's biome dictionary, so it works with vanilla biomes and
@@ -141,10 +143,8 @@ public final class FreshwaterHabitat {
 
     /**
      * Climate of the river at this spot. Vanilla rivers are all just "River", so this looks at the land around the
-     * river (8 directions, {@link #RIVER_CLIMATE_DISTANCE} blocks out) and goes by the most common land climate: a
-     * river
-     * through jungle or savanna is warm, through taiga or snow is cold. Snowy rivers are always cold, swamps always
-     * warm,
+     * river (8 directions, {@link #RIVER_CLIMATE_DISTANCE} blocks out) and goes by the most common land climate: a river
+     * through jungle or savanna is warm, through taiga or snow is cold. Snowy rivers are always cold, swamps always warm,
      * and rivers from biome mods that are already tagged hot or cold use that.
      */
     public static Climate getRiverClimate(World world, int x, int z) {
@@ -245,7 +245,9 @@ public final class FreshwaterHabitat {
         int z = MathHelper.floor_double(entity.posZ);
         byte habitat = classify(entity.worldObj, x, y, z);
         boolean placeOk = habitat == LAKE || (habitat == RIVER && entity.posY > 40.0D && entity.posY < 64.0D);
-        return placeOk && !overSinkingFloor(entity.worldObj, x, y, z)
+        // With GregTech: nothing spawns in a badly polluted chunk.
+        return placeOk && !GTPollution.tooPollutedAt(entity.worldObj, x, z)
+            && !overSinkingFloor(entity.worldObj, x, y, z)
             && entity.worldObj.checkNoEntityCollision(entity.boundingBox);
     }
 

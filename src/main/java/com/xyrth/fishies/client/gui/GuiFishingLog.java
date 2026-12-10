@@ -516,8 +516,7 @@ public class GuiFishingLog extends GuiScreen {
 
         // Total caught, along the bottom
         int totalY = y + PAGE_H - 13;
-        this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
+        this.fontRendererObj.drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
         String count = "x" + (caught ? entry.count : 0);
         this.fontRendererObj
             .drawString(count, x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(count), totalY, INK);
@@ -631,8 +630,7 @@ public class GuiFishingLog extends GuiScreen {
             .drawString(StatCollector.translateToLocal("gui.fishies.log.weight"), col2, bestY + 15, INK_LABEL);
         this.fontRendererObj.drawString(ClientFishingLog.formatLength(entry.bestLength), panelX + 5, bestY + 25, INK);
         this.fontRendererObj.drawString(ClientFishingLog.formatWeight(entry.bestWeight), col2, bestY + 25, INK);
-        this.fontRendererObj
-            .drawString(ClientFishingLog.formatDate(entry.bestDate), panelX + 5, bestY + 38, INK_SOFT);
+        this.fontRendererObj.drawString(ClientFishingLog.formatDate(entry.bestDate), panelX + 5, bestY + 38, INK_SOFT);
     }
 
     /** Not caught yet: a rumour (a hint at its bait) where the personal best goes. 50 pixels tall. */
@@ -661,7 +659,8 @@ public class GuiFishingLog extends GuiScreen {
     private int contentHeight(FishiesFood food, boolean records, int w) {
         int h = 50;
         if (records) {
-            h += 3 + serverRecordHeight(ServerRecords.Kind.BIGGEST, food, w) + 3
+            h += 3 + serverRecordHeight(ServerRecords.Kind.BIGGEST, food, w)
+                + 3
                 + serverRecordHeight(ServerRecords.Kind.SMALLEST, food, w);
         }
         return h;
@@ -685,7 +684,8 @@ public class GuiFishingLog extends GuiScreen {
     /** True if the holder's name (and crown) fits on the weight's line without being cut. */
     private boolean nameFitsBeside(ServerRecords.Kind kind, FishiesFood food, ServerRecords.Record record, int w) {
         int crownW = ClientServerRecords.isMine(kind, food) ? CROWN_W + 2 : 0;
-        int used = this.fontRendererObj.getStringWidth(ClientFishingLog.formatWeight(record.weight)) + 6 + crownW
+        int used = this.fontRendererObj.getStringWidth(ClientFishingLog.formatWeight(record.weight)) + 6
+            + crownW
             + this.fontRendererObj.getStringWidth(record.name);
         return used <= w - 10;
     }
@@ -734,11 +734,8 @@ public class GuiFishingLog extends GuiScreen {
 
         String details = ClientFishingLog.formatLength(record.length) + " \u00b7 "
             + ClientFishingLog.formatDate(record.date);
-        this.fontRendererObj.drawString(
-            this.fontRendererObj.trimStringToWidth(details, w - 10),
-            x + 5,
-            detailsY,
-            INK_SOFT);
+        this.fontRendererObj
+            .drawString(this.fontRendererObj.trimStringToWidth(details, w - 10), x + 5, detailsY, INK_SOFT);
         return h;
     }
 

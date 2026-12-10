@@ -42,8 +42,7 @@ public class GuiTacklebox extends GuiContainer {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("container.fishies.tacklebox"), 8, 7, TEXT);
+        this.fontRendererObj.drawString(StatCollector.translateToLocal("container.fishies.tacklebox"), 8, 7, TEXT);
         this.fontRendererObj
             .drawString(StatCollector.translateToLocal("container.inventory"), 8, ContainerTacklebox.INV_Y - 11, TEXT);
     }

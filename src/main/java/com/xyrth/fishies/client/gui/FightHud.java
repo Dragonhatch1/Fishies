@@ -10,18 +10,19 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
 import org.lwjgl.opengl.GL11;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
-
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.fishing.LineFight;
 import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageReel;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+
 /**
  * Tension fishing's line bar, over the hotbar while a hooked fish is being fought: "Fish on!" (the fish stays a mystery
- * until it's landed), "Hold right-click to reel", the tension bar (slack on the left in blue, the sweet spot in green, drifting with the fish, the snap zone on
+ * until it's landed), "Hold right-click to reel", the tension bar (slack on the left in blue, the sweet spot in green,
+ * drifting with the fish, the snap zone on
  * the right in red, and a marker for the tension) and the fish's stamina underneath. After a snap or a thrown hook, a
  * short message shows where the bar was.
  *
@@ -30,7 +31,8 @@ import com.xyrth.fishies.network.MessageReel;
  * tugs away from it, splashing.
  *
  * <p>
- * A little spool to the left of the bar shows how much line is out (metres, or feet with imperial units), with a ring of
+ * A little spool to the left of the bar shows how much line is out (metres, or feet with imperial units), with a ring
+ * of
  * line around it that empties as the fish comes in.
  *
  * <p>
@@ -56,8 +58,8 @@ public class FightHud {
     private static final int FISH_EYE = 0xFF111111;
     private static final int DROP = 0xFFE8F2FF;
     /** The little fish (11 x 6): B body, F fins and tail, E eye. */
-    private static final String[] FISH = { "........F..", "..BBBBBBFF.", ".BEBBBBB...", ".BBBBBBB...",
-        "..BBBBBBFF.", "........F.." };
+    private static final String[] FISH = { "........F..", "..BBBBBBFF.", ".BEBBBBB...", ".BBBBBBB...", "..BBBBBBFF.",
+        "........F.." };
 
     private static boolean active;
     private static int food = -1;

@@ -1,12 +1,8 @@
 package com.xyrth.fishies;
 
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Blocks;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.oredict.RecipeSorter;
-import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import com.xyrth.fishies.compat.HungerOverhaulValues;
 import com.xyrth.fishies.entity.EntityWaterSpit;
@@ -30,7 +26,7 @@ import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.spawn.FreshwaterSpawning;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
-import com.xyrth.fishies.tackle.RecipeTackleboxUpgrade;
+import com.xyrth.fishies.tackle.TackleRecipes;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
@@ -62,7 +58,8 @@ public class CommonProxy {
         // Each creature is registered under the name "fishies.<Name>", e.g. /summon fishies.Catfish
         int id = 0;
         for (FishiesSpecies species : FishiesSpecies.values()) {
-            EntityRegistry.registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
+            EntityRegistry
+                .registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
         }
         // The archerfish's water jet (its own ID, well clear of the creatures').
         EntityRegistry.registerModEntity(EntityWaterSpit.class, "WaterSpit", 100, Fishies.instance, 64, 10, true);
@@ -118,39 +115,10 @@ public class CommonProxy {
         // Fishing bait (after the Ore Dictionary names and HarvestCraft dishes are in).
         Bait.init();
 
-        // Tacklebox: its window, the tray upgrade (box + tray = next tier, contents kept) and, unless turned off
-        // (say, when trays come from tourneys), recipes for the box and the tray.
+        // Tacklebox: its window, and its recipes (see TackleRecipes: GT5 versions with GregTech, trays craftable in
+        // single player only).
         NetworkRegistry.INSTANCE.registerGuiHandler(Fishies.instance, new FishiesGuiHandler());
-        RecipeSorter.register(
-            Fishies.MODID + ":tacklebox_upgrade",
-            RecipeTackleboxUpgrade.class,
-            RecipeSorter.Category.SHAPELESS,
-            "after:minecraft:shapeless");
-        GameRegistry.addRecipe(new RecipeTackleboxUpgrade());
-        if (Config.tackleRecipes) {
-            GameRegistry.addRecipe(
-                new ShapedOreRecipe(
-                    new ItemStack(tacklebox, 1, 0),
-                    " I ",
-                    "DCD",
-                    'I',
-                    "ingotIron",
-                    'D',
-                    "dyeGreen",
-                    'C',
-                    Blocks.chest));
-            GameRegistry.addRecipe(
-                new ShapedOreRecipe(
-                    new ItemStack(tackleTray),
-                    "DID",
-                    "PPP",
-                    'D',
-                    "dyeGreen",
-                    'I',
-                    "ingotIron",
-                    'P',
-                    "plankWood"));
-        }
+        TackleRecipes.register();
     }
 
     /** Client only (see ClientProxy): the GUI for an item window. */
