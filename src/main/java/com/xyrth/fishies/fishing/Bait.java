@@ -17,10 +17,11 @@ import net.minecraftforge.oredict.OreDictionary;
 import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.item.FishiesDish;
 import com.xyrth.fishies.item.FishiesFood;
+import com.xyrth.fishies.item.ItemTacklebox;
 
 /**
- * Fishing bait. The first bait in the angler's hotbar (slots 1 to 9, left to right) is the one on the hook, and a fish
- * only bites if it likes that bait. One bait is used up for every fish hooked, and a missed bite steals one.
+ * Fishing bait. The first bait in the angler's hotbar (slots 1 to 9, left to right, looking inside any tacklebox there)
+ * is the one on the hook, and a fish only bites if it likes that bait. One bait is used up for every fish hooked, and a missed bite steals one.
  *
  * <p>
  * Each bait is a set of items and the fish that take it. To add a bait, add one {@link #add} line to {@link #init}.
@@ -170,40 +171,73 @@ public final class Bait {
         return false;
     }
 
-    /** The hotbar slot (0-8) of the first bait, left to right; -1 if there's none. */
-    public static int firstBaitSlot(EntityPlayer player) {
-        for (int slot = 0; slot < 9; ++slot) {
-            if (isBait(player.inventory.mainInventory[slot])) {
-                return slot;
-            }
-        }
-        return -1;
-    }
+    /** Where the bait on the hook comes from: a hotbar slot, and (if it's in a tacklebox there) the box's slot. */
+    public static final class Ref {
 
-    /** The first bait in the hotbar (the one on the hook); null if there's none. */
-    public static ItemStack firstBait(EntityPlayer player) {
-        int slot = firstBaitSlot(player);
-        return slot < 0 ? null : player.inventory.mainInventory[slot];
+        public final ItemStack stack;
+        public final int hotbar;
+        /** Slot inside the tacklebox, or -1 if the bait sits on the hotbar itself. */
+        public final int boxSlot;
+
+        Ref(ItemStack stack, int hotbar, int boxSlot) {
+            this.stack = stack;
+            this.hotbar = hotbar;
+            this.boxSlot = boxSlot;
+        }
     }
 
     /**
-     * Takes one bait from that hotbar slot (not in creative), and tells the angler's client straight away.
+     * The bait on the hook: going along the hotbar left to right, the first bait, or the first bait inside a
+     * tacklebox, whichever comes first. Null if there's none.
+     */
+    public static Ref find(EntityPlayer player) {
+        for (int slot = 0; slot < 9; ++slot) {
+            ItemStack stack = player.inventory.mainInventory[slot];
+            if (stack == null) {
+                continue;
+            }
+            if (isBait(stack)) {
+                return new Ref(stack, slot, -1);
+            }
+            if (stack.getItem() instanceof ItemTacklebox) {
+                int inBox = ItemTacklebox.firstBait(stack);
+                if (inBox >= 0) {
+                    return new Ref(ItemTacklebox.load(stack)[inBox], slot, inBox);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The bait on the hook; null if there's none. */
+    public static ItemStack firstBait(EntityPlayer player) {
+        Ref ref = find(player);
+        return ref == null ? null : ref.stack;
+    }
+
+    /**
+     * Takes one of that bait (not in creative): from the hotbar stack, or from inside the tacklebox. Then tells the
+     * angler's client about that hotbar slot straight away.
      *
      * <p>
      * The client has to be told directly: setting the hook happens while the server handles the rod's right-click,
      * and during that vanilla only syncs the held item, so a change to another slot would never show until the
      * stack was picked up.
      */
-    public static void useOne(EntityPlayer player, int slot) {
-        if (slot < 0 || player.capabilities.isCreativeMode) {
+    public static void useOne(EntityPlayer player, Ref ref) {
+        if (ref == null || player.capabilities.isCreativeMode) {
             return;
         }
-        player.inventory.decrStackSize(slot, 1);
+        if (ref.boxSlot >= 0) {
+            ItemTacklebox.useOne(player.inventory.mainInventory[ref.hotbar], ref.boxSlot);
+        } else {
+            player.inventory.decrStackSize(ref.hotbar, 1);
+        }
         if (player instanceof EntityPlayerMP) {
-            ItemStack left = player.inventory.mainInventory[slot];
+            ItemStack now = player.inventory.mainInventory[ref.hotbar];
             // Hotbar slot n is slot 36 + n of the player's own inventory window (window 0).
             ((EntityPlayerMP) player).playerNetServerHandler.sendPacket(
-                new S2FPacketSetSlot(player.inventoryContainer.windowId, 36 + slot, left == null ? null : left.copy()));
+                new S2FPacketSetSlot(player.inventoryContainer.windowId, 36 + ref.hotbar, now == null ? null : now.copy()));
         }
     }
 

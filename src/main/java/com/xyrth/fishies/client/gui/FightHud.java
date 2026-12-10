@@ -10,19 +10,18 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 
 import org.lwjgl.opengl.GL11;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.fishing.LineFight;
 import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageReel;
 
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
-
 /**
  * Tension fishing's line bar, over the hotbar while a hooked fish is being fought: "Fish on!" (the fish stays a mystery
- * until it's landed), "Hold right-click to reel", the tension bar (slack on the left in blue, the sweet spot in green,
- * drifting with the fish, the snap zone on
+ * until it's landed), "Hold right-click to reel", the tension bar (slack on the left in blue, the sweet spot in green, drifting with the fish, the snap zone on
  * the right in red, and a marker for the tension) and the fish's stamina underneath. After a snap or a thrown hook, a
  * short message shows where the bar was.
  *
@@ -31,8 +30,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * tugs away from it, splashing.
  *
  * <p>
- * A little spool to the left of the bar shows how much line is out (metres, or feet with imperial units), with a ring
- * of
+ * A little spool to the left of the bar shows how much line is out (metres, or feet with imperial units), with a ring of
  * line around it that empties as the fish comes in.
  *
  * <p>
@@ -58,8 +56,8 @@ public class FightHud {
     private static final int FISH_EYE = 0xFF111111;
     private static final int DROP = 0xFFE8F2FF;
     /** The little fish (11 x 6): B body, F fins and tail, E eye. */
-    private static final String[] FISH = { "........F..", "..BBBBBBFF.", ".BEBBBBB...", ".BBBBBBB...", "..BBBBBBFF.",
-        "........F.." };
+    private static final String[] FISH = { "........F..", "..BBBBBBFF.", ".BEBBBBB...", ".BBBBBBB...",
+        "..BBBBBBFF.", "........F.." };
 
     private static boolean active;
     private static int food = -1;
@@ -234,10 +232,17 @@ public class FightHud {
         drawTuggingFish(x + BAR_W + 4, barY + 1, now);
         drawSpool(font, x - 16, barY + barH / 2);
 
-        // Stamina
+        // Stamina, labelled in small print across the middle of the bar
         int stamY = barY + barH + 4;
-        Gui.drawRect(x, stamY, x + BAR_W, stamY + 2, STAMINA_BG);
-        Gui.drawRect(x, stamY, x + Math.round(BAR_W * shownStamina), stamY + 2, STAMINA);
+        int stamH = 5;
+        Gui.drawRect(x, stamY, x + BAR_W, stamY + stamH, STAMINA_BG);
+        Gui.drawRect(x, stamY, x + Math.round(BAR_W * shownStamina), stamY + stamH, STAMINA);
+        String label = StatCollector.translateToLocal("fishies.fight.stamina");
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x + BAR_W / 2.0F, stamY + 0.5F, 0.0F);
+        GL11.glScalef(0.5F, 0.5F, 1.0F);
+        font.drawStringWithShadow(label, -font.getStringWidth(label) / 2, 0, TEXT);
+        GL11.glPopMatrix();
 
         GL11.glPopAttrib();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

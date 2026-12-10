@@ -50,10 +50,7 @@ public class Config {
         "Pondweed. 2-4 deep fresh water in lakes and ponds (not rivers).");
     public static final Decor ALGAE = new Decor("algae", 32, "Algae tufts. 2+ deep water anywhere, oceans included.");
     // On the bottom
-    public static final Decor PEBBLES = new Decor(
-        "pebbles",
-        16,
-        "River pebbles on underwater dirt, sand, gravel and clay.");
+    public static final Decor PEBBLES = new Decor("pebbles", 16, "River pebbles on underwater dirt, sand, gravel and clay.");
     public static final Decor STONE_ALGAE = new Decor("stoneAlgae", 40, "Green algae patches on underwater stone.");
     public static final Decor DRIFTWOOD = new Decor("driftwood", 2, "Sunken driftwood on the bottom of water 2+ deep.");
     public static final Decor MEDIUM_ROCKS = new Decor(
@@ -76,7 +73,7 @@ public class Config {
     /** Fishing Log and catch messages: inches and pounds (true) or centimetres and kilograms (false). Client side. */
     public static boolean imperialUnits = true;
 
-    /** Show the big on-screen announcement when anyone sets a new Server Best. Client side. */
+    /** Show the big on-screen announcement when anyone sets a new Server Biggest or Smallest. Client side. */
     public static boolean serverBestNotice = true;
 
     /**
@@ -128,6 +125,14 @@ public class Config {
 
     /** Chance (0-1) that breaking leaves turns up insects. */
     public static float insectDropChance = 0.05F;
+
+    /** 1 in this many fish spawn as a shiny (0 = never). */
+    public static int shinyChance = 512;
+
+    /** Extra items (registry names) a tacklebox accepts, besides rods and bait. */
+    public static String[] tackleboxExtraItems = new String[0];
+    /** Crafting recipes for the Tacklebox and Tackle Tray (turn off if trays should only come from tourneys). */
+    public static boolean tackleRecipes = true;
 
     /**
      * Decorations tab order: the master switch first, then each decoration's on/off and population, then shader sway.
@@ -210,7 +215,7 @@ public class Config {
             "serverBestNotice",
             CATEGORY_LOG,
             serverBestNotice,
-            "Client: show the big on-screen announcement when anyone on the server sets a new Server Best. "
+            "Client: show the big on-screen announcement when anyone on the server sets a new Server Biggest or Server Smallest. "
                 + "The chat line is always shown.");
 
         fishiesFishing = configuration.getBoolean(
@@ -236,6 +241,25 @@ public class Config {
             1.0F,
             "Chance (0-1) that digging up dirt or grass by hand or tool (not Silk Touch) also drops Worms, the "
                 + "everyday fishing bait.");
+        shinyChance = configuration.getInt(
+            "shinyChance",
+            CATEGORY_SPAWNING,
+            shinyChance,
+            0,
+            1000000,
+            "1 in this many fish spawn as a shiny: the same fish in alternate colours, with a few sparkles. Shinies "
+                + "are noted in the Fishing Log. 0 turns them off.");
+        tackleboxExtraItems = configuration.getStringList(
+            "tackleboxExtraItems",
+            CATEGORY_FISHING,
+            tackleboxExtraItems,
+            "Extra items a Tacklebox will hold, as registry names (modid:name), besides fishing rods and bait.");
+        tackleRecipes = configuration.getBoolean(
+            "tackleRecipes",
+            CATEGORY_FISHING,
+            tackleRecipes,
+            "Crafting recipes for the Tacklebox and the Tackle Tray. Turn off to hand trays out some other way (say, "
+                + "as tourney prizes). Upgrading a box with a tray always works.");
         insectDropChance = configuration.getFloat(
             "insectDropChance",
             CATEGORY_FISHING,
@@ -258,11 +282,7 @@ public class Config {
         americanShadWeight = weight(configuration, "americanShadWeight", americanShadWeight, "American Shad");
         freshwaterDrumWeight = weight(configuration, "freshwaterDrumWeight", freshwaterDrumWeight, "Freshwater Drum");
         mittenCrabWeight = weight(configuration, "mittenCrabWeight", mittenCrabWeight, "Chinese Mitten Crab");
-        giantRiverPrawnWeight = weight(
-            configuration,
-            "giantRiverPrawnWeight",
-            giantRiverPrawnWeight,
-            "Giant River Prawn");
+        giantRiverPrawnWeight = weight(configuration, "giantRiverPrawnWeight", giantRiverPrawnWeight, "Giant River Prawn");
         signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
         glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
         archerfishWeight = weight(configuration, "archerfishWeight", archerfishWeight, "Archerfish");

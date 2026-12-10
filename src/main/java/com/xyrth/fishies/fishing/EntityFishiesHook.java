@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -163,8 +164,7 @@ public class EntityFishiesHook extends EntityFishHook {
 
         // Flight: hit blocks or mobs.
         Vec3 start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
-        Vec3 end = Vec3
-            .createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
+        Vec3 end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
         MovingObjectPosition hit = this.worldObj.rayTraceBlocks(start, end);
         start = Vec3.createVectorHelper(this.posX, this.posY, this.posZ);
         end = Vec3.createVectorHelper(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
@@ -446,7 +446,8 @@ public class EntityFishiesHook extends EntityFishHook {
         this.motionY -= 0.06D;
         this.playSound("random.splash", 0.08F, 1.6F + (this.rand.nextFloat() - 0.5F) * 0.3F);
         double surface = MathHelper.floor_double(this.boundingBox.minY) + 1.0D;
-        ((WorldServer) this.worldObj).func_147487_a("splash", this.posX, surface, this.posZ, 3, 0.1D, 0.0D, 0.1D, 0.0D);
+        ((WorldServer) this.worldObj)
+            .func_147487_a("splash", this.posX, surface, this.posZ, 3, 0.1D, 0.0D, 0.1D, 0.0D);
     }
 
     /** The real bite: the bobber is pulled under and the reel window opens. */
@@ -477,7 +478,7 @@ public class EntityFishiesHook extends EntityFishHook {
     private void missedBite() {
         if (this.engagedFish != null) {
             // It got away with the bait.
-            Bait.useOne(this.field_146042_b, Bait.firstBaitSlot(this.field_146042_b));
+            Bait.useOne(this.field_146042_b, Bait.find(this.field_146042_b));
             this.engagedFish.spook(this.posX, this.posZ);
             this.engagedFish = null;
         }
@@ -508,9 +509,9 @@ public class EntityFishiesHook extends EntityFishHook {
             && this.engagedFish != null
             && this.engagedFish.isEntityAlive();
         if (onBite) {
-            int slot = Bait.firstBaitSlot(angler);
-            if (slot >= 0 && Bait.attracts(angler.inventory.mainInventory[slot], this.engagedFish.getFishiesFood())) {
-                Bait.useOne(angler, slot);
+            Bait.Ref bait = Bait.find(angler);
+            if (bait != null && Bait.attracts(bait.stack, this.engagedFish.getFishiesFood())) {
+                Bait.useOne(angler, bait);
             } else {
                 onBite = false;
                 this.biteTicks = 0;
@@ -604,16 +605,8 @@ public class EntityFishiesHook extends EntityFishHook {
         // Splashes when it makes a run near the surface.
         if (this.fight.isSurging() && this.ticksExisted % 6 == 0) {
             double surface = MathHelper.floor_double(this.posY) + 1.0D;
-            ((WorldServer) this.worldObj).func_147487_a(
-                "splash",
-                this.posX,
-                surface,
-                this.posZ,
-                4,
-                fish.width * 0.4D,
-                0.0D,
-                fish.width * 0.4D,
-                0.0D);
+            ((WorldServer) this.worldObj)
+                .func_147487_a("splash", this.posX, surface, this.posZ, 4, fish.width * 0.4D, 0.0D, fish.width * 0.4D, 0.0D);
         }
         sendFight(MessageFight.FIGHTING);
     }
@@ -718,18 +711,23 @@ public class EntityFishiesHook extends EntityFishHook {
         float length = fish.getLengthCm();
         float weight = FishSizes.rollWeight(food, length, this.rand);
         long date = System.currentTimeMillis();
+        boolean shiny = fish.isShiny();
         boolean newBest = FishingLogProperties.get(angler)
-            .record(food, length, weight, date);
+            .record(food, length, weight, date, shiny);
         if (angler instanceof EntityPlayerMP) {
             FishiesNetwork.CHANNEL
-                .sendTo(new MessageCatch(food, length, weight, date, newBest), (EntityPlayerMP) angler);
+                .sendTo(new MessageCatch(food, length, weight, date, newBest, shiny), (EntityPlayerMP) angler);
         }
-        // The server's best of this species: everyone's log shows it, so tell everyone when it changes.
+        // The server's biggest and smallest of this species: everyone's log shows them, so tell everyone when one
+        // changes. The first catch of a species sets both; that's announced once, as the biggest.
         ServerRecords records = ServerRecords.get();
-        if (records != null && records.submit(angler, food, length, weight, date)) {
+        int set = records == null ? 0 : records.submit(angler, food, length, weight, date);
+        if (set != 0) {
             FishiesNetwork.broadcastRecords();
+            ServerRecords.Kind kind = (set & ServerRecords.Kind.BIGGEST.bit()) != 0 ? ServerRecords.Kind.BIGGEST
+                : ServerRecords.Kind.SMALLEST;
             FishiesNetwork.CHANNEL
-                .sendToAll(new MessageServerBest(food, angler.getCommandSenderName(), length, weight));
+                .sendToAll(new MessageServerBest(kind, food, angler.getCommandSenderName(), length, weight));
         }
     }
 

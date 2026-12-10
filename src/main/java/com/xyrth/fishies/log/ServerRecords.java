@@ -13,8 +13,11 @@ import net.minecraft.world.WorldSavedData;
 import com.xyrth.fishies.item.FishiesFood;
 
 /**
- * The server's best catch of each species, across every player: the heaviest one. If two weigh the same, the longer
- * one wins; if they're the same length too, whoever caught theirs first keeps the record.
+ * The server's records for each species, across every player: the biggest catch and the smallest.
+ * <ul>
+ * <li>Biggest: the heaviest. Same weight: the longer one. Same length too: whoever caught theirs first.</li>
+ * <li>Smallest: the lightest. Same weight: the shorter one. Same length too: whoever caught theirs first.</li>
+ * </ul>
  *
  * <p>
  * Saved with the world (data/fishies_records.dat in the overworld). Holders are kept by UUID, so a record follows a
@@ -27,6 +30,25 @@ public class ServerRecords extends WorldSavedData {
 
     public static final String NAME = "fishies_records";
 
+    /** The two kinds of record. */
+    public enum Kind {
+
+        BIGGEST("Records"),
+        SMALLEST("Smallest");
+
+        /** NBT key (Biggest keeps the original key, so worlds from before Server Smallest load as they were). */
+        final String key;
+
+        Kind(String key) {
+            this.key = key;
+        }
+
+        /** Bit for {@link ServerRecords#submit}'s result. */
+        public int bit() {
+            return 1 << ordinal();
+        }
+    }
+
     /** One species' record. Lengths in cm, weights in kg, date as real-world time (ms). */
     public static class Record {
 
@@ -36,16 +58,21 @@ public class ServerRecords extends WorldSavedData {
         public float weight;
         public long date;
 
-        /** True if a catch of this length and weight takes the record from this one. */
-        public boolean beatenBy(float length, float weight) {
-            if (weight != this.weight) {
-                return weight > this.weight;
+        /** True if a catch of this length and weight takes this record of the given kind. */
+        public boolean beatenBy(Kind kind, float length, float weight) {
+            if (kind == Kind.SMALLEST) {
+                return weight != this.weight ? weight < this.weight : length < this.length;
             }
-            return length > this.length;
+            return weight != this.weight ? weight > this.weight : length > this.length;
         }
     }
 
-    private final Map<FishiesFood, Record> records = new EnumMap<FishiesFood, Record>(FishiesFood.class);
+    private final Map<FishiesFood, Record> biggest = new EnumMap<FishiesFood, Record>(FishiesFood.class);
+    private final Map<FishiesFood, Record> smallest = new EnumMap<FishiesFood, Record>(FishiesFood.class);
+
+    private Map<FishiesFood, Record> map(Kind kind) {
+        return kind == Kind.SMALLEST ? this.smallest : this.biggest;
+    }
 
     public ServerRecords(String name) {
         super(name);
@@ -69,26 +96,35 @@ public class ServerRecords extends WorldSavedData {
         return data;
     }
 
-    /** The record for a species, or null if nobody has caught one. */
-    public Record get(FishiesFood food) {
-        return this.records.get(food);
+    /** A species' record of that kind, or null if nobody has caught one. */
+    public Record get(Kind kind, FishiesFood food) {
+        return map(kind).get(food);
     }
 
-    /** Checks a catch against the record. Returns true if it set a new record (including the first catch). */
-    public boolean submit(EntityPlayer player, FishiesFood food, float length, float weight, long date) {
-        Record record = this.records.get(food);
-        if (record != null && !record.beatenBy(length, weight)) {
-            return false;
+    /**
+     * Checks a catch against both records. Returns the {@link Kind#bit()}s of the records it set (0 for none). The
+     * first catch of a species sets both.
+     */
+    public int submit(EntityPlayer player, FishiesFood food, float length, float weight, long date) {
+        int set = 0;
+        for (Kind kind : Kind.values()) {
+            Record record = map(kind).get(food);
+            if (record != null && !record.beatenBy(kind, length, weight)) {
+                continue;
+            }
+            record = new Record();
+            record.holder = player.getUniqueID();
+            record.name = player.getCommandSenderName();
+            record.length = length;
+            record.weight = weight;
+            record.date = date;
+            map(kind).put(food, record);
+            set |= kind.bit();
         }
-        record = new Record();
-        record.holder = player.getUniqueID();
-        record.name = player.getCommandSenderName();
-        record.length = length;
-        record.weight = weight;
-        record.date = date;
-        this.records.put(food, record);
-        markDirty();
-        return true;
+        if (set != 0) {
+            markDirty();
+        }
+        return set;
     }
 
     /** Keeps holders' names current: called when a player logs in. Returns true if any name changed. */
@@ -96,10 +132,12 @@ public class ServerRecords extends WorldSavedData {
         UUID id = player.getUniqueID();
         String name = player.getCommandSenderName();
         boolean changed = false;
-        for (Record record : this.records.values()) {
-            if (id.equals(record.holder) && !name.equals(record.name)) {
-                record.name = name;
-                changed = true;
+        for (Kind kind : Kind.values()) {
+            for (Record record : map(kind).values()) {
+                if (id.equals(record.holder) && !name.equals(record.name)) {
+                    record.name = name;
+                    changed = true;
+                }
             }
         }
         if (changed) {
@@ -108,10 +146,25 @@ public class ServerRecords extends WorldSavedData {
         return changed;
     }
 
-    /** Saved by species name, so adding species later never mixes records up. */
+    /** Both tables, keyed by {@link Kind} (what the client is sent). */
     public NBTTagCompound toNBT() {
         NBTTagCompound tag = new NBTTagCompound();
-        for (Map.Entry<FishiesFood, Record> e : this.records.entrySet()) {
+        for (Kind kind : Kind.values()) {
+            tag.setTag(kind.key, toNBT(map(kind)));
+        }
+        return tag;
+    }
+
+    /** Reads both tables written by {@link #toNBT()}. */
+    public static void fromNBT(NBTTagCompound tag, Map<FishiesFood, Record> biggest, Map<FishiesFood, Record> smallest) {
+        fromNBT(tag.getCompoundTag(Kind.BIGGEST.key), biggest);
+        fromNBT(tag.getCompoundTag(Kind.SMALLEST.key), smallest);
+    }
+
+    /** One table, saved by species name so adding species later never mixes records up. */
+    private static NBTTagCompound toNBT(Map<FishiesFood, Record> records) {
+        NBTTagCompound tag = new NBTTagCompound();
+        for (Map.Entry<FishiesFood, Record> e : records.entrySet()) {
             Record r = e.getValue();
             NBTTagCompound species = new NBTTagCompound();
             species.setLong("HolderMost", r.holder.getMostSignificantBits());
@@ -125,8 +178,7 @@ public class ServerRecords extends WorldSavedData {
         return tag;
     }
 
-    /** Reads records written by {@link #toNBT()} into a map (used here and by the client's copy). */
-    public static void fromNBT(NBTTagCompound tag, Map<FishiesFood, Record> into) {
+    private static void fromNBT(NBTTagCompound tag, Map<FishiesFood, Record> into) {
         into.clear();
         for (FishiesFood food : FishiesFood.values()) {
             if (tag.hasKey(food.name)) {
@@ -144,11 +196,17 @@ public class ServerRecords extends WorldSavedData {
 
     @Override
     public void readFromNBT(NBTTagCompound tag) {
-        fromNBT(tag.getCompoundTag("Records"), this.records);
+        fromNBT(tag, this.biggest, this.smallest);
+        // A world from before Server Smallest: each species' smallest starts as its biggest (the only catch known).
+        if (!tag.hasKey(Kind.SMALLEST.key)) {
+            this.smallest.putAll(this.biggest);
+        }
     }
 
     @Override
     public void writeToNBT(NBTTagCompound tag) {
-        tag.setTag("Records", toNBT());
+        for (Kind kind : Kind.values()) {
+            tag.setTag(kind.key, toNBT(map(kind)));
+        }
     }
 }

@@ -1,11 +1,11 @@
 package com.xyrth.fishies.network;
 
-import com.xyrth.fishies.Fishies;
-import com.xyrth.fishies.item.FishiesFood;
-
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
+
+import com.xyrth.fishies.Fishies;
+import com.xyrth.fishies.item.FishiesFood;
 import io.netty.buffer.ByteBuf;
 
 /**
@@ -19,10 +19,12 @@ public class MessageCatch implements IMessage {
     public float weight;
     public long date;
     public boolean newBest;
+    public boolean shiny;
 
     public MessageCatch() {}
 
-    public MessageCatch(FishiesFood food, float length, float weight, long date, boolean newBest) {
+    public MessageCatch(FishiesFood food, float length, float weight, long date, boolean newBest, boolean shiny) {
+        this.shiny = shiny;
         this.food = food.ordinal();
         this.length = length;
         this.weight = weight;
@@ -37,6 +39,7 @@ public class MessageCatch implements IMessage {
         buf.writeFloat(this.weight);
         buf.writeLong(this.date);
         buf.writeBoolean(this.newBest);
+        buf.writeBoolean(this.shiny);
     }
 
     @Override
@@ -46,6 +49,7 @@ public class MessageCatch implements IMessage {
         this.weight = buf.readFloat();
         this.date = buf.readLong();
         this.newBest = buf.readBoolean();
+        this.shiny = buf.readBoolean();
     }
 
     public static class Handler implements IMessageHandler<MessageCatch, IMessage> {

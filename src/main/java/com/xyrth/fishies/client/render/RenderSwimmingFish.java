@@ -21,6 +21,8 @@ import com.xyrth.fishies.entity.EntitySwimmingFish;
 public class RenderSwimmingFish extends RenderLiving {
 
     private final ResourceLocation texture;
+    /** The shiny variant's texture: the same layout in alternate colours (textures/entity/<name>_shiny.png). */
+    private final ResourceLocation shinyTexture;
     private final float scale;
     private final boolean translucent;
 
@@ -32,6 +34,7 @@ public class RenderSwimmingFish extends RenderLiving {
     public RenderSwimmingFish(ModelBase model, String textureName, float scale, boolean translucent) {
         super(model, 0.3F * scale);
         this.texture = new ResourceLocation(Fishies.MODID, "textures/entity/" + textureName + ".png");
+        this.shinyTexture = new ResourceLocation(Fishies.MODID, "textures/entity/" + textureName + "_shiny.png");
         this.scale = scale;
         this.translucent = translucent;
     }
@@ -78,6 +81,9 @@ public class RenderSwimmingFish extends RenderLiving {
 
     @Override
     protected ResourceLocation getEntityTexture(Entity entity) {
+        if (entity instanceof EntitySwimmingFish && ((EntitySwimmingFish) entity).isShiny()) {
+            return this.shinyTexture;
+        }
         return this.texture;
     }
 
@@ -106,8 +112,7 @@ public class RenderSwimmingFish extends RenderLiving {
         GL11.glTranslatef(0.0F, pivot, 0.0F);
 
         if (fish.deathTime > 0) {
-            float progress = MathHelper
-                .sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
+            float progress = MathHelper.sqrt_float(Math.min(1.0F, (fish.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F));
             GL11.glRotatef(progress * 180.0F, 0.0F, 0.0F, 1.0F);
         } else if (!fish.isInWater() && fish.onGround) {
             // Beached: lie on its side. (Mid-jump fish stay upright.)

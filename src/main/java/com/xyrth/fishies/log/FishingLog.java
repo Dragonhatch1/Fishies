@@ -23,6 +23,8 @@ public class FishingLog {
         public float bestLength;
         public float bestWeight;
         public long bestDate;
+        /** Shinies of this species caught. */
+        public int shinies;
     }
 
     private final Map<FishiesFood, Entry> entries = new EnumMap<FishiesFood, Entry>(FishiesFood.class);
@@ -38,13 +40,16 @@ public class FishingLog {
     }
 
     /** Adds a catch. Returns true if it's a new best (heaviest) for that species, including the first one. */
-    public boolean record(FishiesFood food, float length, float weight, long date) {
+    public boolean record(FishiesFood food, float length, float weight, long date, boolean shiny) {
         Entry entry = this.entries.get(food);
         if (entry == null) {
             entry = new Entry();
             this.entries.put(food, entry);
         }
         ++entry.count;
+        if (shiny) {
+            ++entry.shinies;
+        }
         if (entry.count == 1 || weight > entry.bestWeight) {
             entry.bestLength = length;
             entry.bestWeight = weight;
@@ -72,6 +77,7 @@ public class FishingLog {
             species.setFloat("Length", e.getValue().bestLength);
             species.setFloat("Weight", e.getValue().bestWeight);
             species.setLong("Date", e.getValue().bestDate);
+            species.setInteger("Shinies", e.getValue().shinies);
             tag.setTag(e.getKey().name, species);
         }
         return tag;
@@ -87,6 +93,7 @@ public class FishingLog {
                 entry.bestLength = species.getFloat("Length");
                 entry.bestWeight = species.getFloat("Weight");
                 entry.bestDate = species.getLong("Date");
+                entry.shinies = species.getInteger("Shinies");
                 this.entries.put(food, entry);
             }
         }

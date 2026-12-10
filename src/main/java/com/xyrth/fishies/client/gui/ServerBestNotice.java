@@ -20,16 +20,18 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+
 import com.xyrth.fishies.Fishies;
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.entity.EntitySwimmingFish;
 import com.xyrth.fishies.item.FishiesFood;
-
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.TickEvent;
+import com.xyrth.fishies.log.ServerRecords;
 
 /**
- * The on-screen Server Best announcement everyone sees: the Royal crown bobbing over a big gold "SERVER BEST!", who
+ * The on-screen record announcement everyone sees: the Royal crown bobbing over a big gold "SERVER BIGGEST!" or
+ * "SERVER SMALLEST!", who
  * caught what and how heavy, and the fish itself swimming underneath. It pops in, stays about five seconds and fades
  * out, with a firework twinkle.
  *
@@ -62,12 +64,14 @@ public class ServerBestNotice {
 
     private static class Notice {
 
+        final ServerRecords.Kind kind;
         final FishiesFood food;
         final String name;
         final float weight;
         long start = -1;
 
-        Notice(FishiesFood food, String name, float weight) {
+        Notice(ServerRecords.Kind kind, FishiesFood food, String name, float weight) {
+            this.kind = kind;
             this.food = food;
             this.name = name;
             this.weight = weight;
@@ -78,12 +82,12 @@ public class ServerBestNotice {
         }
     }
 
-    /** Queues an announcement. */
-    public static void show(FishiesFood food, String name, float weight) {
+    /** Queues an announcement: a new Server Biggest or Server Smallest. */
+    public static void show(ServerRecords.Kind kind, FishiesFood food, String name, float weight) {
         if (QUEUE.size() >= MAX_QUEUED) {
             QUEUE.remove(0);
         }
-        QUEUE.add(new Notice(food, name, weight));
+        QUEUE.add(new Notice(kind, food, name, weight));
     }
 
     /** The fish swims in place, turning gently. */
@@ -155,7 +159,8 @@ public class ServerBestNotice {
         drawCrown(cx - 13.5F, top + bob, 3.0F, alpha);
 
         // SERVER BEST!, 3x size, gold with a dark gold drop shadow
-        String title = StatCollector.translateToLocal("fishies.notice.title");
+        String title = StatCollector.translateToLocal(
+            notice.kind == ServerRecords.Kind.SMALLEST ? "fishies.notice.title.smallest" : "fishies.notice.title.biggest");
         GL11.glPushMatrix();
         GL11.glTranslatef(cx, top + 24.0F, 0.0F);
         GL11.glScalef(3.0F, 3.0F, 1.0F);

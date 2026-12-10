@@ -1,6 +1,8 @@
 package com.xyrth.fishies.client.gui;
 
 import java.nio.FloatBuffer;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +10,7 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.entity.RenderManager;
@@ -17,6 +20,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import org.lwjgl.BufferUtils;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
@@ -98,7 +102,7 @@ public class GuiFishingLog extends GuiScreen {
     private static final int INK_LABEL = 0x7A6440;
     private static final int SELECTED = 0xFF3A2A14;
     private static final int HOVER = 0xFF8A7550;
-    /** The Server Best box when you hold the record. */
+    /** A server record box when you hold the record. */
     private static final int RECORD_PANEL = 0xFFF3E3A6;
     private static final int RECORD_EDGE = 0xFFC9A23A;
     private static final int CROWN_GOLD = 0xFFF5C542;
@@ -112,10 +116,28 @@ public class GuiFishingLog extends GuiScreen {
     private final Map<FishiesFood, EntitySwimmingFish> models = new EnumMap<FishiesFood, EntitySwimmingFish>(
         FishiesFood.class);
     private LogHabitat habitat = LogHabitat.values()[0];
+    /** The right page's picture: showing the shiny side (for the species in shinyFood), and where it is. */
+    private boolean showShiny;
+    private FishiesFood shinyFood;
+    private int picX0, picY0, picX1, picY1;
+    /** Tooltip for the picture this frame, if the mouse is over it. */
+    private String pictureHint;
+    /** Scroll offset (pixels) of the right page's boxes, which species it's for, and the scrolling area. */
+    private int detailScroll;
+    private int detailMaxScroll;
+    private FishiesFood scrolledFood;
+    private int scrollX0, scrollX1, scrollY0, scrollY1;
+    private static final int SCROLL_STEP = 12;
     /** The bait item under the mouse on the detail page this frame (its tooltip is drawn last). */
     private ItemStack hoveredBait;
-    /** Baits shown at once on the detail page. */
-    private static final int BAIT_ICONS = 3;
+    /** How long each bait shows in the detail page's bait slot (ms). */
+    private static final long BAIT_CYCLE_MS = 1000L;
+    /** The bait slot's cycle: which fish, which item is showing, and since when. */
+    private FishiesFood baitFood;
+    private int baitIndex;
+    private long baitShownAt;
+    /** Shift is down (from key events; see handleKeyboardInput). */
+    private boolean shiftHeld;
     private FishiesFood selected;
     private int scrollRow;
     /** Left edge of the book (the bookmarks stick out to the left of it). */
@@ -202,6 +224,23 @@ public class GuiFishingLog extends GuiScreen {
         }
     }
 
+    /**
+     * Shift held or not, from the key events themselves: polling the keyboard alone can miss Shift on some setups
+     * (keyboard layouts, overlays, and mods that grab the key), so the bait pause follows the events too.
+     */
+    @Override
+    public void handleKeyboardInput() {
+        int key = Keyboard.getEventKey();
+        if (key == Keyboard.KEY_LSHIFT || key == Keyboard.KEY_RSHIFT) {
+            this.shiftHeld = Keyboard.getEventKeyState();
+        }
+        super.handleKeyboardInput();
+    }
+
+    private boolean shiftPaused() {
+        return this.shiftHeld || isShiftKeyDown();
+    }
+
     /** The log key (F by default) also closes it. */
     @Override
     protected void keyTyped(char typedChar, int keyCode) {
@@ -216,6 +255,14 @@ public class GuiFishingLog extends GuiScreen {
     protected void mouseClicked(int mouseX, int mouseY, int button) {
         super.mouseClicked(mouseX, mouseY, button);
         if (button != 0) {
+            return;
+        }
+        if (mouseX >= this.picX0 && mouseX < this.picX1
+            && mouseY >= this.picY0
+            && mouseY < this.picY1
+            && ClientFishingLog.LOG.get(this.selected) != null) {
+            this.showShiny = !this.showShiny;
+            playClick();
             return;
         }
         LogHabitat tab = tabAt(mouseX, mouseY);
@@ -237,14 +284,25 @@ public class GuiFishingLog extends GuiScreen {
         }
     }
 
-    /** Mouse wheel scrolls the fish grid. */
+    /** Mouse wheel: over the right page's boxes it scrolls them; anywhere else it scrolls the fish grid. */
     @Override
     public void handleMouseInput() {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
-        if (wheel != 0) {
-            this.scrollRow = Math.max(0, Math.min(maxScroll(), this.scrollRow + (wheel > 0 ? -1 : 1)));
+        if (wheel == 0) {
+            return;
         }
+        int mx = Mouse.getEventX() * this.width / this.mc.displayWidth;
+        int my = this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1;
+        if (this.detailMaxScroll > 0 && mx >= this.scrollX0
+            && mx < this.scrollX1
+            && my >= this.scrollY0
+            && my < this.scrollY1) {
+            this.detailScroll = Math
+                .max(0, Math.min(this.detailMaxScroll, this.detailScroll + (wheel > 0 ? -SCROLL_STEP : SCROLL_STEP)));
+            return;
+        }
+        this.scrollRow = Math.max(0, Math.min(maxScroll(), this.scrollRow + (wheel > 0 ? -1 : 1)));
     }
 
     private void playClick() {
@@ -287,6 +345,8 @@ public class GuiFishingLog extends GuiScreen {
         // The hovered bait's item tooltip, over everything
         if (this.hoveredBait != null) {
             this.renderToolTip(this.hoveredBait, mouseX, mouseY);
+        } else if (this.pictureHint != null) {
+            this.func_146283_a(Arrays.asList(this.pictureHint), mouseX, mouseY);
         }
     }
 
@@ -362,9 +422,20 @@ public class GuiFishingLog extends GuiScreen {
             int edge = food == this.selected ? SELECTED : food == hovered ? HOVER : PANEL_EDGE;
             drawRect(r[0], r[1], r[2], r[3], edge);
             drawRect(r[0] + 1, r[1] + 1, r[2] - 1, r[3] - 1, PANEL);
-            drawFish(food, (r[0] + r[2]) / 2.0F, (r[1] + r[3]) / 2.0F, r[2] - r[0] - 2, r[3] - r[1] - 4, partialTicks);
+            drawFish(
+                food,
+                (r[0] + r[2]) / 2.0F,
+                (r[1] + r[3]) / 2.0F,
+                r[2] - r[0] - 2,
+                r[3] - r[1] - 4,
+                partialTicks,
+                LOOK_AUTO);
             if (showRecords && ClientServerRecords.isMine(food)) {
                 drawCrown(r[2] - CROWN_W - 2, r[1] + 2);
+            }
+            FishingLog.Entry e = ClientFishingLog.LOG.get(food);
+            if (e != null && e.shinies > 0) {
+                drawStar(r[0] + 2, r[1] + 2);
             }
         }
 
@@ -399,9 +470,30 @@ public class GuiFishingLog extends GuiScreen {
         int boxY = y + 8;
         int boxW = 62;
         int boxH = 44;
-        drawRect(boxX, boxY, boxX + boxW, boxY + boxH, PANEL_EDGE);
-        drawRect(boxX + 1, boxY + 1, boxX + boxW - 1, boxY + boxH - 1, PANEL);
-        drawFish(food, boxX + boxW / 2.0F, boxY + boxH / 2.0F, boxW - 4, boxH - 6, partialTicks);
+        // Click a caught fish's picture to flip to its shiny side: the shiny if you've caught one, else a grey outline.
+        if (food != this.shinyFood) {
+            this.shinyFood = food;
+            this.showShiny = false;
+        }
+        boolean hasShiny = caught && entry.shinies > 0;
+        boolean flipped = caught && this.showShiny;
+        this.picX0 = boxX;
+        this.picY0 = boxY;
+        this.picX1 = boxX + boxW;
+        this.picY1 = boxY + boxH;
+        drawRect(boxX, boxY, boxX + boxW, boxY + boxH, hasShiny ? RECORD_EDGE : PANEL_EDGE);
+        drawRect(boxX + 1, boxY + 1, boxX + boxW - 1, boxY + boxH - 1, flipped && hasShiny ? RECORD_PANEL : PANEL);
+        int look = !flipped ? LOOK_AUTO : hasShiny ? LOOK_SHINY : LOOK_OUTLINE;
+        drawFish(food, boxX + boxW / 2.0F, boxY + boxH / 2.0F, boxW - 4, boxH - 6, partialTicks, look);
+        if (look == LOOK_SHINY) {
+            drawSparkles(boxX, boxY, boxW, boxH);
+        }
+        this.pictureHint = null;
+        if (caught && mouseX >= boxX && mouseX < boxX + boxW && mouseY >= boxY && mouseY < boxY + boxH) {
+            this.pictureHint = StatCollector.translateToLocal(
+                !flipped ? "gui.fishies.log.shiny.show"
+                    : hasShiny ? "gui.fishies.log.shiny.back" : "gui.fishies.log.shiny.none");
+        }
 
         // Name, beside the picture
         String name = caught ? ClientFishingLog.speciesName(food) : "???";
@@ -419,57 +511,65 @@ public class GuiFishingLog extends GuiScreen {
         textY += 4;
         String habit = StatCollector.translateToLocal("gui.fishies.log." + food.name + ".habit");
         this.fontRendererObj.drawSplitString(habit, x + 8, textY, PAGE_W - 16, 0x4A3820);
+        textY += this.fontRendererObj.listFormattedStringToWidth(habit, PAGE_W - 16)
+            .size() * 9 + 4;
 
         // Total caught, along the bottom
         int totalY = y + PAGE_H - 13;
-        this.fontRendererObj.drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
+        this.fontRendererObj
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.caught"), x + 8, totalY, INK);
         String count = "x" + (caught ? entry.count : 0);
         this.fontRendererObj
             .drawString(count, x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(count), totalY, INK);
 
-        // Server best (on a server or LAN only), above the total
-        int panelX = x + 8;
+        // Between the habit and the total: a scrolling list of boxes. Personal Best (or a rumour, before the first
+        // catch), then Server Biggest and Server Smallest (on a server or LAN only).
+        boolean records = ClientServerRecords.shown();
+        int viewTop = textY;
+        int viewBottom = totalY - 4;
+        int viewH = Math.max(0, viewBottom - viewTop);
+        // Box heights depend on the width, which loses 5 pixels to the scrollbar when there is one.
         int panelW = PAGE_W - 16;
-        int bestBottom = totalY - 4;
-        if (ClientServerRecords.shown()) {
-            int serverY = totalY - 4 - 36;
-            drawServerBest(food, panelX, serverY, panelW);
-            bestBottom = serverY - 3;
+        int contentH = contentHeight(food, records, panelW);
+        if (contentH > viewH) {
+            panelW -= 5;
+            contentH = contentHeight(food, records, panelW);
         }
-
-        // Not caught yet: a rumour (a hint at its bait) where the personal best goes
-        int bestY = bestBottom - 50;
-        if (!caught) {
-            drawRect(panelX, bestY, panelX + panelW, bestY + 50, RECORD_EDGE);
-            drawRect(panelX + 1, bestY + 1, panelX + panelW - 1, bestY + 49, RECORD_PANEL);
-            this.fontRendererObj
-                .drawString(StatCollector.translateToLocal("gui.fishies.log.rumour"), panelX + 5, bestY + 4, INK_LABEL);
-            this.fontRendererObj.drawSplitString(
-                "\u00a7o" + StatCollector.translateToLocal("gui.fishies.log." + food.name + ".rumour"),
-                panelX + 5,
-                bestY + 15,
-                panelW - 10,
-                0x6B4A12);
-            return;
+        int maxScroll = Math.max(0, contentH - viewH);
+        if (food != this.scrolledFood) {
+            this.scrolledFood = food;
+            this.detailScroll = 0;
         }
+        this.detailScroll = Math.max(0, Math.min(maxScroll, this.detailScroll));
+        this.scrollX0 = x;
+        this.scrollX1 = x + PAGE_W;
+        this.scrollY0 = viewTop;
+        this.scrollY1 = viewBottom;
+        this.detailMaxScroll = maxScroll;
 
-        // Personal best
-        drawRect(panelX, bestY, panelX + panelW, bestY + 50, PANEL_EDGE);
-        drawRect(panelX + 1, bestY + 1, panelX + panelW - 1, bestY + 49, PANEL);
-        this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.best"), panelX + 5, bestY + 4, INK_LABEL);
-        int col2 = panelX + panelW / 2 + 2;
-        this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.length"), panelX + 5, bestY + 15, INK_LABEL);
-        this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.weight"), col2, bestY + 15, INK_LABEL);
-        String length = caught ? ClientFishingLog.formatLength(entry.bestLength) : "-";
-        String weight = caught ? ClientFishingLog.formatWeight(entry.bestWeight) : "-";
-        this.fontRendererObj.drawString(length, panelX + 5, bestY + 25, INK);
-        this.fontRendererObj.drawString(weight, col2, bestY + 25, INK);
-        String date = caught ? ClientFishingLog.formatDate(entry.bestDate)
-            : StatCollector.translateToLocal("gui.fishies.log.notcaught");
-        this.fontRendererObj.drawString(date, panelX + 5, bestY + 38, INK_SOFT);
+        int panelX = x + 8;
+        clipTo(x, viewTop, x + PAGE_W, viewBottom);
+        int py = viewTop - this.detailScroll;
+        if (caught) {
+            drawPersonalBest(entry, panelX, py, panelW);
+        } else {
+            drawRumour(food, panelX, py, panelW);
+        }
+        py += 53;
+        if (records) {
+            py += drawServerRecord(ServerRecords.Kind.BIGGEST, food, panelX, py, panelW) + 3;
+            drawServerRecord(ServerRecords.Kind.SMALLEST, food, panelX, py, panelW);
+        }
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+
+        // Scrollbar, in the book's colours, when the boxes don't all fit
+        if (maxScroll > 0) {
+            int barX = x + PAGE_W - 11;
+            drawRect(barX, viewTop, barX + 3, viewBottom, PANEL);
+            int thumbH = Math.max(8, viewH * viewH / contentH);
+            int thumbY = viewTop + (viewH - thumbH) * this.detailScroll / maxScroll;
+            drawRect(barX, thumbY, barX + 3, thumbY + thumbH, PANEL_EDGE);
+        }
 
         // The baits it takes, as items along the bottom of the picture row (hover for the name). Drawn last, as
         // item drawing changes the GL state the text relies on.
@@ -477,29 +577,35 @@ public class GuiFishingLog extends GuiScreen {
     }
 
     /**
-     * The baits this fish takes, as items in a row (up to 3; with more, the row slowly cycles through them). Baits with
-     * several items (crawfish or signal crayfish, say) flip between them. Remembers the hovered one for its tooltip.
+     * The baits this fish takes, in one item slot that cycles through every bait item it likes (each bait's items in
+     * turn: crawfish, then signal crayfish, and so on), one a second; holding Shift pauses it. Remembers it when
+     * hovered, for its tooltip.
      */
     private void drawBaits(FishiesFood food, int x, int y, int mouseX, int mouseY) {
-        List<Bait> baits = Bait.forFish(food);
-        if (baits.isEmpty()) {
+        List<ItemStack> items = new ArrayList<ItemStack>();
+        for (Bait bait : Bait.forFish(food)) {
+            items.addAll(bait.getIcons());
+        }
+        if (items.isEmpty()) {
             return;
         }
-        long tick = Minecraft.getSystemTime() / 1000L;
-        int shown = Math.min(BAIT_ICONS, baits.size());
-        int start = baits.size() > BAIT_ICONS ? (int) (tick / 2L % baits.size()) : 0;
+        // Holding Shift stops the cycle on the bait showing now.
+        long now = Minecraft.getSystemTime();
+        if (food != this.baitFood) {
+            this.baitFood = food;
+            this.baitIndex = 0;
+            this.baitShownAt = now;
+        } else if (!shiftPaused() && now - this.baitShownAt >= BAIT_CYCLE_MS) {
+            this.baitIndex = (this.baitIndex + 1) % items.size();
+            this.baitShownAt = now;
+        }
+        ItemStack stack = items.get(this.baitIndex % items.size());
 
         RenderHelper.enableGUIStandardItemLighting();
         GL11.glEnable(GL12.GL_RESCALE_NORMAL);
-        for (int i = 0; i < shown; ++i) {
-            List<ItemStack> icons = baits.get((start + i) % baits.size())
-                .getIcons();
-            ItemStack stack = icons.get((int) (tick % icons.size()));
-            int ix = x + i * 17;
-            itemRender.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), stack, ix, y);
-            if (mouseX >= ix && mouseX < ix + 16 && mouseY >= y && mouseY < y + 16) {
-                this.hoveredBait = stack;
-            }
+        itemRender.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), stack, x, y);
+        if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
+            this.hoveredBait = stack;
         }
         GL11.glDisable(GL12.GL_RESCALE_NORMAL);
         RenderHelper.disableStandardItemLighting();
@@ -512,17 +618,92 @@ public class GuiFishingLog extends GuiScreen {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    /**
-     * The server's heaviest catch of this species: its weight, who caught it (with a crown if it's you, and the box
-     * turns gold), and its length and date. 36 pixels tall.
-     */
-    private void drawServerBest(FishiesFood food, int x, int y, int w) {
-        ServerRecords.Record record = ClientServerRecords.get(food);
-        boolean mine = ClientServerRecords.isMine(food);
-        drawRect(x, y, x + w, y + 36, mine ? RECORD_EDGE : PANEL_EDGE);
-        drawRect(x + 1, y + 1, x + w - 1, y + 35, mine ? RECORD_PANEL : PANEL);
+    /** Personal Best: length, weight and the date of the heaviest one caught. 50 pixels tall. */
+    private void drawPersonalBest(FishingLog.Entry entry, int panelX, int bestY, int panelW) {
+        drawRect(panelX, bestY, panelX + panelW, bestY + 50, PANEL_EDGE);
+        drawRect(panelX + 1, bestY + 1, panelX + panelW - 1, bestY + 49, PANEL);
         this.fontRendererObj
-            .drawString(StatCollector.translateToLocal("gui.fishies.log.server"), x + 5, y + 4, INK_LABEL);
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.best"), panelX + 5, bestY + 4, INK_LABEL);
+        int col2 = panelX + panelW / 2 + 2;
+        this.fontRendererObj
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.length"), panelX + 5, bestY + 15, INK_LABEL);
+        this.fontRendererObj
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.weight"), col2, bestY + 15, INK_LABEL);
+        this.fontRendererObj.drawString(ClientFishingLog.formatLength(entry.bestLength), panelX + 5, bestY + 25, INK);
+        this.fontRendererObj.drawString(ClientFishingLog.formatWeight(entry.bestWeight), col2, bestY + 25, INK);
+        this.fontRendererObj
+            .drawString(ClientFishingLog.formatDate(entry.bestDate), panelX + 5, bestY + 38, INK_SOFT);
+    }
+
+    /** Not caught yet: a rumour (a hint at its bait) where the personal best goes. 50 pixels tall. */
+    private void drawRumour(FishiesFood food, int panelX, int y, int panelW) {
+        drawRect(panelX, y, panelX + panelW, y + 50, RECORD_EDGE);
+        drawRect(panelX + 1, y + 1, panelX + panelW - 1, y + 49, RECORD_PANEL);
+        this.fontRendererObj
+            .drawString(StatCollector.translateToLocal("gui.fishies.log.rumour"), panelX + 5, y + 4, INK_LABEL);
+        this.fontRendererObj.drawSplitString(
+            "\u00a7o" + StatCollector.translateToLocal("gui.fishies.log." + food.name + ".rumour"),
+            panelX + 5,
+            y + 15,
+            panelW - 10,
+            0x6B4A12);
+    }
+
+    /** Only draw inside this GUI rectangle (until GL_SCISSOR_TEST is turned off). */
+    private void clipTo(int x0, int y0, int x1, int y1) {
+        ScaledResolution res = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight);
+        int f = res.getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(x0 * f, this.mc.displayHeight - y1 * f, (x1 - x0) * f, Math.max(0, y1 - y0) * f);
+    }
+
+    /** Total height of the right page's scrolling boxes at this width. */
+    private int contentHeight(FishiesFood food, boolean records, int w) {
+        int h = 50;
+        if (records) {
+            h += 3 + serverRecordHeight(ServerRecords.Kind.BIGGEST, food, w) + 3
+                + serverRecordHeight(ServerRecords.Kind.SMALLEST, food, w);
+        }
+        return h;
+    }
+
+    /**
+     * Height of a server record box: 36 normally; taller when "nobody yet" wraps to more lines, or when the holder's
+     * name (and crown) doesn't fit beside the weight and goes on a line of its own.
+     */
+    private int serverRecordHeight(ServerRecords.Kind kind, FishiesFood food, int w) {
+        ServerRecords.Record record = ClientServerRecords.get(kind, food);
+        if (record == null) {
+            int lines = this.fontRendererObj
+                .listFormattedStringToWidth(StatCollector.translateToLocal("gui.fishies.log.norecord"), w - 10)
+                .size();
+            return 15 + lines * 9 + 3;
+        }
+        return nameFitsBeside(kind, food, record, w) ? 36 : 47;
+    }
+
+    /** True if the holder's name (and crown) fits on the weight's line without being cut. */
+    private boolean nameFitsBeside(ServerRecords.Kind kind, FishiesFood food, ServerRecords.Record record, int w) {
+        int crownW = ClientServerRecords.isMine(kind, food) ? CROWN_W + 2 : 0;
+        int used = this.fontRendererObj.getStringWidth(ClientFishingLog.formatWeight(record.weight)) + 6 + crownW
+            + this.fontRendererObj.getStringWidth(record.name);
+        return used <= w - 10;
+    }
+
+    /**
+     * One of the server's records for this species (the heaviest or the lightest catch): its weight, who caught it
+     * (with a crown if it's you, and the box turns gold), and its length and date. Everything stays inside the box: it
+     * grows to fit (see {@link #serverRecordHeight}). Returns its height.
+     */
+    private int drawServerRecord(ServerRecords.Kind kind, FishiesFood food, int x, int y, int w) {
+        ServerRecords.Record record = ClientServerRecords.get(kind, food);
+        boolean mine = ClientServerRecords.isMine(kind, food);
+        int h = serverRecordHeight(kind, food, w);
+        drawRect(x, y, x + w, y + h, mine ? RECORD_EDGE : PANEL_EDGE);
+        drawRect(x + 1, y + 1, x + w - 1, y + h - 1, mine ? RECORD_PANEL : PANEL);
+        String label = StatCollector.translateToLocal(
+            kind == ServerRecords.Kind.SMALLEST ? "gui.fishies.log.server.smallest" : "gui.fishies.log.server.biggest");
+        this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(label, w - 10), x + 5, y + 4, INK_LABEL);
         if (record == null) {
             this.fontRendererObj.drawSplitString(
                 StatCollector.translateToLocal("gui.fishies.log.norecord"),
@@ -530,26 +711,67 @@ public class GuiFishingLog extends GuiScreen {
                 y + 15,
                 w - 10,
                 INK_SOFT);
-            return;
+            return h;
         }
         String weight = ClientFishingLog.formatWeight(record.weight);
         this.fontRendererObj.drawString(weight, x + 5, y + 15, INK);
 
-        // Holder, right-aligned, after the crown; long names are cut to fit beside the weight.
-        int nameRight = x + w - 5;
+        // Holder: beside the weight (right-aligned) if it fits, else on its own line below; cut only if even that
+        // line is too short for it.
         int crownW = mine ? CROWN_W + 2 : 0;
-        int room = nameRight - (x + 5 + this.fontRendererObj.getStringWidth(weight) + 6) - crownW;
-        String name = this.fontRendererObj.trimStringToWidth(record.name, Math.max(0, room));
-        int nameX = nameRight - this.fontRendererObj.getStringWidth(name);
-        this.fontRendererObj.drawString(name, nameX, y + 15, INK);
+        int nameY = y + 15;
+        int detailsY = y + 26;
+        if (!nameFitsBeside(kind, food, record, w)) {
+            nameY = y + 26;
+            detailsY = y + 37;
+        }
+        String name = this.fontRendererObj.trimStringToWidth(record.name, Math.max(0, w - 10 - crownW));
+        int nameX = x + w - 5 - this.fontRendererObj.getStringWidth(name);
+        this.fontRendererObj.drawString(name, nameX, nameY, INK);
         if (mine) {
-            drawCrown(nameX - crownW, y + 15);
+            drawCrown(nameX - crownW, nameY);
         }
 
         String details = ClientFishingLog.formatLength(record.length) + " \u00b7 "
             + ClientFishingLog.formatDate(record.date);
-        this.fontRendererObj
-            .drawString(this.fontRendererObj.trimStringToWidth(details, w - 10), x + 5, y + 26, INK_SOFT);
+        this.fontRendererObj.drawString(
+            this.fontRendererObj.trimStringToWidth(details, w - 10),
+            x + 5,
+            detailsY,
+            INK_SOFT);
+        return h;
+    }
+
+    /** A little gold star (5x5): you've caught a shiny of this fish. */
+    private void drawStar(int x, int y) {
+        GL11.glPushMatrix();
+        GL11.glTranslatef(0.0F, 0.0F, 300.0F);
+        drawRect(x + 2, y, x + 3, y + 5, CROWN_GOLD);
+        drawRect(x, y + 2, x + 5, y + 3, CROWN_GOLD);
+        drawRect(x + 1, y + 1, x + 4, y + 4, CROWN_GOLD);
+        drawRect(x + 2, y + 2, x + 3, y + 3, CROWN_PEARL);
+        GL11.glPopMatrix();
+    }
+
+    /** Twinkling sparkles around a shiny in the picture: small plus shapes fading in and out in turn. */
+    private void drawSparkles(int x, int y, int w, int h) {
+        int[][] spots = { { 6, 6 }, { w - 10, 10 }, { w / 2, h - 9 }, { 12, h - 14 } };
+        long t = Minecraft.getSystemTime();
+        GL11.glPushMatrix();
+        GL11.glTranslatef(0.0F, 0.0F, 300.0F);
+        for (int i = 0; i < spots.length; ++i) {
+            double phase = ((t + i * 400L) % 1600L) / 1600.0D;
+            int alpha = (int) (255 * Math.max(0.0D, Math.sin(phase * Math.PI)));
+            if (alpha < 16) {
+                continue;
+            }
+            int colour = (alpha << 24) | 0xFFFBE0;
+            int sx = x + spots[i][0];
+            int sy = y + spots[i][1];
+            drawRect(sx + 1, sy, sx + 2, sy + 3, colour);
+            drawRect(sx, sy + 1, sx + 3, sy + 2, colour);
+        }
+        GL11.glPopMatrix();
     }
 
     /** The Royal crown's pixels, top row first: W pearl, G gold, B sapphire, R ruby, D dark gold rim. 9x6. */
@@ -697,18 +919,24 @@ public class GuiFishingLog extends GuiScreen {
 
     // ---------------------------------------------------------------- live fish models
 
+    /** How drawFish shows a fish: as caught (a silhouette if not), as its shiny, or as a grey outline. */
+    private static final int LOOK_AUTO = 0, LOOK_SHINY = 1, LOOK_OUTLINE = 2;
+
     /**
-     * Draws a fish's real model, swimming, fitted into a box centred on (cx, cy). Fish not caught yet are drawn as a
-     * flat shadow (fog in the shadow colour covers the whole model, keeping its exact outline).
+     * Draws a fish's real model, swimming, fitted into a box centred on (cx, cy). Fish not caught yet (or the shiny
+     * side of one whose shiny you haven't caught) are drawn as a flat shadow: fog in the shadow colour covers the whole
+     * model, keeping its exact outline.
      */
-    private void drawFish(FishiesFood food, float cx, float cy, float boxW, float boxH, float partialTicks) {
+
+    private void drawFish(FishiesFood food, float cx, float cy, float boxW, float boxH, float partialTicks, int look) {
         EntitySwimmingFish fish = this.models.get(food);
         if (fish == null) {
             return;
         }
         LogModelFit fit = LogModelFit.of(food);
         float scale = Math.min(boxW * 0.9F / fit.length, boxH * 0.75F / fit.height);
-        boolean silhouette = ClientFishingLog.LOG.get(food) == null;
+        boolean silhouette = look == LOOK_OUTLINE || look == LOOK_AUTO && ClientFishingLog.LOG.get(food) == null;
+        fish.setShiny(look == LOOK_SHINY); // the display fish is the log's own, so this only changes the picture
 
         GL11.glEnable(GL11.GL_COLOR_MATERIAL);
         GL11.glPushMatrix();

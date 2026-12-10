@@ -75,18 +75,23 @@ gui.fishies.log.length=Length
 gui.fishies.log.weight=Weight
 gui.fishies.log.notcaught=Not caught yet
 gui.fishies.log.caught=Total caught
-gui.fishies.log.server=Server Best
+gui.fishies.log.server.biggest=Server Biggest
+gui.fishies.log.server.smallest=Server Smallest
 gui.fishies.log.norecord=No one on the server has caught one yet.
 fishies.catch=Caught %s: %s, %s
 fishies.catch.best=New personal best!
-fishies.notice.title=SERVER BEST!
+fishies.catch.shiny=✦ It's a shiny!
+fishies.notice.title.biggest=SERVER BIGGEST!
+fishies.notice.title.smallest=SERVER SMALLEST!
 fishies.notice.line=%s · %s %s
 fishies.fight.fishon=Fish on!
 fishies.fight.running=It's running!
 fishies.fight.hint=Hold right-click to reel
+fishies.fight.stamina=Fish Stamina
 fishies.fight.snapped=The line snapped!
 fishies.fight.thrown=It threw the hook!
-fishies.notice.chat=%s set a new Server Best: %s %s!
+fishies.notice.chat.biggest=%s set a new Server Biggest: %s %s!
+fishies.notice.chat.smallest=%s set a new Server Smallest: %s %s!
 gui.fishies.log.salmon.where=Any river.
 gui.fishies.log.salmon.habit=Cautious. Nibbles a few times before biting.
 gui.fishies.log.trout.where=Rivers and cold lakes.
@@ -169,3 +174,20 @@ item.fishies.insects.name=Insects
 gui.fishies.log.archerfish.where=Warm lakes, rivers and swamps.
 gui.fishies.log.archerfish.habit=Spits water at anyone on the bank.
 gui.fishies.log.archerfish.rumour=Shoots bugs off the leaves above.
+
+# Shiny variants
+gui.fishies.log.shiny.show=Click to see the shiny
+gui.fishies.log.shiny.back=Click for the normal colours
+gui.fishies.log.shiny.none=Shiny not caught yet
+
+# Tacklebox
+item.fishies.tacklebox.plain.name=Tacklebox
+item.fishies.tacklebox.wood.name=Wooden Tacklebox
+item.fishies.tacklebox.iron.name=Iron Tacklebox
+item.fishies.tacklebox.gold.name=Gold Tacklebox
+item.fishies.tacklebox.diamond.name=Diamond Tacklebox
+item.fishies.tackle_tray.name=Tackle Tray
+fishies.tackle_tray.info=Craft with a Tacklebox: +2 slots, next tier
+fishies.tacklebox.slots=Slots: %s / %s
+fishies.tacklebox.upgrade=Craft with a Tackle Tray to upgrade
+container.fishies.tacklebox=Tacklebox

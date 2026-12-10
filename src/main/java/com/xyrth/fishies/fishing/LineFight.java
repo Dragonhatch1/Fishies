@@ -10,8 +10,7 @@ import java.util.Random;
  * <li>Holding right-click reels in: tension rises and line comes in. Letting go relaxes the line.</li>
  * <li>The fish pulls all the time, harder in sudden runs (surges), and less as it tires.</li>
  * <li>A sweet spot drifts along the bar with the fish. Holding the tension in it wears the fish out.</li>
- * <li>Reeling too long in the red (high tension) snaps the line; too long slack lets the fish throw the hook. Letting
- * go
+ * <li>Reeling too long in the red (high tension) snaps the line; too long slack lets the fish throw the hook. Letting go
  * always saves the line: the fish alone can't pull it into the red, and the red only counts while you're reeling.</li>
  * <li>Bigger fish of a species pull harder, take longer to tire, run further and come in slower.</li>
  * <li>Reeling all the line in lands it.</li>
@@ -32,8 +31,10 @@ public final class LineFight {
 
     /** Tension at or above this is in the red. */
     public static final float RED = 0.9F;
+    /** Stamina drain outside the green zone, as a share of the in-zone drain (the fish barely tires off the zone). */
+    public static final float OUT_OF_ZONE_DRAIN = 0.05F;
     /** Most line a fish can take (blocks), short of the 32-block line limit. */
-    public static final float MAX_LINE = 28.0F;
+    public static final float MAX_LINE = 40.0F;
     /** Tension at or below this is slack. */
     public static final float SLACK = 0.06F;
     /** Ticks reeling in the red before the line snaps (0.2 s). */
@@ -125,7 +126,7 @@ public final class LineFight {
 
         // Held in the sweet spot, the fish wears out (slowly anywhere else).
         boolean inZone = inZone();
-        this.stamina -= (inZone ? 1.0F : 0.2F) / (this.endurance * 20.0F);
+        this.stamina -= (inZone ? 1.0F : OUT_OF_ZONE_DRAIN) / (this.endurance * 20.0F);
         this.stamina = Math.max(0.0F, this.stamina);
 
         // Line: reeling brings it in (faster as the fish tires, slower for big fish), runs take it out (further for

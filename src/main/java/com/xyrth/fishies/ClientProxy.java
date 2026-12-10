@@ -2,6 +2,7 @@ package com.xyrth.fishies;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
@@ -11,10 +12,19 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.lwjgl.input.Keyboard;
 
+import cpw.mods.fml.client.event.ConfigChangedEvent;
+import cpw.mods.fml.client.registry.ClientRegistry;
+import cpw.mods.fml.client.registry.RenderingRegistry;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.InputEvent;
+
 import com.xyrth.fishies.client.BaitTooltip;
 import com.xyrth.fishies.client.decor.RiverDecorations;
 import com.xyrth.fishies.client.gui.FightHud;
 import com.xyrth.fishies.client.gui.GuiFishingLog;
+import com.xyrth.fishies.client.gui.GuiTacklebox;
 import com.xyrth.fishies.client.gui.ServerBestNotice;
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.client.log.ClientServerRecords;
@@ -60,17 +70,11 @@ import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityWaterSpit;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 import com.xyrth.fishies.item.FishiesFood;
+import com.xyrth.fishies.log.ServerRecords;
 import com.xyrth.fishies.network.MessageCatch;
 import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
-
-import cpw.mods.fml.client.event.ConfigChangedEvent;
-import cpw.mods.fml.client.registry.ClientRegistry;
-import cpw.mods.fml.client.registry.RenderingRegistry;
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.common.gameevent.InputEvent;
+import com.xyrth.fishies.tackle.InventoryTacklebox;
 
 public class ClientProxy extends CommonProxy {
 
@@ -82,15 +86,12 @@ public class ClientProxy extends CommonProxy {
         super.init(event);
 
         // Salmon and trout share a body shape; each has its own texture and size.
-        RenderingRegistry.registerEntityRenderingHandler(
-            EntitySalmon.class,
-            new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
-        RenderingRegistry.registerEntityRenderingHandler(
-            EntityTrout.class,
-            new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
-        RenderingRegistry.registerEntityRenderingHandler(
-            EntityCatfish.class,
-            new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntitySalmon.class, new RenderSwimmingFish(new ModelRiverFish(), "salmon", 0.75F));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityTrout.class, new RenderSwimmingFish(new ModelRiverFish(), "trout", 0.65F));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityCatfish.class, new RenderSwimmingFish(new ModelCatfish(), "catfish", 1.0F));
         // Lake fish. Bass, perch, walleye and peacock bass share the salmon/trout body.
         RenderingRegistry.registerEntityRenderingHandler(
             EntityLargemouthBass.class,
@@ -98,18 +99,15 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityYellowPerch.class,
             new RenderSwimmingFish(new ModelRiverFish(), "yellow_perch", 0.55F));
-        RenderingRegistry.registerEntityRenderingHandler(
-            EntityWalleye.class,
-            new RenderSwimmingFish(new ModelRiverFish(), "walleye", 0.75F));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityWalleye.class, new RenderSwimmingFish(new ModelRiverFish(), "walleye", 0.75F));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityPeacockBass.class,
             new RenderSwimmingFish(new ModelRiverFish(), "peacock_bass", 0.8F));
-        RenderingRegistry.registerEntityRenderingHandler(
-            EntityBluegill.class,
-            new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
-        RenderingRegistry.registerEntityRenderingHandler(
-            EntityArcherfish.class,
-            new RenderSwimmingFish(new ModelPanfish(), "archerfish", 0.6F));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityBluegill.class, new RenderSwimmingFish(new ModelPanfish(), "bluegill", 0.6F));
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityArcherfish.class, new RenderSwimmingFish(new ModelPanfish(), "archerfish", 0.6F));
         RenderingRegistry.registerEntityRenderingHandler(EntityWaterSpit.class, new RenderWaterSpit());
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
@@ -180,7 +178,7 @@ public class ClientProxy extends CommonProxy {
         // "Fishing Bait" line on bait items
         MinecraftForge.EVENT_BUS.register(new BaitTooltip());
 
-        // Server Best announcement: drawn over the game (Forge bus), its fish animated each tick (FML bus)
+        // Server Biggest / Smallest announcement: drawn over the game (Forge bus), its fish animated each tick (FML bus)
         ServerBestNotice notice = new ServerBestNotice();
         MinecraftForge.EVENT_BUS.register(notice);
         FMLCommonHandler.instance()
@@ -229,6 +227,15 @@ public class ClientProxy extends CommonProxy {
             });
     }
 
+    /** Client: the GUI for an item window (see FishiesGuiHandler). */
+    @Override
+    public Object clientGui(int id, EntityPlayer player, int x) {
+        if (id == FishiesGuiHandler.TACKLEBOX) {
+            return new GuiTacklebox(player.inventory, new InventoryTacklebox(player, x));
+        }
+        return null;
+    }
+
     /** The server's records arrived (on login, or someone set a new one). */
     @Override
     public void receiveServerRecords(final NBTTagCompound records) {
@@ -256,8 +263,8 @@ public class ClientProxy extends CommonProxy {
     }
 
     /**
-     * Someone set a new Server Best: a gold chat line for everyone (in their own units) and, unless turned off, the big
-     * on-screen announcement. Both only where records are shown (a server or a world opened to LAN).
+     * Someone set a new Server Biggest or Server Smallest: a gold chat line for everyone (in their own units) and,
+     * unless turned off, the big on-screen announcement. Both only where records are shown (a server or a world opened to LAN).
      */
     @Override
     public void receiveServerBest(final MessageServerBest message) {
@@ -271,15 +278,17 @@ public class ClientProxy extends CommonProxy {
                         return;
                     }
                     FishiesFood food = FishiesFood.byDamage(message.food);
+                    ServerRecords.Kind kind = ServerRecords.Kind.values()[message.kind];
                     ChatComponentTranslation chat = new ChatComponentTranslation(
-                        "fishies.notice.chat",
+                        kind == ServerRecords.Kind.SMALLEST ? "fishies.notice.chat.smallest"
+                            : "fishies.notice.chat.biggest",
                         message.name,
                         ClientFishingLog.formatWeight(message.weight),
                         ClientFishingLog.speciesName(food));
                     chat.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
                     mc.thePlayer.addChatMessage(chat);
                     if (Config.serverBestNotice) {
-                        ServerBestNotice.show(food, message.name, message.weight);
+                        ServerBestNotice.show(kind, food, message.name, message.weight);
                     }
                 }
             });
@@ -297,7 +306,7 @@ public class ClientProxy extends CommonProxy {
                 @Override
                 public void run() {
                     FishiesFood food = FishiesFood.byDamage(message.food);
-                    ClientFishingLog.LOG.record(food, message.length, message.weight, message.date);
+                    ClientFishingLog.LOG.record(food, message.length, message.weight, message.date, message.shiny);
                     Minecraft mc = Minecraft.getMinecraft();
                     if (mc.thePlayer == null) {
                         return;
@@ -315,6 +324,11 @@ public class ClientProxy extends CommonProxy {
                             .appendSibling(best);
                     }
                     mc.thePlayer.addChatMessage(chat);
+                    if (message.shiny) {
+                        ChatComponentTranslation shiny = new ChatComponentTranslation("fishies.catch.shiny");
+                        shiny.setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD));
+                        mc.thePlayer.addChatMessage(shiny);
+                    }
                 }
             });
     }

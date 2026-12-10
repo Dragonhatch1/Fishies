@@ -13,6 +13,9 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+
 import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.ai.AIFishBait;
@@ -25,9 +28,6 @@ import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.size.FishSizes;
 import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Base class for fish that swim freely in water (every Fishies fish; the crawfish walks instead).
@@ -125,6 +125,8 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
 
     /** DataWatcher slot for the fish's length (cm; 0 = not sized), so clients draw it at the right size. */
     private static final int DATA_SIZE = 17;
+    /** 1 if this fish is a rare shiny (alt-colour) variant. */
+    private static final int DATA_SHINY = 18;
     /** The species' hitbox at scale 1, captured the first time the size is applied. */
     private float baseWidth;
     private float baseHeight;
@@ -310,6 +312,28 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     protected void entityInit() {
         super.entityInit();
         this.dataWatcher.addObject(DATA_SIZE, Float.valueOf(0.0F));
+        this.dataWatcher.addObject(DATA_SHINY, Byte.valueOf((byte) 0));
+    }
+
+    // ---------------------------------------------------------------- shiny
+
+    /** True for a rare shiny: same fish, alternate colours, a few sparkles. Rolled once, when it spawns. */
+    public boolean isShiny() {
+        return this.dataWatcher.getWatchableObjectByte(DATA_SHINY) != 0;
+    }
+
+    public void setShiny(boolean shiny) {
+        this.dataWatcher.updateObject(DATA_SHINY, Byte.valueOf((byte) (shiny ? 1 : 0)));
+    }
+
+    /** Whether this kind of creature has a shiny variant (fish do; the see-through glass shrimp doesn't). */
+    public boolean canBeShiny() {
+        return true;
+    }
+
+    /** Server: one roll at spawn, 1 in Config.shinyChance (0 turns shinies off). */
+    private void rollShiny() {
+        setShiny(canBeShiny() && Config.shinyChance > 0 && this.rand.nextInt(Config.shinyChance) == 0);
     }
 
     /**
@@ -557,6 +581,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         if (!this.worldObj.isRemote) {
             this.habitat = FreshwaterHabitat.classify(this);
             rollSize();
+            rollShiny();
         }
         return data;
     }
@@ -580,6 +605,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         super.writeEntityToNBT(tag);
         tag.setByte("FishiesHabitat", this.habitat);
         tag.setFloat("FishiesLength", this.dataWatcher.getWatchableObjectFloat(DATA_SIZE));
+        tag.setBoolean("FishiesShiny", isShiny());
     }
 
     @Override
@@ -588,6 +614,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         if (tag.hasKey("FishiesHabitat")) {
             this.habitat = tag.getByte("FishiesHabitat");
         }
+        setShiny(canBeShiny() && tag.getBoolean("FishiesShiny"));
         FishiesFood food = getFishiesFood();
         if (tag.hasKey("FishiesLength") && tag.getFloat("FishiesLength") > 0.0F) {
             setLengthCm(tag.getFloat("FishiesLength"));
@@ -629,8 +656,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     public boolean handleWaterMovement() {
         if (this.worldObj
             .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), Material.water, this)
-            && FreshwaterHabitat
-                .touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
+            && FreshwaterHabitat.touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
             this.fallDistance = 0.0F;
             this.inWater = true;
             this.extinguish();
@@ -682,8 +708,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
             int by = MathHelper.floor_double(y) + this.rand.nextInt(rangeY * 2 + 1) - rangeY;
             int bz = MathHelper.floor_double(z) + this.rand.nextInt(rangeXZ * 2 + 1) - rangeXZ;
 
-            if (FreshwaterHabitat.isVanillaWater(this.worldObj, bx, by, bz)
-                && !FreshwaterHabitat.isSinkingBlock(this.worldObj, bx, by - 1, bz)) {
+            if (FreshwaterHabitat.isVanillaWater(this.worldObj, bx, by, bz) && !FreshwaterHabitat.isSinkingBlock(this.worldObj, bx, by - 1, bz)) {
                 return new double[] { bx + 0.5D, by + 0.3D, bz + 0.5D };
             }
         }
@@ -694,6 +719,17 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     public void onLivingUpdate() {
         if (this.worldObj.isRemote && getSizeScale() != this.appliedSizeScale) {
             applySizeScale(getSizeScale()); // size arrived from the server
+        }
+        // A shiny gives off the odd sparkle, so it can be spotted before you cast.
+        if (this.worldObj.isRemote && isShiny() && this.rand.nextInt(12) == 0) {
+            this.worldObj.spawnParticle(
+                "fireworksSpark",
+                this.posX + (this.rand.nextDouble() - 0.5D) * this.width,
+                this.posY + this.rand.nextDouble() * this.height,
+                this.posZ + (this.rand.nextDouble() - 0.5D) * this.width,
+                0.0D,
+                0.01D,
+                0.0D);
         }
         this.savedMotionX = this.motionX;
         this.savedMotionY = this.motionY;

@@ -1,7 +1,12 @@
 package com.xyrth.fishies;
 
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.oredict.RecipeSorter;
+import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import com.xyrth.fishies.compat.HungerOverhaulValues;
 import com.xyrth.fishies.entity.EntityWaterSpit;
@@ -15,6 +20,8 @@ import com.xyrth.fishies.item.ItemFishiesDish;
 import com.xyrth.fishies.item.ItemFishiesFood;
 import com.xyrth.fishies.item.ItemFishiesSpawnEgg;
 import com.xyrth.fishies.item.ItemInsects;
+import com.xyrth.fishies.item.ItemTackleTray;
+import com.xyrth.fishies.item.ItemTacklebox;
 import com.xyrth.fishies.item.ItemWorms;
 import com.xyrth.fishies.log.FishingLogEvents;
 import com.xyrth.fishies.network.FishiesNetwork;
@@ -23,11 +30,13 @@ import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.spawn.FreshwaterSpawning;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
+import com.xyrth.fishies.tackle.RecipeTackleboxUpgrade;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.common.registry.EntityRegistry;
 import cpw.mods.fml.common.registry.GameRegistry;
 
@@ -43,6 +52,9 @@ public class CommonProxy {
     public static ItemWorms worms;
     /** Insects: fishing bait (archerfish). */
     public static ItemInsects insects;
+    /** Tacklebox (tiers 0-4 as damage) and the Tackle Tray that upgrades it. */
+    public static ItemTacklebox tacklebox;
+    public static ItemTackleTray tackleTray;
 
     public void preInit(FMLPreInitializationEvent event) {
         Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
@@ -50,8 +62,7 @@ public class CommonProxy {
         // Each creature is registered under the name "fishies.<Name>", e.g. /summon fishies.Catfish
         int id = 0;
         for (FishiesSpecies species : FishiesSpecies.values()) {
-            EntityRegistry
-                .registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
+            EntityRegistry.registerModEntity(species.entityClass, species.entityName, id++, Fishies.instance, 64, 3, true);
         }
         // The archerfish's water jet (its own ID, well clear of the creatures').
         EntityRegistry.registerModEntity(EntityWaterSpit.class, "WaterSpit", 100, Fishies.instance, 64, 10, true);
@@ -68,6 +79,10 @@ public class CommonProxy {
         GameRegistry.registerItem(worms, "worms");
         insects = new ItemInsects();
         GameRegistry.registerItem(insects, "insects");
+        tacklebox = new ItemTacklebox();
+        GameRegistry.registerItem(tacklebox, "tacklebox");
+        tackleTray = new ItemTackleTray();
+        GameRegistry.registerItem(tackleTray, "tackle_tray");
         MinecraftForge.EVENT_BUS.register(new WormDrops());
 
         FreshwaterSpawning.createSpawnCategories();
@@ -102,6 +117,45 @@ public class CommonProxy {
 
         // Fishing bait (after the Ore Dictionary names and HarvestCraft dishes are in).
         Bait.init();
+
+        // Tacklebox: its window, the tray upgrade (box + tray = next tier, contents kept) and, unless turned off
+        // (say, when trays come from tourneys), recipes for the box and the tray.
+        NetworkRegistry.INSTANCE.registerGuiHandler(Fishies.instance, new FishiesGuiHandler());
+        RecipeSorter.register(
+            Fishies.MODID + ":tacklebox_upgrade",
+            RecipeTackleboxUpgrade.class,
+            RecipeSorter.Category.SHAPELESS,
+            "after:minecraft:shapeless");
+        GameRegistry.addRecipe(new RecipeTackleboxUpgrade());
+        if (Config.tackleRecipes) {
+            GameRegistry.addRecipe(
+                new ShapedOreRecipe(
+                    new ItemStack(tacklebox, 1, 0),
+                    " I ",
+                    "DCD",
+                    'I',
+                    "ingotIron",
+                    'D',
+                    "dyeGreen",
+                    'C',
+                    Blocks.chest));
+            GameRegistry.addRecipe(
+                new ShapedOreRecipe(
+                    new ItemStack(tackleTray),
+                    "DID",
+                    "PPP",
+                    'D',
+                    "dyeGreen",
+                    'I',
+                    "ingotIron",
+                    'P',
+                    "plankWood"));
+        }
+    }
+
+    /** Client only (see ClientProxy): the GUI for an item window. */
+    public Object clientGui(int id, EntityPlayer player, int x) {
+        return null;
     }
 
     public void postInit(FMLPostInitializationEvent event) {
@@ -121,6 +175,6 @@ public class CommonProxy {
     /** Client only (see ClientProxy): the state of this player's tension fight. */
     public void receiveFight(MessageFight message) {}
 
-    /** Client only (see ClientProxy): someone set a new Server Best. */
+    /** Client only (see ClientProxy): someone set a new Server Biggest or Server Smallest. */
     public void receiveServerBest(MessageServerBest message) {}
 }
