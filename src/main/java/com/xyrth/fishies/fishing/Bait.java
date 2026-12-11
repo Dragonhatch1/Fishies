@@ -73,7 +73,14 @@ public final class Bait {
             FishiesFood.SLIMY_SCULPIN,
             FishiesFood.ARCTIC_CHAR,
             FishiesFood.LAKE_WHITEFISH,
-            FishiesFood.BURBOT);
+            FishiesFood.BURBOT,
+            FishiesFood.SMALLMOUTH_BASS,
+            FishiesFood.BARBEL,
+            FishiesFood.CHUB,
+            FishiesFood.SHORTHEAD_REDHORSE,
+            FishiesFood.BLACK_CRAPPIE,
+            FishiesFood.PUMPKINSEED,
+            FishiesFood.TENCH);
 
         add(
             "insects",
@@ -83,7 +90,10 @@ public final class Bait {
             FishiesFood.BLUEGILL,
             FishiesFood.TROUT,
             FishiesFood.BALA_SHARK,
-            FishiesFood.ARCTIC_GRAYLING);
+            FishiesFood.ARCTIC_GRAYLING,
+            FishiesFood.SMALLMOUTH_BASS,
+            FishiesFood.CHUB,
+            FishiesFood.PUMPKINSEED);
 
         add(
             "crawfish",
@@ -95,7 +105,9 @@ public final class Bait {
             FishiesFood.WALLEYE,
             FishiesFood.FRESHWATER_DRUM,
             FishiesFood.MBU_PUFFERFISH,
-            FishiesFood.GIANT_FRESHWATER_STINGRAY);
+            FishiesFood.GIANT_FRESHWATER_STINGRAY,
+            FishiesFood.SMALLMOUTH_BASS,
+            FishiesFood.BOWFIN);
 
         add(
             "live",
@@ -110,7 +122,10 @@ public final class Bait {
             FishiesFood.LARGETOOTH_SAWFISH,
             FishiesFood.TAIMEN,
             FishiesFood.SHEEFISH,
-            FishiesFood.LAKE_TROUT);
+            FishiesFood.LAKE_TROUT,
+            FishiesFood.WELS_CATFISH,
+            FishiesFood.MUSKELLUNGE,
+            FishiesFood.BOWFIN);
 
         // Cold live bait: the small cold-water fish, for the cold predators.
         add(
@@ -136,7 +151,14 @@ public final class Bait {
             public boolean matches(ItemStack stack) {
                 return stack.getItem() == Items.bread || hasOre(stack, "cropCorn");
             }
-        }, breadIcons, FishiesFood.CARP, FishiesFood.AMERICAN_SHAD, FishiesFood.BALA_SHARK);
+        },
+            breadIcons,
+            FishiesFood.CARP,
+            FishiesFood.AMERICAN_SHAD,
+            FishiesFood.BALA_SHARK,
+            FishiesFood.BARBEL,
+            FishiesFood.CHUB,
+            FishiesFood.TENCH);
 
         add(
             "flesh",
@@ -144,7 +166,9 @@ public final class Bait {
             icons(new ItemStack(Items.rotten_flesh)),
             FishiesFood.CATFISH,
             FishiesFood.ALLIGATOR_GAR,
-            FishiesFood.BLACK_PIRANHA);
+            FishiesFood.BLACK_PIRANHA,
+            FishiesFood.WELS_CATFISH,
+            FishiesFood.BOWFIN);
 
         add(
             "shrimp",
@@ -160,7 +184,9 @@ public final class Bait {
             FishiesFood.GIANT_FRESHWATER_STINGRAY,
             FishiesFood.ARCTIC_CHAR,
             FishiesFood.LAKE_WHITEFISH,
-            FishiesFood.RAINBOW_SMELT);
+            FishiesFood.RAINBOW_SMELT,
+            FishiesFood.SHORTHEAD_REDHORSE,
+            FishiesFood.BLACK_CRAPPIE);
 
         // Roe: sturgeon caviar, a HarvestCraft dish (only there with HarvestCraft).
         if (CommonProxy.dish != null) {

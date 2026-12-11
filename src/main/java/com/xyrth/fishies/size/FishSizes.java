@@ -119,6 +119,26 @@ public final class FishSizes {
                 return new Range(30.0F, 50.0F, 100.0F, 1.2F);
             case RAINBOW_SMELT:
                 return new Range(10.0F, 18.0F, 30.0F, 0.05F);
+            case SMALLMOUTH_BASS:
+                return new Range(20.0F, 35.0F, 60.0F, 0.8F);
+            case BARBEL:
+                return new Range(30.0F, 50.0F, 90.0F, 1.5F);
+            case CHUB:
+                return new Range(20.0F, 35.0F, 60.0F, 0.6F);
+            case SHORTHEAD_REDHORSE:
+                return new Range(25.0F, 38.0F, 60.0F, 0.7F);
+            case WELS_CATFISH:
+                return new Range(100.0F, 170.0F, 270.0F, 40F);
+            case MUSKELLUNGE:
+                return new Range(70.0F, 110.0F, 160.0F, 9F);
+            case BLACK_CRAPPIE:
+                return new Range(12.0F, 22.0F, 40.0F, 0.3F);
+            case PUMPKINSEED:
+                return new Range(8.0F, 14.0F, 25.0F, 0.12F);
+            case TENCH:
+                return new Range(20.0F, 35.0F, 65.0F, 1.0F);
+            case BOWFIN:
+                return new Range(40.0F, 60.0F, 100.0F, 2.5F);
             default:
                 return null;
         }

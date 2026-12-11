@@ -134,6 +134,13 @@ public class Config {
     public static int lakeWhitefishWeight = 8;
     public static int burbotWeight = 5;
     public static int rainbowSmeltWeight = 10;
+    public static int smallmouthBassWeight = 8;
+    public static int barbelWeight = 6;
+    public static int chubWeight = 8;
+    public static int shortheadRedhorseWeight = 6;
+    public static int blackCrappieWeight = 8;
+    public static int pumpkinseedWeight = 10;
+    public static int tenchWeight = 6;
 
     /** Damage (half-hearts) of each bull shark bite. */
     public static float bullSharkBiteDamage = 6.0F;
@@ -366,6 +373,17 @@ public class Config {
         lakeWhitefishWeight = weight(configuration, "lakeWhitefishWeight", lakeWhitefishWeight, "Lake Whitefish");
         burbotWeight = weight(configuration, "burbotWeight", burbotWeight, "Burbot");
         rainbowSmeltWeight = weight(configuration, "rainbowSmeltWeight", rainbowSmeltWeight, "Rainbow Smelt");
+        smallmouthBassWeight = weight(configuration, "smallmouthBassWeight", smallmouthBassWeight, "Smallmouth Bass");
+        barbelWeight = weight(configuration, "barbelWeight", barbelWeight, "Barbel");
+        chubWeight = weight(configuration, "chubWeight", chubWeight, "Chub");
+        shortheadRedhorseWeight = weight(
+            configuration,
+            "shortheadRedhorseWeight",
+            shortheadRedhorseWeight,
+            "Shorthead Redhorse");
+        blackCrappieWeight = weight(configuration, "blackCrappieWeight", blackCrappieWeight, "Black Crappie");
+        pumpkinseedWeight = weight(configuration, "pumpkinseedWeight", pumpkinseedWeight, "Pumpkinseed");
+        tenchWeight = weight(configuration, "tenchWeight", tenchWeight, "Tench");
 
         if (configuration.hasChanged()) {
             configuration.save();

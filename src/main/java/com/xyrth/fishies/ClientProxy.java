@@ -59,13 +59,17 @@ import com.xyrth.fishies.entity.EntityArcherfish;
 import com.xyrth.fishies.entity.EntityArcticChar;
 import com.xyrth.fishies.entity.EntityArcticGrayling;
 import com.xyrth.fishies.entity.EntityBalaShark;
+import com.xyrth.fishies.entity.EntityBarbel;
+import com.xyrth.fishies.entity.EntityBlackCrappie;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
+import com.xyrth.fishies.entity.EntityBowfin;
 import com.xyrth.fishies.entity.EntityBullShark;
 import com.xyrth.fishies.entity.EntityBullTrout;
 import com.xyrth.fishies.entity.EntityBurbot;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
+import com.xyrth.fishies.entity.EntityChub;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
@@ -80,18 +84,24 @@ import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
+import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
+import com.xyrth.fishies.entity.EntityPumpkinseed;
 import com.xyrth.fishies.entity.EntityRainbowSmelt;
 import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntitySheefish;
+import com.xyrth.fishies.entity.EntityShortheadRedhorse;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
 import com.xyrth.fishies.entity.EntitySlimySculpin;
+import com.xyrth.fishies.entity.EntitySmallmouthBass;
 import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTaimen;
+import com.xyrth.fishies.entity.EntityTench;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityWaterSpit;
+import com.xyrth.fishies.entity.EntityWelsCatfish;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.log.ServerRecords;
@@ -189,6 +199,38 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityRainbowSmelt.class,
             new RenderSwimmingFish(new ModelRiverFish(), "rainbow_smelt", 0.35F));
+        // Temperate-water fish, on the existing bodies: river fish, catfish (wels, bowfin), pike (muskie), panfish
+        // (crappie, pumpkinseed) and carp (tench).
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntitySmallmouthBass.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "smallmouth_bass", 0.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBarbel.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "barbel", 0.8F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityChub.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "chub", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityShortheadRedhorse.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "shorthead_redhorse", 0.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityWelsCatfish.class,
+            new RenderSwimmingFish(new ModelCatfish(), "wels_catfish", 1.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityMuskellunge.class,
+            new RenderSwimmingFish(new ModelPike(), "muskellunge", 1.2F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBlackCrappie.class,
+            new RenderSwimmingFish(new ModelPanfish(), "black_crappie", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityPumpkinseed.class,
+            new RenderSwimmingFish(new ModelPanfish(), "pumpkinseed", 0.5F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityTench.class,
+            new RenderSwimmingFish(new ModelCarp(), "tench", 0.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBowfin.class,
+            new RenderSwimmingFish(new ModelCatfish(), "bowfin", 0.9F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
         RenderingRegistry.registerEntityRenderingHandler(

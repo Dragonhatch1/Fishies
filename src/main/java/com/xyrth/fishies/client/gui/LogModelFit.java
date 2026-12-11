@@ -91,6 +91,26 @@ final class LogModelFit {
                 return new LogModelFit(0.956F, 0.292F, 0.173F, 0.053F);
             case RAINBOW_SMELT:
                 return new LogModelFit(0.328F, 0.153F, 0.077F, 0.011F);
+            case SMALLMOUTH_BASS:
+                return new LogModelFit(0.656F, 0.306F, 0.153F, 0.021F);
+            case BARBEL:
+                return new LogModelFit(0.750F, 0.350F, 0.175F, 0.025F);
+            case CHUB:
+                return new LogModelFit(0.562F, 0.262F, 0.131F, 0.018F);
+            case SHORTHEAD_REDHORSE:
+                return new LogModelFit(0.656F, 0.306F, 0.153F, 0.021F);
+            case WELS_CATFISH:
+                return new LogModelFit(1.912F, 0.585F, 0.345F, 0.105F);
+            case MUSKELLUNGE:
+                return new LogModelFit(1.875F, 0.525F, 0.187F, -0.112F);
+            case BLACK_CRAPPIE:
+                return new LogModelFit(0.412F, 0.300F, 0.150F, 0.019F);
+            case PUMPKINSEED:
+                return new LogModelFit(0.343F, 0.250F, 0.125F, 0.016F);
+            case TENCH:
+                return new LogModelFit(0.787F, 0.306F, 0.175F, 0.044F);
+            case BOWFIN:
+                return new LogModelFit(1.012F, 0.310F, 0.183F, 0.056F);
             default:
                 return new LogModelFit(0.7F, 0.33F, 0.16F, 0.0F);
         }

@@ -68,6 +68,10 @@ public final class FightProfile {
     private static final FightProfile TAIMEN = new FightProfile(1.9F, 26.0F, 0.03F, 25, 55, 0.16F);
     /** Sheefish: big and silver, with frequent short, leaping runs. */
     private static final FightProfile SHEEFISH = new FightProfile(1.3F, 12.0F, 0.035F, 12, 28, 0.2F);
+    /** Wels catfish: legendary. Enormous and slow, with long, unstoppable runs for the bottom. */
+    private static final FightProfile WELS = new FightProfile(2.0F, 28.0F, 0.015F, 35, 70, 0.16F);
+    /** Muskellunge: legendary. Violent head-shakes and sudden bursts. */
+    private static final FightProfile MUSKIE = new FightProfile(1.8F, 22.0F, 0.04F, 10, 30, 0.17F);
     /** Anything else (shrimp and the like): barely a fight. */
     private static final FightProfile TINY = new FightProfile(0.4F, 2.0F, 0.01F, 4, 8, 0.36F);
 
@@ -128,6 +132,23 @@ public final class FightProfile {
                 return TAIMEN;
             case SHEEFISH:
                 return SHEEFISH;
+            case SMALLMOUTH_BASS:
+                return BASS;
+            case CHUB:
+            case SHORTHEAD_REDHORSE:
+                return STEADY;
+            case BARBEL:
+            case TENCH:
+                return HEAVY;
+            case BLACK_CRAPPIE:
+            case PUMPKINSEED:
+                return PANFISH;
+            case BOWFIN:
+                return GAR;
+            case WELS_CATFISH:
+                return WELS;
+            case MUSKELLUNGE:
+                return MUSKIE;
             default:
                 return TINY;
         }

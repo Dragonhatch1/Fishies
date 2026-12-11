@@ -9,13 +9,17 @@ import com.xyrth.fishies.entity.EntityArcherfish;
 import com.xyrth.fishies.entity.EntityArcticChar;
 import com.xyrth.fishies.entity.EntityArcticGrayling;
 import com.xyrth.fishies.entity.EntityBalaShark;
+import com.xyrth.fishies.entity.EntityBarbel;
+import com.xyrth.fishies.entity.EntityBlackCrappie;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
+import com.xyrth.fishies.entity.EntityBowfin;
 import com.xyrth.fishies.entity.EntityBullShark;
 import com.xyrth.fishies.entity.EntityBullTrout;
 import com.xyrth.fishies.entity.EntityBurbot;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
+import com.xyrth.fishies.entity.EntityChub;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
@@ -30,17 +34,23 @@ import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
+import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
+import com.xyrth.fishies.entity.EntityPumpkinseed;
 import com.xyrth.fishies.entity.EntityRainbowSmelt;
 import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntitySheefish;
+import com.xyrth.fishies.entity.EntityShortheadRedhorse;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
 import com.xyrth.fishies.entity.EntitySlimySculpin;
+import com.xyrth.fishies.entity.EntitySmallmouthBass;
 import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTaimen;
+import com.xyrth.fishies.entity.EntityTench;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
+import com.xyrth.fishies.entity.EntityWelsCatfish;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 
 /**
@@ -90,7 +100,18 @@ public enum FishiesSpecies {
     ARCTIC_CHAR(EntityArcticChar.class, "ArcticChar", 0x3A5058, 0xE05A2A),
     LAKE_WHITEFISH(EntityLakeWhitefish.class, "LakeWhitefish", 0xCCD2D6, 0x6A7A84),
     BURBOT(EntityBurbot.class, "Burbot", 0x7A6E44, 0x2A2414),
-    RAINBOW_SMELT(EntityRainbowSmelt.class, "RainbowSmelt", 0xD0E0E4, 0xB088C0);
+    RAINBOW_SMELT(EntityRainbowSmelt.class, "RainbowSmelt", 0xD0E0E4, 0xB088C0),
+    // Temperate waters
+    SMALLMOUTH_BASS(EntitySmallmouthBass.class, "SmallmouthBass", 0x9A7A42, 0x3E301A),
+    BARBEL(EntityBarbel.class, "Barbel", 0xB09050, 0xB0603A),
+    CHUB(EntityChub.class, "Chub", 0xB8B49A, 0xD06A2A),
+    SHORTHEAD_REDHORSE(EntityShortheadRedhorse.class, "ShortheadRedhorse", 0xA89454, 0xD03A22),
+    WELS_CATFISH(EntityWelsCatfish.class, "WelsCatfish", 0x6A6A50, 0x24261C),
+    MUSKELLUNGE(EntityMuskellunge.class, "Muskellunge", 0xA8AE80, 0x3E4428),
+    BLACK_CRAPPIE(EntityBlackCrappie.class, "BlackCrappie", 0xB8BCAE, 0x1E2220),
+    PUMPKINSEED(EntityPumpkinseed.class, "Pumpkinseed", 0xF08A2A, 0x3AA0A8),
+    TENCH(EntityTench.class, "Tench", 0x6A7A34, 0xC02818),
+    BOWFIN(EntityBowfin.class, "Bowfin", 0x6E7448, 0x101010);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

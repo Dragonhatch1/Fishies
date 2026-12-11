@@ -105,6 +105,22 @@ public final class BiteProfile {
                 return CAUTIOUS;
             case BURBOT:
                 return MOUTHER;
+            case SMALLMOUTH_BASS:
+                return BASS;
+            case CHUB:
+            case BLACK_CRAPPIE:
+            case PUMPKINSEED:
+                return PANFISH;
+            case BARBEL:
+            case SHORTHEAD_REDHORSE:
+            case TENCH:
+                return MOUTHER;
+            case WELS_CATFISH:
+                return STURGEON;
+            case MUSKELLUNGE:
+                return GAR;
+            case BOWFIN:
+                return AMBUSH;
             default:
                 return CAUTIOUS;
         }

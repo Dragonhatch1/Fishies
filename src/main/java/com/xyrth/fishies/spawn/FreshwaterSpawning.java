@@ -23,13 +23,17 @@ import com.xyrth.fishies.entity.EntityArcherfish;
 import com.xyrth.fishies.entity.EntityArcticChar;
 import com.xyrth.fishies.entity.EntityArcticGrayling;
 import com.xyrth.fishies.entity.EntityBalaShark;
+import com.xyrth.fishies.entity.EntityBarbel;
+import com.xyrth.fishies.entity.EntityBlackCrappie;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
+import com.xyrth.fishies.entity.EntityBowfin;
 import com.xyrth.fishies.entity.EntityBullShark;
 import com.xyrth.fishies.entity.EntityBullTrout;
 import com.xyrth.fishies.entity.EntityBurbot;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
+import com.xyrth.fishies.entity.EntityChub;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
@@ -44,17 +48,23 @@ import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
+import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
+import com.xyrth.fishies.entity.EntityPumpkinseed;
 import com.xyrth.fishies.entity.EntityRainbowSmelt;
 import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntitySheefish;
+import com.xyrth.fishies.entity.EntityShortheadRedhorse;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
 import com.xyrth.fishies.entity.EntitySlimySculpin;
+import com.xyrth.fishies.entity.EntitySmallmouthBass;
 import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTaimen;
+import com.xyrth.fishies.entity.EntityTench;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
+import com.xyrth.fishies.entity.EntityWelsCatfish;
 import com.xyrth.fishies.entity.EntityYellowPerch;
 
 /**
@@ -73,7 +83,9 @@ import com.xyrth.fishies.entity.EntityYellowPerch;
  * <li>Cold: yellow perch (pond), signal crayfish (pond), walleye, northern pike, trout, lake trout, lake whitefish,
  * burbot, rainbow smelt; the rare Arctic char (about 1 in 20 spawns, not in ponds)</li>
  * <li>Temperate: bluegill (pond), yellow perch (pond), crawfish (pond), glass shrimp (pond), largemouth bass, carp,
- * catfish, mitten crab, freshwater jellyfish; the rare tadpole shrimp in ponds only (about 1 in 20 spawns there)</li>
+ * catfish, mitten crab, freshwater jellyfish, black crappie, pumpkinseed, tench; the rare bowfin (about 1 in 20) and
+ * the legendary muskellunge (about 1 in 100), not in ponds; the rare tadpole shrimp in ponds only (about 1 in 20 spawns
+ * there)</li>
  * <li>Warm: bluegill (pond), crawfish (pond), glass shrimp (pond), peacock bass, archerfish, Mbu pufferfish, black
  * piranha, bala shark, motoro stingray, catfish, giant river prawn; in lakes at least 3 blocks deep the rare bull
  * shark (about 1 in 20 spawns) and the legendary largetooth sawfish and giant freshwater stingray (about 1 in 100
@@ -154,6 +166,12 @@ public class FreshwaterSpawning {
 
         if (river && !swamp && climate == FreshwaterHabitat.Climate.TEMPERATE) {
             add(list, EntityMittenCrab.class, Config.mittenCrabWeight, 2, 4);
+            // Temperate-river fish: found nowhere else.
+            add(list, EntitySmallmouthBass.class, Config.smallmouthBassWeight, 1, 3);
+            add(list, EntityBarbel.class, Config.barbelWeight, 1, 2);
+            add(list, EntityChub.class, Config.chubWeight, 2, 4);
+            add(list, EntityShortheadRedhorse.class, Config.shortheadRedhorseWeight, 2, 3);
+            add(list, EntityWelsCatfish.class, rareWeight(list, LEGENDARY_ONE_IN), 1, 1);
         }
         if ((river || swamp) && climate == FreshwaterHabitat.Climate.WARM) {
             add(list, EntityGiantRiverPrawn.class, Config.giantRiverPrawnWeight, 1, 2);
@@ -205,6 +223,8 @@ public class FreshwaterSpawning {
      * stingray: legendary. Fixed on purpose.
      */
     private static final int SAWFISH_ONE_IN = 100;
+    /** About 1 in this many spawns where they live is a wels catfish or a muskellunge: legendary. Fixed on purpose. */
+    private static final int LEGENDARY_ONE_IN = 100;
     /** About 1 in this many spawns in cold rivers is a taimen: legendary. Fixed on purpose. */
     private static final int TAIMEN_ONE_IN = 100;
     /** Bull sharks and sawfish need lakes at least this deep. */
@@ -261,6 +281,14 @@ public class FreshwaterSpawning {
                     add(list, EntityCatfish.class, Config.catfishWeight, 1, 2);
                     add(list, EntityMittenCrab.class, Config.mittenCrabWeight, 2, 4);
                     add(list, EntityFreshwaterJellyfish.class, Config.freshwaterJellyfishWeight, 2, 5);
+                    // Temperate-lake fish: found nowhere else.
+                    add(list, EntityBlackCrappie.class, Config.blackCrappieWeight, 3, 5);
+                    add(list, EntityPumpkinseed.class, Config.pumpkinseedWeight, 2, 4);
+                    add(list, EntityTench.class, Config.tenchWeight, 1, 2);
+                    int bowfin = rareWeight(list);
+                    int muskie = rareWeight(list, LEGENDARY_ONE_IN);
+                    add(list, EntityBowfin.class, bowfin, 1, 1);
+                    add(list, EntityMuskellunge.class, muskie, 1, 1);
                 } else {
                     add(list, EntityTadpoleShrimp.class, rareWeight(list), 1, 2);
                 }

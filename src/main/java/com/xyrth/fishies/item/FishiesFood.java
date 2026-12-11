@@ -63,7 +63,18 @@ public enum FishiesFood {
     ARCTIC_CHAR("arctic_char", FishiesSpecies.ARCTIC_CHAR, true, 2, 0.1F, 6, 0.7F),
     LAKE_WHITEFISH("lake_whitefish", FishiesSpecies.LAKE_WHITEFISH, true, 2, 0.1F, 5, 0.6F),
     BURBOT("burbot", FishiesSpecies.BURBOT, true, 2, 0.1F, 6, 0.7F),
-    RAINBOW_SMELT("rainbow_smelt", FishiesSpecies.RAINBOW_SMELT, true, 1, 0.1F, 3, 0.4F);
+    RAINBOW_SMELT("rainbow_smelt", FishiesSpecies.RAINBOW_SMELT, true, 1, 0.1F, 3, 0.4F),
+    // Temperate waters
+    SMALLMOUTH_BASS("smallmouth_bass", FishiesSpecies.SMALLMOUTH_BASS, true, 2, 0.1F, 6, 0.7F),
+    BARBEL("barbel", FishiesSpecies.BARBEL, true, 2, 0.1F, 6, 0.7F),
+    CHUB("chub", FishiesSpecies.CHUB, true, 2, 0.1F, 5, 0.6F),
+    SHORTHEAD_REDHORSE("shorthead_redhorse", FishiesSpecies.SHORTHEAD_REDHORSE, true, 2, 0.1F, 5, 0.6F),
+    WELS_CATFISH("wels_catfish", FishiesSpecies.WELS_CATFISH, true, 3, 0.2F, 8, 0.9F),
+    MUSKELLUNGE("muskellunge", FishiesSpecies.MUSKELLUNGE, true, 3, 0.2F, 8, 0.9F),
+    BLACK_CRAPPIE("black_crappie", FishiesSpecies.BLACK_CRAPPIE, true, 1, 0.1F, 4, 0.5F),
+    PUMPKINSEED("pumpkinseed", FishiesSpecies.PUMPKINSEED, true, 1, 0.1F, 4, 0.5F),
+    TENCH("tench", FishiesSpecies.TENCH, true, 2, 0.1F, 6, 0.7F),
+    BOWFIN("bowfin", FishiesSpecies.BOWFIN, true, 2, 0.1F, 6, 0.7F);
     // The freshwater jellyfish has no food: it can't be caught.
 
     /** Used for the item names (item.fishies.raw.&lt;name&gt;) and icons (fishies:raw_&lt;name&gt;). */
