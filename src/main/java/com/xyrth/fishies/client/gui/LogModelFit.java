@@ -61,6 +61,12 @@ final class LogModelFit {
                 return new LogModelFit(0.569F, 0.350F, 0.175F, 0.0F);
             case BLACK_PIRANHA:
                 return new LogModelFit(0.488F, 0.366F, 0.183F, 0.0F);
+            case BULL_SHARK:
+                return new LogModelFit(2.000F, 0.875F, 0.438F, 0.125F);
+            case LARGETOOTH_SAWFISH:
+                return new LogModelFit(2.588F, 0.450F, 0.225F, -0.113F);
+            case BALA_SHARK:
+                return new LogModelFit(0.422F, 0.197F, 0.098F, 0.014F);
             default:
                 return new LogModelFit(0.7F, 0.33F, 0.16F, 0.0F);
         }

@@ -80,6 +80,12 @@ public final class BiteProfile {
                 return PUFFER;
             case BLACK_PIRANHA:
                 return FRENZY;
+            case BULL_SHARK:
+                return ARAPAIMA;
+            case LARGETOOTH_SAWFISH:
+                return STURGEON;
+            case BALA_SHARK:
+                return PANFISH;
             default:
                 return CAUTIOUS;
         }

@@ -46,7 +46,10 @@ public enum FishiesFood {
     ARCHERFISH("archerfish", FishiesSpecies.ARCHERFISH, true, 1, 0.1F, 4, 0.5F),
     /** Raw is poisonous, like vanilla pufferfish (see ItemFishiesFood). */
     MBU_PUFFERFISH("mbu_pufferfish", FishiesSpecies.MBU_PUFFERFISH, true, 1, 0.1F, 5, 0.6F),
-    BLACK_PIRANHA("black_piranha", FishiesSpecies.BLACK_PIRANHA, true, 1, 0.1F, 4, 0.5F);
+    BLACK_PIRANHA("black_piranha", FishiesSpecies.BLACK_PIRANHA, true, 1, 0.1F, 4, 0.5F),
+    BULL_SHARK("bull_shark", FishiesSpecies.BULL_SHARK, true, 3, 0.2F, 8, 0.9F),
+    LARGETOOTH_SAWFISH("largetooth_sawfish", FishiesSpecies.LARGETOOTH_SAWFISH, true, 3, 0.2F, 8, 0.9F),
+    BALA_SHARK("bala_shark", FishiesSpecies.BALA_SHARK, true, 1, 0.1F, 4, 0.5F);
     // The freshwater jellyfish has no food: it can't be caught.
 
     /** Used for the item names (item.fishies.raw.&lt;name&gt;) and icons (fishies:raw_&lt;name&gt;). */

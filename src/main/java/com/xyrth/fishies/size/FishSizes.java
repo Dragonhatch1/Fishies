@@ -89,6 +89,12 @@ public final class FishSizes {
                 return new Range(25.0F, 45.0F, 75.0F, 2.2F);
             case BLACK_PIRANHA:
                 return new Range(15.0F, 25.0F, 42.0F, 0.45F);
+            case BULL_SHARK:
+                return new Range(150.0F, 230.0F, 340.0F, 120.0F);
+            case LARGETOOTH_SAWFISH:
+                return new Range(250.0F, 400.0F, 650.0F, 300.0F);
+            case BALA_SHARK:
+                return new Range(12.0F, 22.0F, 35.0F, 0.12F);
             default:
                 return null;
         }

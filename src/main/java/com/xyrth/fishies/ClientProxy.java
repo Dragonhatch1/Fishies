@@ -30,6 +30,7 @@ import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.client.log.ClientServerRecords;
 import com.xyrth.fishies.client.model.ModelAlligatorGar;
 import com.xyrth.fishies.client.model.ModelArapaima;
+import com.xyrth.fishies.client.model.ModelBullShark;
 import com.xyrth.fishies.client.model.ModelCarp;
 import com.xyrth.fishies.client.model.ModelCatfish;
 import com.xyrth.fishies.client.model.ModelCrawfish;
@@ -41,6 +42,7 @@ import com.xyrth.fishies.client.model.ModelPike;
 import com.xyrth.fishies.client.model.ModelPiranha;
 import com.xyrth.fishies.client.model.ModelPufferfish;
 import com.xyrth.fishies.client.model.ModelRiverFish;
+import com.xyrth.fishies.client.model.ModelSawfish;
 import com.xyrth.fishies.client.model.ModelSturgeon;
 import com.xyrth.fishies.client.model.ModelTadpoleShrimp;
 import com.xyrth.fishies.client.render.RenderCrawfish;
@@ -53,8 +55,10 @@ import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
 import com.xyrth.fishies.entity.EntityArcherfish;
+import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
+import com.xyrth.fishies.entity.EntityBullShark;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
@@ -64,6 +68,7 @@ import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
+import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityNorthernPike;
@@ -122,6 +127,16 @@ public class ClientProxy extends CommonProxy {
             EntityBlackPiranha.class,
             new RenderSwimmingFish(new ModelPiranha(), "black_piranha", 0.65F));
         RenderingRegistry.registerEntityRenderingHandler(EntityFreshwaterJellyfish.class, new RenderJellyfish());
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBullShark.class,
+            new RenderSwimmingFish(new ModelBullShark(), "bull_shark", 1.0F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityLargetoothSawfish.class,
+            new RenderSwimmingFish(new ModelSawfish(), "largetooth_sawfish", 0.9F));
+        // The bala shark shares the salmon and trout body shape.
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBalaShark.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "bala_shark", 0.45F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
         RenderingRegistry.registerEntityRenderingHandler(

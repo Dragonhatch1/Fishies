@@ -14,7 +14,7 @@ import com.xyrth.fishies.entity.ai.AIPiranhaHunt;
  * Black piranha: a dark, red-eyed piranha of tropical waters that swims in schools and bites any player or mob in the
  * water with it (see {@link AIPiranhaHunt}). Takes live bait and rotten flesh.
  */
-public class EntityBlackPiranha extends EntitySwimmingFish {
+public class EntityBlackPiranha extends EntitySwimmingFish implements IWaterBiter {
 
     /** Status byte sent to clients when it bites, to snap the jaw. */
     private static final byte BITE_EVENT = 44;
@@ -33,6 +33,7 @@ public class EntityBlackPiranha extends EntitySwimmingFish {
     }
 
     /** Bites the target (server side) and snaps the jaw for everyone watching. */
+    @Override
     public void bite(EntityLivingBase target) {
         if (target.attackEntityFrom(DamageSource.causeMobDamage(this), Config.piranhaBiteDamage)) {
             this.playSound("random.eat", 0.4F, 1.6F + this.rand.nextFloat() * 0.3F);

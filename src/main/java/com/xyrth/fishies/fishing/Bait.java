@@ -73,7 +73,8 @@ public final class Bait {
             icons(new ItemStack(CommonProxy.insects)),
             FishiesFood.ARCHERFISH,
             FishiesFood.BLUEGILL,
-            FishiesFood.TROUT);
+            FishiesFood.TROUT,
+            FishiesFood.BALA_SHARK);
 
         add(
             "crawfish",
@@ -94,7 +95,9 @@ public final class Bait {
             FishiesFood.ALLIGATOR_GAR,
             FishiesFood.ARAPAIMA,
             FishiesFood.PEACOCK_BASS,
-            FishiesFood.BLACK_PIRANHA);
+            FishiesFood.BLACK_PIRANHA,
+            FishiesFood.BULL_SHARK,
+            FishiesFood.LARGETOOTH_SAWFISH);
 
         List<ItemStack> breadIcons = icons(new ItemStack(Items.bread));
         List<ItemStack> corn = OreDictionary.getOres("cropCorn");
@@ -107,7 +110,7 @@ public final class Bait {
             public boolean matches(ItemStack stack) {
                 return stack.getItem() == Items.bread || hasOre(stack, "cropCorn");
             }
-        }, breadIcons, FishiesFood.CARP, FishiesFood.AMERICAN_SHAD);
+        }, breadIcons, FishiesFood.CARP, FishiesFood.AMERICAN_SHAD, FishiesFood.BALA_SHARK);
 
         add(
             "flesh",
@@ -125,7 +128,8 @@ public final class Bait {
             FishiesFood.FRESHWATER_DRUM,
             FishiesFood.LAKE_STURGEON,
             FishiesFood.SALMON,
-            FishiesFood.MBU_PUFFERFISH);
+            FishiesFood.MBU_PUFFERFISH,
+            FishiesFood.LARGETOOTH_SAWFISH);
 
         // Roe: sturgeon caviar, a HarvestCraft dish (only there with HarvestCraft).
         if (CommonProxy.dish != null) {

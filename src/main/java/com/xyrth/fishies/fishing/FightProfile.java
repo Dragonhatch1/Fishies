@@ -56,6 +56,10 @@ public final class FightProfile {
     private static final FightProfile PUFFER = new FightProfile(0.8F, 5.0F, 0.01F, 6, 12, 0.3F);
     /** Black piranha: small, but thrashes in quick bursts. */
     private static final FightProfile PIRANHA = new FightProfile(1.0F, 5.0F, 0.04F, 5, 12, 0.24F);
+    /** Bull shark: brutal, with long powerful runs. */
+    private static final FightProfile BULL_SHARK = new FightProfile(1.8F, 22.0F, 0.03F, 20, 45, 0.17F);
+    /** Largetooth sawfish: legendary, the hardest fight there is. Heavy, tireless, and it runs for the bottom. */
+    private static final FightProfile SAWFISH = new FightProfile(2.0F, 30.0F, 0.025F, 30, 70, 0.15F);
     /** Anything else (shrimp and the like): barely a fight. */
     private static final FightProfile TINY = new FightProfile(0.4F, 2.0F, 0.01F, 4, 8, 0.36F);
 
@@ -93,6 +97,12 @@ public final class FightProfile {
                 return PUFFER;
             case BLACK_PIRANHA:
                 return PIRANHA;
+            case BULL_SHARK:
+                return BULL_SHARK;
+            case LARGETOOTH_SAWFISH:
+                return SAWFISH;
+            case BALA_SHARK:
+                return PANFISH;
             default:
                 return TINY;
         }

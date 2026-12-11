@@ -6,8 +6,10 @@ import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
 import com.xyrth.fishies.entity.EntityArcherfish;
+import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
+import com.xyrth.fishies.entity.EntityBullShark;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
@@ -17,6 +19,7 @@ import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
+import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityNorthernPike;
@@ -59,7 +62,10 @@ public enum FishiesSpecies {
     MBU_PUFFERFISH(EntityMbuPufferfish.class, "MbuPufferfish", 0x8C9C3C, 0x3E4C1C),
     BLACK_PIRANHA(EntityBlackPiranha.class, "BlackPiranha", 0x34343C, 0xD03020),
     /** Can't be caught: no food item. */
-    FRESHWATER_JELLYFISH(EntityFreshwaterJellyfish.class, "FreshwaterJellyfish", 0xDCE8F0, 0xE0B0C8);
+    FRESHWATER_JELLYFISH(EntityFreshwaterJellyfish.class, "FreshwaterJellyfish", 0xDCE8F0, 0xE0B0C8),
+    BULL_SHARK(EntityBullShark.class, "BullShark", 0x727A80, 0xECECE6),
+    LARGETOOTH_SAWFISH(EntityLargetoothSawfish.class, "LargetoothSawfish", 0x8A7A52, 0xF2ECD8),
+    BALA_SHARK(EntityBalaShark.class, "BalaShark", 0xC8CED2, 0x18181A);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

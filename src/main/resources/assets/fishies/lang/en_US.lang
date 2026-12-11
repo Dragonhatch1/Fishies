@@ -190,6 +190,26 @@ gui.fishies.log.black_piranha.habit=Bites anything that swims with it. Snaps at 
 gui.fishies.log.black_piranha.rumour=Small fish vanish when it's about. So does rotten meat.
 entity.fishies.FreshwaterJellyfish.name=Freshwater Jellyfish
 
+# Bull shark, largetooth sawfish, bala shark
+entity.fishies.BullShark.name=Bull Shark
+item.fishies.raw.bull_shark.name=Raw Bull Shark
+item.fishies.cooked.bull_shark.name=Cooked Bull Shark
+gui.fishies.log.bull_shark.where=Warm rivers and swamps, and deep warm lakes. Rare.
+gui.fishies.log.bull_shark.habit=Hunts anything that swims within 8 blocks. Stay in your boat.
+gui.fishies.log.bull_shark.rumour=Follows the schools of small fish upriver.
+entity.fishies.LargetoothSawfish.name=Largetooth Sawfish
+item.fishies.raw.largetooth_sawfish.name=Raw Largetooth Sawfish
+item.fishies.cooked.largetooth_sawfish.name=Cooked Largetooth Sawfish
+gui.fishies.log.largetooth_sawfish.where=On the bottom of warm rivers and deep warm lakes. Legendary.
+gui.fishies.log.largetooth_sawfish.habit=Slashes its saw at anything that swims right beside it.
+gui.fishies.log.largetooth_sawfish.rumour=Rakes the riverbed for shrimp and small fish.
+entity.fishies.BalaShark.name=Bala Shark
+item.fishies.raw.bala_shark.name=Raw Bala Shark
+item.fishies.cooked.bala_shark.name=Cooked Bala Shark
+gui.fishies.log.bala_shark.where=Warm rivers, lakes and swamps, in schools.
+gui.fishies.log.bala_shark.habit=Not a shark at all. Skittish; nibbles before it bites.
+gui.fishies.log.bala_shark.rumour=Rises for bugs, and crumbs of bread.
+
 # Shiny variants
 gui.fishies.log.shiny.show=Click to see the shiny
 gui.fishies.log.shiny.back=Click for the normal colours

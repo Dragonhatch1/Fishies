@@ -20,8 +20,10 @@ import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
 import com.xyrth.fishies.entity.EntityArcherfish;
+import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
+import com.xyrth.fishies.entity.EntityBullShark;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
@@ -31,6 +33,7 @@ import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
+import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityNorthernPike;
@@ -59,7 +62,8 @@ import com.xyrth.fishies.entity.EntityYellowPerch;
  * <li>Temperate: bluegill (pond), yellow perch (pond), crawfish (pond), glass shrimp (pond), largemouth bass, carp,
  * catfish, mitten crab, freshwater jellyfish; the rare tadpole shrimp in ponds only (about 1 in 20 spawns there)</li>
  * <li>Warm: bluegill (pond), crawfish (pond), glass shrimp (pond), peacock bass, archerfish, Mbu pufferfish, black
- * piranha, catfish, giant river prawn; the rare
+ * piranha, bala shark, catfish, giant river prawn; in lakes at least 3 blocks deep the rare bull shark (about 1 in 20
+ * spawns) and the legendary largetooth sawfish (about 1 in 100); the rare
  * tadpole shrimp in ponds only; the rare arapaima in jungle lakes at least 3 blocks deep (about 1 in 20 spawns
  * there)</li>
  * </ul>
@@ -142,6 +146,7 @@ public class FreshwaterSpawning {
             add(list, EntityArcherfish.class, Config.archerfishWeight, 2, 4);
             add(list, EntityMbuPufferfish.class, Config.mbuPufferfishWeight, 1, 1);
             add(list, EntityBlackPiranha.class, Config.blackPiranhaWeight, 3, 5);
+            add(list, EntityBalaShark.class, Config.balaSharkWeight, 3, 6);
         }
         if (river && climate == FreshwaterHabitat.Climate.COLD) {
             add(list, EntitySignalCrayfish.class, Config.signalCrayfishWeight, 1, 3);
@@ -152,7 +157,13 @@ public class FreshwaterSpawning {
             add(list, EntityLakeSturgeon.class, rareWeight(list), 1, 1);
         }
         if ((river || swamp) && climate == FreshwaterHabitat.Climate.WARM) {
-            add(list, EntityAlligatorGar.class, rareWeight(list), 1, 1);
+            // Weights worked out from the same list, so the gar, bull shark and sawfish don't thin each other out.
+            int gar = rareWeight(list);
+            int bull = rareWeight(list, BULL_SHARK_ONE_IN);
+            int sawfish = rareWeight(list, SAWFISH_ONE_IN);
+            add(list, EntityAlligatorGar.class, gar, 1, 1);
+            add(list, EntityBullShark.class, bull, 1, 1);
+            add(list, EntityLargetoothSawfish.class, sawfish, 1, 1);
         }
         return list;
     }
@@ -163,13 +174,25 @@ public class FreshwaterSpawning {
      */
     private static final int RARE_RIVER_FISH_ONE_IN = 20;
 
+    /** About 1 in this many spawns in warm rivers, or warm lakes at least 3 deep, is a bull shark. Fixed on purpose. */
+    private static final int BULL_SHARK_ONE_IN = 20;
+    /** About 1 in this many spawns in the same waters is a largetooth sawfish: legendary. Fixed on purpose. */
+    private static final int SAWFISH_ONE_IN = 100;
+    /** Bull sharks and sawfish need lakes at least this deep. */
+    private static final int SHARK_LAKE_MIN_DEPTH = 3;
+
     /** A spawn weight that makes something about 1 in RARE_RIVER_FISH_ONE_IN of the spawns in this list. */
     private static int rareWeight(List<BiomeGenBase.SpawnListEntry> list) {
+        return rareWeight(list, RARE_RIVER_FISH_ONE_IN);
+    }
+
+    /** A spawn weight that makes something about 1 in oneIn of the spawns in this list. */
+    private static int rareWeight(List<BiomeGenBase.SpawnListEntry> list, int oneIn) {
         int total = 0;
         for (BiomeGenBase.SpawnListEntry entry : list) {
             total += entry.itemWeight;
         }
-        return Math.max(1, Math.round(total / (float) (RARE_RIVER_FISH_ONE_IN - 1)));
+        return Math.max(1, Math.round(total / (float) (oneIn - 1)));
     }
 
     // ---------------------------------------------------------------- lakes
@@ -219,6 +242,7 @@ public class FreshwaterSpawning {
                     add(list, EntityArcherfish.class, Config.archerfishWeight, 2, 4);
                     add(list, EntityMbuPufferfish.class, Config.mbuPufferfishWeight, 1, 1);
                     add(list, EntityBlackPiranha.class, Config.blackPiranhaWeight, 3, 5);
+                    add(list, EntityBalaShark.class, Config.balaSharkWeight, 3, 6);
                     add(list, EntityCatfish.class, Config.catfishWeight, 1, 2);
                     add(list, EntityGiantRiverPrawn.class, Config.giantRiverPrawnWeight, 1, 2);
 
@@ -230,6 +254,12 @@ public class FreshwaterSpawning {
                         }
                         int weight = Math.max(1, Math.round(total / (float) (ARAPAIMA_ONE_IN - 1)));
                         add(list, EntityArapaima.class, weight, 1, 1);
+                    }
+                    if (lake.depth >= SHARK_LAKE_MIN_DEPTH) {
+                        int bull = rareWeight(list, BULL_SHARK_ONE_IN);
+                        int sawfish = rareWeight(list, SAWFISH_ONE_IN);
+                        add(list, EntityBullShark.class, bull, 1, 1);
+                        add(list, EntityLargetoothSawfish.class, sawfish, 1, 1);
                     }
                 }
                 break;

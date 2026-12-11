@@ -125,6 +125,12 @@ public class Config {
     public static int mbuPufferfishWeight = 4;
     public static int blackPiranhaWeight = 6;
     public static int freshwaterJellyfishWeight = 6;
+    public static int balaSharkWeight = 8;
+
+    /** Damage (half-hearts) of each bull shark bite. */
+    public static float bullSharkBiteDamage = 6.0F;
+    /** Damage (half-hearts) of each slash of a largetooth sawfish's saw. */
+    public static float sawfishSwipeDamage = 3.0F;
 
     /** Damage (half-hearts) of each black piranha bite. */
     public static float piranhaBiteDamage = 1.0F;
@@ -302,6 +308,22 @@ public class Config {
             20.0F,
             "Damage of each Black Piranha bite, in half-hearts (0 = they snap but do no harm). Piranhas bite any player "
                 + "or mob in the water with them, except on Peaceful.");
+        bullSharkBiteDamage = configuration.getFloat(
+            "bullSharkBiteDamage",
+            CATEGORY_FISHING,
+            bullSharkBiteDamage,
+            0.0F,
+            40.0F,
+            "Damage of each Bull Shark bite, in half-hearts (0 = it snaps but does no harm). Bull sharks hunt any player "
+                + "or mob in the water within 8 blocks, except on Peaceful. Anyone in a boat is safe.");
+        sawfishSwipeDamage = configuration.getFloat(
+            "sawfishSwipeDamage",
+            CATEGORY_FISHING,
+            sawfishSwipeDamage,
+            0.0F,
+            40.0F,
+            "Damage of each slash of a Largetooth Sawfish's saw, in half-hearts. It only slashes at players and mobs "
+                + "right beside it in the water, except on Peaceful. Anyone in a boat is safe.");
         salmonWeight = weight(configuration, "salmonWeight", salmonWeight, "Salmon");
         troutWeight = weight(configuration, "troutWeight", troutWeight, "Trout");
         catfishWeight = weight(configuration, "catfishWeight", catfishWeight, "Catfish");
@@ -327,6 +349,7 @@ public class Config {
             "freshwaterJellyfishWeight",
             freshwaterJellyfishWeight,
             "Freshwater Jellyfish");
+        balaSharkWeight = weight(configuration, "balaSharkWeight", balaSharkWeight, "Bala Shark");
 
         if (configuration.hasChanged()) {
             configuration.save();
