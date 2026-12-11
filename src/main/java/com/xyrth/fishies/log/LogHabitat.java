@@ -4,12 +4,14 @@ import static com.xyrth.fishies.item.FishiesFood.ALLIGATOR_GAR;
 import static com.xyrth.fishies.item.FishiesFood.AMERICAN_SHAD;
 import static com.xyrth.fishies.item.FishiesFood.ARAPAIMA;
 import static com.xyrth.fishies.item.FishiesFood.ARCHERFISH;
+import static com.xyrth.fishies.item.FishiesFood.BLACK_PIRANHA;
 import static com.xyrth.fishies.item.FishiesFood.BLUEGILL;
 import static com.xyrth.fishies.item.FishiesFood.CARP;
 import static com.xyrth.fishies.item.FishiesFood.CATFISH;
 import static com.xyrth.fishies.item.FishiesFood.FRESHWATER_DRUM;
 import static com.xyrth.fishies.item.FishiesFood.LAKE_STURGEON;
 import static com.xyrth.fishies.item.FishiesFood.LARGEMOUTH_BASS;
+import static com.xyrth.fishies.item.FishiesFood.MBU_PUFFERFISH;
 import static com.xyrth.fishies.item.FishiesFood.NORTHERN_PIKE;
 import static com.xyrth.fishies.item.FishiesFood.PEACOCK_BASS;
 import static com.xyrth.fishies.item.FishiesFood.SALMON;
@@ -32,10 +34,12 @@ import com.xyrth.fishies.item.FishiesFood;
  */
 public enum LogHabitat {
 
-    RIVERS("rivers", 0x2F6F99, SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM, LAKE_STURGEON, ALLIGATOR_GAR),
+    RIVERS("rivers", 0x2F6F99, SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM, LAKE_STURGEON, ALLIGATOR_GAR,
+        MBU_PUFFERFISH, BLACK_PIRANHA),
     COLD_LAKES("cold_lakes", 0x3D6A80, TROUT, YELLOW_PERCH, WALLEYE, NORTHERN_PIKE),
     TEMPERATE_LAKES("temperate_lakes", 0x3F7A31, BLUEGILL, YELLOW_PERCH, LARGEMOUTH_BASS, CARP, CATFISH),
-    TROPICAL_WATERS("tropical_waters", 0xA35A16, BLUEGILL, CATFISH, PEACOCK_BASS, ARCHERFISH, ARAPAIMA, ALLIGATOR_GAR);
+    TROPICAL_WATERS("tropical_waters", 0xA35A16, BLUEGILL, CATFISH, PEACOCK_BASS, ARCHERFISH, MBU_PUFFERFISH,
+        BLACK_PIRANHA, ARAPAIMA, ALLIGATOR_GAR);
 
     /** Lang key part: gui.fishies.log.habitat.&lt;key&gt;. */
     public final String key;

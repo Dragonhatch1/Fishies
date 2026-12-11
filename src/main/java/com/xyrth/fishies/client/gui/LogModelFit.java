@@ -57,6 +57,10 @@ final class LogModelFit {
                 return new LogModelFit(1.913F, 0.450F, 0.169F, 0.169F);
             case ALLIGATOR_GAR:
                 return new LogModelFit(1.856F, 0.394F, 0.141F, 0.084F);
+            case MBU_PUFFERFISH:
+                return new LogModelFit(0.569F, 0.350F, 0.175F, 0.0F);
+            case BLACK_PIRANHA:
+                return new LogModelFit(0.488F, 0.366F, 0.183F, 0.0F);
             default:
                 return new LogModelFit(0.7F, 0.33F, 0.16F, 0.0F);
         }

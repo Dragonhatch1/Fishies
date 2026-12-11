@@ -24,7 +24,8 @@ public final class FightProfile {
     public final int surgeMax;
     public final float zoneWidth;
 
-    private FightProfile(float power, float endurance, float surgeChance, int surgeMin, int surgeMax, float zoneWidth) {
+    private FightProfile(float power, float endurance, float surgeChance, int surgeMin, int surgeMax,
+        float zoneWidth) {
         this.power = power;
         this.endurance = endurance;
         this.surgeChance = surgeChance;
@@ -51,6 +52,10 @@ public final class FightProfile {
     private static final FightProfile ARAPAIMA = new FightProfile(1.6F, 20.0F, 0.02F, 25, 50, 0.18F);
     /** Sturgeon: slow, heavy and tireless. */
     private static final FightProfile STURGEON = new FightProfile(1.5F, 20.0F, 0.015F, 30, 60, 0.2F);
+    /** Mbu pufferfish: a slow, stubborn plod, no real runs. */
+    private static final FightProfile PUFFER = new FightProfile(0.8F, 5.0F, 0.01F, 6, 12, 0.3F);
+    /** Black piranha: small, but thrashes in quick bursts. */
+    private static final FightProfile PIRANHA = new FightProfile(1.0F, 5.0F, 0.04F, 5, 12, 0.24F);
     /** Anything else (shrimp and the like): barely a fight. */
     private static final FightProfile TINY = new FightProfile(0.4F, 2.0F, 0.01F, 4, 8, 0.36F);
 
@@ -84,6 +89,10 @@ public final class FightProfile {
                 return ARAPAIMA;
             case LAKE_STURGEON:
                 return STURGEON;
+            case MBU_PUFFERFISH:
+                return PUFFER;
+            case BLACK_PIRANHA:
+                return PIRANHA;
             default:
                 return TINY;
         }

@@ -4,10 +4,14 @@ import java.util.List;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.IIcon;
+import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -53,10 +57,22 @@ public class ItemFishiesFood extends ItemFood {
         return this.cooked ? food.cookedSaturation : food.rawSaturation;
     }
 
+    /** Raw Mbu pufferfish is poisonous, the same as vanilla pufferfish: poison, hunger and nausea. */
+    @Override
+    protected void onFoodEaten(ItemStack stack, World world, EntityPlayer player) {
+        super.onFoodEaten(stack, world, player);
+        if (!world.isRemote && !this.cooked && FishiesFood.byDamage(stack.getItemDamage()) == FishiesFood.MBU_PUFFERFISH) {
+            player.addPotionEffect(new PotionEffect(Potion.poison.id, 1200, 3));
+            player.addPotionEffect(new PotionEffect(Potion.hunger.id, 300, 2));
+            player.addPotionEffect(new PotionEffect(Potion.confusion.id, 300, 1));
+        }
+    }
+
     /** item.fishies.raw.largemouth_bass, item.fishies.cooked.largemouth_bass, ... */
     @Override
     public String getUnlocalizedName(ItemStack stack) {
-        return this.getUnlocalizedName() + "." + FishiesFood.byDamage(stack.getItemDamage()).name;
+        return this.getUnlocalizedName() + "."
+            + FishiesFood.byDamage(stack.getItemDamage()).name;
     }
 
     @Override

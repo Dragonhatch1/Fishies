@@ -21,8 +21,7 @@ import com.xyrth.fishies.item.ItemTacklebox;
 
 /**
  * Fishing bait. The first bait in the angler's hotbar (slots 1 to 9, left to right, looking inside any tacklebox there)
- * is the one on the hook, and a fish only bites if it likes that bait. One bait is used up for every fish hooked, and a
- * missed bite steals one.
+ * is the one on the hook, and a fish only bites if it likes that bait. One bait is used up for every fish hooked, and a missed bite steals one.
  *
  * <p>
  * Each bait is a set of items and the fish that take it. To add a bait, add one {@link #add} line to {@link #init}.
@@ -84,7 +83,8 @@ public final class Bait {
             FishiesFood.PEACOCK_BASS,
             FishiesFood.CATFISH,
             FishiesFood.WALLEYE,
-            FishiesFood.FRESHWATER_DRUM);
+            FishiesFood.FRESHWATER_DRUM,
+            FishiesFood.MBU_PUFFERFISH);
 
         add(
             "live",
@@ -93,7 +93,8 @@ public final class Bait {
             FishiesFood.NORTHERN_PIKE,
             FishiesFood.ALLIGATOR_GAR,
             FishiesFood.ARAPAIMA,
-            FishiesFood.PEACOCK_BASS);
+            FishiesFood.PEACOCK_BASS,
+            FishiesFood.BLACK_PIRANHA);
 
         List<ItemStack> breadIcons = icons(new ItemStack(Items.bread));
         List<ItemStack> corn = OreDictionary.getOres("cropCorn");
@@ -113,7 +114,8 @@ public final class Bait {
             item(Items.rotten_flesh),
             icons(new ItemStack(Items.rotten_flesh)),
             FishiesFood.CATFISH,
-            FishiesFood.ALLIGATOR_GAR);
+            FishiesFood.ALLIGATOR_GAR,
+            FishiesFood.BLACK_PIRANHA);
 
         add(
             "shrimp",
@@ -122,7 +124,8 @@ public final class Bait {
             FishiesFood.YELLOW_PERCH,
             FishiesFood.FRESHWATER_DRUM,
             FishiesFood.LAKE_STURGEON,
-            FishiesFood.SALMON);
+            FishiesFood.SALMON,
+            FishiesFood.MBU_PUFFERFISH);
 
         // Roe: sturgeon caviar, a HarvestCraft dish (only there with HarvestCraft).
         if (CommonProxy.dish != null) {
@@ -238,10 +241,7 @@ public final class Bait {
             ItemStack now = player.inventory.mainInventory[ref.hotbar];
             // Hotbar slot n is slot 36 + n of the player's own inventory window (window 0).
             ((EntityPlayerMP) player).playerNetServerHandler.sendPacket(
-                new S2FPacketSetSlot(
-                    player.inventoryContainer.windowId,
-                    36 + ref.hotbar,
-                    now == null ? null : now.copy()));
+                new S2FPacketSetSlot(player.inventoryContainer.windowId, 36 + ref.hotbar, now == null ? null : now.copy()));
         }
     }
 

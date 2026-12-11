@@ -43,7 +43,11 @@ public enum FishiesFood {
     /** Dropped by the rare blue crawfish. Both items glint. */
     BLUE_CRAWFISH("blue_crawfish", null, false, 1, 0.1F, 6, 1.0F),
     // New species go after this point (the order is the item damage value).
-    ARCHERFISH("archerfish", FishiesSpecies.ARCHERFISH, true, 1, 0.1F, 4, 0.5F);
+    ARCHERFISH("archerfish", FishiesSpecies.ARCHERFISH, true, 1, 0.1F, 4, 0.5F),
+    /** Raw is poisonous, like vanilla pufferfish (see ItemFishiesFood). */
+    MBU_PUFFERFISH("mbu_pufferfish", FishiesSpecies.MBU_PUFFERFISH, true, 1, 0.1F, 5, 0.6F),
+    BLACK_PIRANHA("black_piranha", FishiesSpecies.BLACK_PIRANHA, true, 1, 0.1F, 4, 0.5F);
+    // The freshwater jellyfish has no food: it can't be caught.
 
     /** Used for the item names (item.fishies.raw.&lt;name&gt;) and icons (fishies:raw_&lt;name&gt;). */
     public final String name;

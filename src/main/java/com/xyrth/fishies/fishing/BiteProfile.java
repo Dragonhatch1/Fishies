@@ -23,7 +23,8 @@ public final class BiteProfile {
     public final int nibblesMax;
     public final boolean rare;
 
-    private BiteProfile(float boldness, int inspectMin, int inspectMax, int nibblesMin, int nibblesMax, boolean rare) {
+    private BiteProfile(float boldness, int inspectMin, int inspectMax, int nibblesMin, int nibblesMax,
+        boolean rare) {
         this.boldness = boldness;
         this.inspectMin = inspectMin;
         this.inspectMax = inspectMax;
@@ -49,6 +50,11 @@ public final class BiteProfile {
     /** Sturgeon: slow bottom feeder, rare. */
     private static final BiteProfile STURGEON = new BiteProfile(0.15F, 40, 100, 3, 6, true);
 
+    /** Mbu pufferfish: pecks at the bait with its beak a few times first. */
+    private static final BiteProfile PUFFER = new BiteProfile(0.35F, 20, 50, 2, 4, false);
+    /** Black piranha: greedy, snaps straight away. */
+    private static final BiteProfile FRENZY = new BiteProfile(0.7F, 5, 15, 0, 1, false);
+
     public static BiteProfile of(FishiesFood food) {
         switch (food) {
             case BLUEGILL:
@@ -70,6 +76,10 @@ public final class BiteProfile {
                 return ARAPAIMA;
             case LAKE_STURGEON:
                 return STURGEON;
+            case MBU_PUFFERFISH:
+                return PUFFER;
+            case BLACK_PIRANHA:
+                return FRENZY;
             default:
                 return CAUTIOUS;
         }

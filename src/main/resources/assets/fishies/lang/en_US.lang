@@ -87,7 +87,7 @@ fishies.notice.line=%s · %s %s
 fishies.fight.fishon=Fish on!
 fishies.fight.running=It's running!
 fishies.fight.hint=Hold right-click to reel
-fishies.fight.stamina=Fish Stamina
+fishies.fight.stamina=Stamina
 fishies.fight.snapped=The line snapped!
 fishies.fight.thrown=It threw the hook!
 fishies.notice.chat.biggest=%s set a new Server Biggest: %s %s!
@@ -174,6 +174,21 @@ item.fishies.insects.name=Insects
 gui.fishies.log.archerfish.where=Warm lakes, rivers and swamps.
 gui.fishies.log.archerfish.habit=Spits water at anyone on the bank.
 gui.fishies.log.archerfish.rumour=Shoots bugs off the leaves above.
+
+# Mbu pufferfish, black piranha, freshwater jellyfish
+entity.fishies.MbuPufferfish.name=Mbu Pufferfish
+item.fishies.raw.mbu_pufferfish.name=Raw Mbu Pufferfish
+item.fishies.cooked.mbu_pufferfish.name=Cooked Mbu Pufferfish
+gui.fishies.log.mbu_pufferfish.where=Warm rivers, lakes and swamps.
+gui.fishies.log.mbu_pufferfish.habit=Puffs up and stings if you swim too close. Never eat it raw.
+gui.fishies.log.mbu_pufferfish.rumour=Cracks crawfish and shrimp with its beak.
+entity.fishies.BlackPiranha.name=Black Piranha
+item.fishies.raw.black_piranha.name=Raw Black Piranha
+item.fishies.cooked.black_piranha.name=Cooked Black Piranha
+gui.fishies.log.black_piranha.where=Warm rivers, lakes and swamps, in schools.
+gui.fishies.log.black_piranha.habit=Bites anything that swims with it. Snaps at bait straight away.
+gui.fishies.log.black_piranha.rumour=Small fish vanish when it's about. So does rotten meat.
+entity.fishies.FreshwaterJellyfish.name=Freshwater Jellyfish
 
 # Shiny variants
 gui.fishies.log.shiny.show=Click to see the shiny

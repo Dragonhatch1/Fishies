@@ -122,6 +122,12 @@ public class Config {
     public static int signalCrayfishWeight = 8;
     public static int glassShrimpWeight = 8;
     public static int archerfishWeight = 8;
+    public static int mbuPufferfishWeight = 4;
+    public static int blackPiranhaWeight = 6;
+    public static int freshwaterJellyfishWeight = 6;
+
+    /** Damage (half-hearts) of each black piranha bite. */
+    public static float piranhaBiteDamage = 1.0F;
 
     /** Chance (0-1) that breaking leaves turns up insects. */
     public static float insectDropChance = 0.05F;
@@ -288,6 +294,14 @@ public class Config {
             1.0F,
             "Chance (0-1) that breaking leaves by hand or tool (not shears or Silk Touch) also drops Insects, a "
                 + "fishing bait.");
+        piranhaBiteDamage = configuration.getFloat(
+            "piranhaBiteDamage",
+            CATEGORY_FISHING,
+            piranhaBiteDamage,
+            0.0F,
+            20.0F,
+            "Damage of each Black Piranha bite, in half-hearts (0 = they snap but do no harm). Piranhas bite any player "
+                + "or mob in the water with them, except on Peaceful.");
         salmonWeight = weight(configuration, "salmonWeight", salmonWeight, "Salmon");
         troutWeight = weight(configuration, "troutWeight", troutWeight, "Trout");
         catfishWeight = weight(configuration, "catfishWeight", catfishWeight, "Catfish");
@@ -306,6 +320,13 @@ public class Config {
         signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
         glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
         archerfishWeight = weight(configuration, "archerfishWeight", archerfishWeight, "Archerfish");
+        mbuPufferfishWeight = weight(configuration, "mbuPufferfishWeight", mbuPufferfishWeight, "Mbu Pufferfish");
+        blackPiranhaWeight = weight(configuration, "blackPiranhaWeight", blackPiranhaWeight, "Black Piranha");
+        freshwaterJellyfishWeight = weight(
+            configuration,
+            "freshwaterJellyfishWeight",
+            freshwaterJellyfishWeight,
+            "Freshwater Jellyfish");
 
         if (configuration.hasChanged()) {
             configuration.save();

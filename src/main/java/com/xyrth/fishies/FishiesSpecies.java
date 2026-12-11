@@ -6,15 +6,18 @@ import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
 import com.xyrth.fishies.entity.EntityArcherfish;
+import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
+import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
+import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
@@ -52,7 +55,11 @@ public enum FishiesSpecies {
     TADPOLE_SHRIMP(EntityTadpoleShrimp.class, "TadpoleShrimp", 0x6E6A3A, 0xC8A070),
     SIGNAL_CRAYFISH(EntitySignalCrayfish.class, "SignalCrayfish", 0x4E5660, 0xE8F0EC),
     GLASS_SHRIMP(EntityGlassShrimp.class, "GlassShrimp", 0xD8E8E8, 0xE08C46),
-    ARCHERFISH(EntityArcherfish.class, "Archerfish", 0xD8DCD0, 0x1E1E1E);
+    ARCHERFISH(EntityArcherfish.class, "Archerfish", 0xD8DCD0, 0x1E1E1E),
+    MBU_PUFFERFISH(EntityMbuPufferfish.class, "MbuPufferfish", 0x8C9C3C, 0x3E4C1C),
+    BLACK_PIRANHA(EntityBlackPiranha.class, "BlackPiranha", 0x34343C, 0xD03020),
+    /** Can't be caught: no food item. */
+    FRESHWATER_JELLYFISH(EntityFreshwaterJellyfish.class, "FreshwaterJellyfish", 0xDCE8F0, 0xE0B0C8);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

@@ -85,6 +85,10 @@ public final class FishSizes {
                 return new Range(90.0F, 170.0F, 280.0F, 40.0F);
             case ARCHERFISH:
                 return new Range(10.0F, 20.0F, 40.0F, 0.18F);
+            case MBU_PUFFERFISH:
+                return new Range(25.0F, 45.0F, 75.0F, 2.2F);
+            case BLACK_PIRANHA:
+                return new Range(15.0F, 25.0F, 42.0F, 0.45F);
             default:
                 return null;
         }
