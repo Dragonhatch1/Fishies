@@ -354,6 +354,47 @@ gui.fishies.log.bowfin.where=Temperate lakes. Rare.
 gui.fishies.log.bowfin.habit=Gulps air at the surface. Strikes without warning.
 gui.fishies.log.bowfin.rumour=Live fish, crawfish, even rotten meat.
 
+# Caves
+entity.fishies.CaveOctopus.name=Cave Octopus
+item.fishies.raw.cave_octopus.name=Raw Cave Octopus
+item.fishies.cooked.cave_octopus.name=Cooked Cave Octopus
+gui.fishies.log.cave_octopus.where=Dark cave pools. Rare.
+gui.fishies.log.cave_octopus.habit=Hides in cracks. Inks swimmers. A bait thief: misses cost two bait.
+gui.fishies.log.cave_octopus.rumour=Snatches cavefish and crayfish.
+entity.fishies.BlindCavefish.name=Blind Cavefish
+item.fishies.raw.blind_cavefish.name=Raw Blind Cavefish
+item.fishies.cooked.blind_cavefish.name=Cooked Blind Cavefish
+gui.fishies.log.blind_cavefish.where=Dark cave pools, in schools.
+gui.fishies.log.blind_cavefish.habit=Eyeless and greedy.
+gui.fishies.log.blind_cavefish.rumour=Finds a worm by smell alone.
+entity.fishies.OzarkCavefish.name=Ozark Cavefish
+item.fishies.raw.ozark_cavefish.name=Raw Ozark Cavefish
+item.fishies.cooked.ozark_cavefish.name=Cooked Ozark Cavefish
+gui.fishies.log.ozark_cavefish.where=Dark cave pools.
+gui.fishies.log.ozark_cavefish.habit=Hangs still in the dark. Cautious.
+gui.fishies.log.ozark_cavefish.rumour=Takes worms, and bugs that fall in.
+entity.fishies.BlindCaveEel.name=Blind Cave Eel
+item.fishies.raw.blind_cave_eel.name=Raw Blind Cave Eel
+item.fishies.cooked.blind_cave_eel.name=Cooked Blind Cave Eel
+gui.fishies.log.blind_cave_eel.where=The bottom of dark cave pools. Rare.
+gui.fishies.log.blind_cave_eel.habit=Strikes without warning, then twists.
+gui.fishies.log.blind_cave_eel.rumour=Hunts cavefish and crayfish; takes a worm.
+entity.fishies.Glowfin.name=Glowfin
+item.fishies.raw.glowfin.name=Raw Glowfin
+item.fishies.cooked.glowfin.name=Cooked Glowfin
+gui.fishies.log.glowfin.where=Dark cave pools. Follow the glow.
+gui.fishies.log.glowfin.habit=Lights itself up. Quick to bite.
+gui.fishies.log.glowfin.rumour=Bugs and shrimp.
+entity.fishies.Olm.name=Olm
+item.fishies.raw.olm.name=Raw Olm
+item.fishies.cooked.olm.name=Cooked Olm
+gui.fishies.log.olm.where=The bottom of dark cave pools. Legendary.
+gui.fishies.log.olm.habit=Not a fish at all. Slow, shy and very old.
+gui.fishies.log.olm.rumour=Worms and tiny shrimp.
+entity.fishies.CaveCrayfish.name=Cave Crayfish
+item.fishies.raw.cave_crayfish.name=Raw Cave Crayfish
+item.fishies.cooked.cave_crayfish.name=Cooked Cave Crayfish
+
 # Shiny variants
 gui.fishies.log.shiny.show=Click to see the shiny
 gui.fishies.log.shiny.back=Click for the normal colours

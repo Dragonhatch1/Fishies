@@ -102,6 +102,7 @@ public class Config {
      * animals 10).
      */
     public static int lakeSpawnCap = 20;
+    public static int caveSpawnCap = 8;
 
     /** Spawn weights. Higher means more common; 0 turns that creature's natural spawning off. */
     public static int salmonWeight = 10;
@@ -141,6 +142,10 @@ public class Config {
     public static int blackCrappieWeight = 8;
     public static int pumpkinseedWeight = 10;
     public static int tenchWeight = 6;
+    public static int blindCavefishWeight = 10;
+    public static int caveCrayfishWeight = 8;
+    public static int ozarkCavefishWeight = 5;
+    public static int glowfinWeight = 5;
 
     /** Damage (half-hearts) of each bull shark bite. */
     public static float bullSharkBiteDamage = 6.0F;
@@ -237,6 +242,14 @@ public class Config {
             0,
             100,
             "How many Fishies lake and pond creatures can exist around each player.");
+        caveSpawnCap = configuration.getInt(
+            "caveSpawnCap",
+            CATEGORY_SPAWNING,
+            caveSpawnCap,
+            0,
+            100,
+            "How many Fishies cave creatures can exist around each player. Cave water is a pool of at least 20 water "
+                + "blocks with no sky light at its surface (about 15 blocks from any opening).");
         imperialUnits = configuration.getBoolean(
             "imperialUnits",
             CATEGORY_LOG,
@@ -384,6 +397,10 @@ public class Config {
         blackCrappieWeight = weight(configuration, "blackCrappieWeight", blackCrappieWeight, "Black Crappie");
         pumpkinseedWeight = weight(configuration, "pumpkinseedWeight", pumpkinseedWeight, "Pumpkinseed");
         tenchWeight = weight(configuration, "tenchWeight", tenchWeight, "Tench");
+        blindCavefishWeight = weight(configuration, "blindCavefishWeight", blindCavefishWeight, "Blind Cavefish");
+        caveCrayfishWeight = weight(configuration, "caveCrayfishWeight", caveCrayfishWeight, "Cave Crayfish");
+        ozarkCavefishWeight = weight(configuration, "ozarkCavefishWeight", ozarkCavefishWeight, "Ozark Cavefish");
+        glowfinWeight = weight(configuration, "glowfinWeight", glowfinWeight, "Glowfin");
 
         if (configuration.hasChanged()) {
             configuration.save();

@@ -47,6 +47,7 @@ public final class HarvestCraftDishes {
         }
         OreDictionary.registerOre(ANY_CRAWFISH, raw(FishiesFood.CRAWFISH));
         OreDictionary.registerOre(ANY_CRAWFISH, raw(FishiesFood.SIGNAL_CRAYFISH));
+        OreDictionary.registerOre(ANY_CRAWFISH, raw(FishiesFood.CAVE_CRAYFISH));
         OreDictionary.registerOre(ANY_PANFISH, raw(FishiesFood.BLUEGILL));
         OreDictionary.registerOre(ANY_PANFISH, raw(FishiesFood.YELLOW_PERCH));
 

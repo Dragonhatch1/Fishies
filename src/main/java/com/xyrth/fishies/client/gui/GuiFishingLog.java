@@ -589,9 +589,12 @@ public class GuiFishingLog extends GuiScreen {
             drawRect(barX, thumbY, barX + 3, thumbY + thumbH, PANEL_EDGE);
         }
 
-        // The baits it takes, as items along the bottom of the picture row (hover for the name). Drawn last, as
-        // item drawing changes the GL state the text relies on.
-        drawBaits(food, boxX + boxW + 6, boxY + boxH - 16, mouseX, mouseY);
+        // The baits it takes, as items along the bottom of the picture row (hover for the name), only once it has
+        // been caught: until then the rumour is the only hint. Drawn last, as item drawing changes the GL state the
+        // text relies on.
+        if (ClientFishingLog.LOG.get(food) != null) {
+            drawBaits(food, boxX + boxW + 6, boxY + boxH - 16, mouseX, mouseY);
+        }
     }
 
     /**

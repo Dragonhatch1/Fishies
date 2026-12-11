@@ -139,6 +139,18 @@ public final class FishSizes {
                 return new Range(20.0F, 35.0F, 65.0F, 1.0F);
             case BOWFIN:
                 return new Range(40.0F, 60.0F, 100.0F, 2.5F);
+            case CAVE_OCTOPUS:
+                return new Range(15.0F, 30.0F, 50.0F, 0.5F);
+            case BLIND_CAVEFISH:
+                return new Range(6.0F, 9.0F, 12.0F, 0.01F);
+            case OZARK_CAVEFISH:
+                return new Range(5.0F, 7.0F, 10.0F, 0.006F);
+            case BLIND_CAVE_EEL:
+                return new Range(25.0F, 40.0F, 60.0F, 0.4F);
+            case GLOWFIN:
+                return new Range(8.0F, 14.0F, 22.0F, 0.05F);
+            case OLM:
+                return new Range(15.0F, 25.0F, 35.0F, 0.03F);
             default:
                 return null;
         }

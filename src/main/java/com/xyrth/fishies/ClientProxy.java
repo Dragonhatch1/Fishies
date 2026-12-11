@@ -30,13 +30,20 @@ import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.client.log.ClientServerRecords;
 import com.xyrth.fishies.client.model.ModelAlligatorGar;
 import com.xyrth.fishies.client.model.ModelArapaima;
+import com.xyrth.fishies.client.model.ModelBlindCavefish;
 import com.xyrth.fishies.client.model.ModelBullShark;
 import com.xyrth.fishies.client.model.ModelCarp;
 import com.xyrth.fishies.client.model.ModelCatfish;
+import com.xyrth.fishies.client.model.ModelCaveCrayfish;
+import com.xyrth.fishies.client.model.ModelCaveEel;
 import com.xyrth.fishies.client.model.ModelCrawfish;
 import com.xyrth.fishies.client.model.ModelGiantRiverPrawn;
 import com.xyrth.fishies.client.model.ModelGlassShrimp;
+import com.xyrth.fishies.client.model.ModelGlowfin;
 import com.xyrth.fishies.client.model.ModelMittenCrab;
+import com.xyrth.fishies.client.model.ModelOctopus;
+import com.xyrth.fishies.client.model.ModelOlm;
+import com.xyrth.fishies.client.model.ModelOzarkCavefish;
 import com.xyrth.fishies.client.model.ModelPanfish;
 import com.xyrth.fishies.client.model.ModelPike;
 import com.xyrth.fishies.client.model.ModelPiranha;
@@ -62,6 +69,8 @@ import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBarbel;
 import com.xyrth.fishies.entity.EntityBlackCrappie;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
+import com.xyrth.fishies.entity.EntityBlindCaveEel;
+import com.xyrth.fishies.entity.EntityBlindCavefish;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityBowfin;
 import com.xyrth.fishies.entity.EntityBullShark;
@@ -69,6 +78,8 @@ import com.xyrth.fishies.entity.EntityBullTrout;
 import com.xyrth.fishies.entity.EntityBurbot;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
+import com.xyrth.fishies.entity.EntityCaveCrayfish;
+import com.xyrth.fishies.entity.EntityCaveOctopus;
 import com.xyrth.fishies.entity.EntityChub;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
@@ -76,6 +87,7 @@ import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
 import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
+import com.xyrth.fishies.entity.EntityGlowfin;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLakeTrout;
 import com.xyrth.fishies.entity.EntityLakeWhitefish;
@@ -86,6 +98,8 @@ import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
+import com.xyrth.fishies.entity.EntityOlm;
+import com.xyrth.fishies.entity.EntityOzarkCavefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
 import com.xyrth.fishies.entity.EntityRainbowSmelt;
@@ -231,6 +245,28 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityBowfin.class,
             new RenderSwimmingFish(new ModelCatfish(), "bowfin", 0.9F));
+        // Cave creatures: each has its own model.
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityCaveOctopus.class,
+            new RenderSwimmingFish(new ModelOctopus(), "cave_octopus", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBlindCavefish.class,
+            new RenderSwimmingFish(new ModelBlindCavefish(), "blind_cavefish", 0.35F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityOzarkCavefish.class,
+            new RenderSwimmingFish(new ModelOzarkCavefish(), "ozark_cavefish", 0.38F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBlindCaveEel.class,
+            new RenderSwimmingFish(new ModelCaveEel(), "blind_cave_eel", 0.9F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityGlowfin.class,
+            new RenderSwimmingFish(new ModelGlowfin(), "glowfin", 0.5F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityOlm.class,
+            new RenderSwimmingFish(new ModelOlm(), "olm", 0.55F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityCaveCrayfish.class,
+            new RenderCrustacean(new ModelCaveCrayfish(), "cave_crayfish", 0.6F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
         RenderingRegistry.registerEntityRenderingHandler(

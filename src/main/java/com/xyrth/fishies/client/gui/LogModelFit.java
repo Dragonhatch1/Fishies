@@ -111,6 +111,18 @@ final class LogModelFit {
                 return new LogModelFit(0.787F, 0.306F, 0.175F, 0.044F);
             case BOWFIN:
                 return new LogModelFit(1.012F, 0.310F, 0.183F, 0.056F);
+            case CAVE_OCTOPUS:
+                return new LogModelFit(0.375F, 0.506F, 0.253F, 0.038F);
+            case BLIND_CAVEFISH:
+                return new LogModelFit(0.241F, 0.153F, 0.077F, 0.011F);
+            case OZARK_CAVEFISH:
+                return new LogModelFit(0.333F, 0.119F, 0.059F, 0.0F);
+            case BLIND_CAVE_EEL:
+                return new LogModelFit(1.181F, 0.225F, 0.113F, -0.028F);
+            case GLOWFIN:
+                return new LogModelFit(0.344F, 0.313F, 0.156F, 0.016F);
+            case OLM:
+                return new LogModelFit(0.722F, 0.172F, 0.086F, 0.052F);
             default:
                 return new LogModelFit(0.7F, 0.33F, 0.16F, 0.0F);
         }

@@ -74,7 +74,15 @@ public enum FishiesFood {
     BLACK_CRAPPIE("black_crappie", FishiesSpecies.BLACK_CRAPPIE, true, 1, 0.1F, 4, 0.5F),
     PUMPKINSEED("pumpkinseed", FishiesSpecies.PUMPKINSEED, true, 1, 0.1F, 4, 0.5F),
     TENCH("tench", FishiesSpecies.TENCH, true, 2, 0.1F, 6, 0.7F),
-    BOWFIN("bowfin", FishiesSpecies.BOWFIN, true, 2, 0.1F, 6, 0.7F);
+    BOWFIN("bowfin", FishiesSpecies.BOWFIN, true, 2, 0.1F, 6, 0.7F),
+    // Caves (the cave crayfish is a crustacean: not caught on a rod)
+    CAVE_OCTOPUS("cave_octopus", FishiesSpecies.CAVE_OCTOPUS, true, 2, 0.1F, 6, 0.7F),
+    BLIND_CAVEFISH("blind_cavefish", FishiesSpecies.BLIND_CAVEFISH, true, 1, 0.1F, 2, 0.3F),
+    OZARK_CAVEFISH("ozark_cavefish", FishiesSpecies.OZARK_CAVEFISH, true, 1, 0.1F, 2, 0.3F),
+    CAVE_CRAYFISH("cave_crayfish", FishiesSpecies.CAVE_CRAYFISH, false, 1, 0.1F, 3, 0.4F),
+    BLIND_CAVE_EEL("blind_cave_eel", FishiesSpecies.BLIND_CAVE_EEL, true, 2, 0.1F, 5, 0.6F),
+    GLOWFIN("glowfin", FishiesSpecies.GLOWFIN, true, 1, 0.1F, 3, 0.4F),
+    OLM("olm", FishiesSpecies.OLM, true, 1, 0.1F, 3, 0.4F);
     // The freshwater jellyfish has no food: it can't be caught.
 
     /** Used for the item names (item.fishies.raw.&lt;name&gt;) and icons (fishies:raw_&lt;name&gt;). */

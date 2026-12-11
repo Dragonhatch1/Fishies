@@ -12,6 +12,8 @@ import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBarbel;
 import com.xyrth.fishies.entity.EntityBlackCrappie;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
+import com.xyrth.fishies.entity.EntityBlindCaveEel;
+import com.xyrth.fishies.entity.EntityBlindCavefish;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityBowfin;
 import com.xyrth.fishies.entity.EntityBullShark;
@@ -19,6 +21,8 @@ import com.xyrth.fishies.entity.EntityBullTrout;
 import com.xyrth.fishies.entity.EntityBurbot;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
+import com.xyrth.fishies.entity.EntityCaveCrayfish;
+import com.xyrth.fishies.entity.EntityCaveOctopus;
 import com.xyrth.fishies.entity.EntityChub;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
@@ -26,6 +30,7 @@ import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
 import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
+import com.xyrth.fishies.entity.EntityGlowfin;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLakeTrout;
 import com.xyrth.fishies.entity.EntityLakeWhitefish;
@@ -36,6 +41,8 @@ import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
+import com.xyrth.fishies.entity.EntityOlm;
+import com.xyrth.fishies.entity.EntityOzarkCavefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
 import com.xyrth.fishies.entity.EntityRainbowSmelt;
@@ -111,7 +118,15 @@ public enum FishiesSpecies {
     BLACK_CRAPPIE(EntityBlackCrappie.class, "BlackCrappie", 0xB8BCAE, 0x1E2220),
     PUMPKINSEED(EntityPumpkinseed.class, "Pumpkinseed", 0xF08A2A, 0x3AA0A8),
     TENCH(EntityTench.class, "Tench", 0x6A7A34, 0xC02818),
-    BOWFIN(EntityBowfin.class, "Bowfin", 0x6E7448, 0x101010);
+    BOWFIN(EntityBowfin.class, "Bowfin", 0x6E7448, 0x101010),
+    // Caves
+    CAVE_OCTOPUS(EntityCaveOctopus.class, "CaveOctopus", 0xE2C6D6, 0xB88EA8),
+    BLIND_CAVEFISH(EntityBlindCavefish.class, "BlindCavefish", 0xEBC2BC, 0xC08C88),
+    OZARK_CAVEFISH(EntityOzarkCavefish.class, "OzarkCavefish", 0xDEDED8, 0xAEAEA6),
+    CAVE_CRAYFISH(EntityCaveCrayfish.class, "CaveCrayfish", 0xE8E6E0, 0xC8C4BC),
+    BLIND_CAVE_EEL(EntityBlindCaveEel.class, "BlindCaveEel", 0xD29E94, 0xA06A60),
+    GLOWFIN(EntityGlowfin.class, "Glowfin", 0x1E2838, 0x7AF4FF),
+    OLM(EntityOlm.class, "Olm", 0xEEBCB2, 0xE04A5A);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

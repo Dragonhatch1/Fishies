@@ -247,6 +247,11 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         return 0;
     }
 
+    /** How many bait it gets away with when it steals the bait off a missed bite. */
+    public int getBaitStolenOnMiss() {
+        return 1;
+    }
+
     /** Multiplies the chance that this fish bites a bait (e.g. the burbot bites mostly at night). */
     public float getBiteChanceMultiplier() {
         return 1.0F;

@@ -72,6 +72,8 @@ public final class FightProfile {
     private static final FightProfile WELS = new FightProfile(2.0F, 28.0F, 0.015F, 35, 70, 0.16F);
     /** Muskellunge: legendary. Violent head-shakes and sudden bursts. */
     private static final FightProfile MUSKIE = new FightProfile(1.8F, 22.0F, 0.04F, 10, 30, 0.17F);
+    /** Cave octopus: clings to the rocks and has to be peeled off. */
+    private static final FightProfile OCTOPUS = new FightProfile(1.0F, 8.0F, 0.02F, 10, 25, 0.24F);
     /** Anything else (shrimp and the like): barely a fight. */
     private static final FightProfile TINY = new FightProfile(0.4F, 2.0F, 0.01F, 4, 8, 0.36F);
 
@@ -149,6 +151,14 @@ public final class FightProfile {
                 return WELS;
             case MUSKELLUNGE:
                 return MUSKIE;
+            case CAVE_OCTOPUS:
+                return OCTOPUS;
+            case BLIND_CAVE_EEL:
+                return PIKE;
+            case OLM:
+                return STEADY;
+            case GLOWFIN:
+                return PANFISH;
             default:
                 return TINY;
         }

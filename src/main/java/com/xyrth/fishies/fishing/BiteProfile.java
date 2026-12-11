@@ -121,6 +121,17 @@ public final class BiteProfile {
                 return GAR;
             case BOWFIN:
                 return AMBUSH;
+            case CAVE_OCTOPUS:
+                return STURGEON;
+            case BLIND_CAVEFISH:
+            case GLOWFIN:
+                return PANFISH;
+            case OZARK_CAVEFISH:
+                return CAUTIOUS;
+            case BLIND_CAVE_EEL:
+                return AMBUSH;
+            case OLM:
+                return ARAPAIMA;
             default:
                 return CAUTIOUS;
         }

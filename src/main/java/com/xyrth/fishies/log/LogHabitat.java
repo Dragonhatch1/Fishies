@@ -10,6 +10,8 @@ import static com.xyrth.fishies.item.FishiesFood.BALA_SHARK;
 import static com.xyrth.fishies.item.FishiesFood.BARBEL;
 import static com.xyrth.fishies.item.FishiesFood.BLACK_CRAPPIE;
 import static com.xyrth.fishies.item.FishiesFood.BLACK_PIRANHA;
+import static com.xyrth.fishies.item.FishiesFood.BLIND_CAVEFISH;
+import static com.xyrth.fishies.item.FishiesFood.BLIND_CAVE_EEL;
 import static com.xyrth.fishies.item.FishiesFood.BLUEGILL;
 import static com.xyrth.fishies.item.FishiesFood.BOWFIN;
 import static com.xyrth.fishies.item.FishiesFood.BULL_SHARK;
@@ -17,9 +19,11 @@ import static com.xyrth.fishies.item.FishiesFood.BULL_TROUT;
 import static com.xyrth.fishies.item.FishiesFood.BURBOT;
 import static com.xyrth.fishies.item.FishiesFood.CARP;
 import static com.xyrth.fishies.item.FishiesFood.CATFISH;
+import static com.xyrth.fishies.item.FishiesFood.CAVE_OCTOPUS;
 import static com.xyrth.fishies.item.FishiesFood.CHUB;
 import static com.xyrth.fishies.item.FishiesFood.FRESHWATER_DRUM;
 import static com.xyrth.fishies.item.FishiesFood.GIANT_FRESHWATER_STINGRAY;
+import static com.xyrth.fishies.item.FishiesFood.GLOWFIN;
 import static com.xyrth.fishies.item.FishiesFood.LAKE_STURGEON;
 import static com.xyrth.fishies.item.FishiesFood.LAKE_TROUT;
 import static com.xyrth.fishies.item.FishiesFood.LAKE_WHITEFISH;
@@ -29,6 +33,8 @@ import static com.xyrth.fishies.item.FishiesFood.MBU_PUFFERFISH;
 import static com.xyrth.fishies.item.FishiesFood.MOTORO_STINGRAY;
 import static com.xyrth.fishies.item.FishiesFood.MUSKELLUNGE;
 import static com.xyrth.fishies.item.FishiesFood.NORTHERN_PIKE;
+import static com.xyrth.fishies.item.FishiesFood.OLM;
+import static com.xyrth.fishies.item.FishiesFood.OZARK_CAVEFISH;
 import static com.xyrth.fishies.item.FishiesFood.PEACOCK_BASS;
 import static com.xyrth.fishies.item.FishiesFood.PUMPKINSEED;
 import static com.xyrth.fishies.item.FishiesFood.RAINBOW_SMELT;
@@ -75,8 +81,8 @@ public enum LogHabitat {
         SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM, LAKE_STURGEON),
     SWAMPS("swamps", 0x5A6B2E, CATFISH, FRESHWATER_DRUM, ARCHERFISH, MBU_PUFFERFISH, BLACK_PIRANHA, BALA_SHARK,
         MOTORO_STINGRAY, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH, GIANT_FRESHWATER_STINGRAY),
-    /** Nothing here yet: room for the cave-pool species. */
-    CAVES("caves", 0x5A5560),
+    /** Cave pools: dark water out of sight of the sky (see FreshwaterHabitat.isCaveWater). */
+    CAVES("caves", 0x5A5560, BLIND_CAVEFISH, OZARK_CAVEFISH, GLOWFIN, BLIND_CAVE_EEL, CAVE_OCTOPUS, OLM),
     TROPICAL("tropical", 0xA35A16, BLUEGILL, CATFISH, PEACOCK_BASS, ARCHERFISH, MBU_PUFFERFISH, BLACK_PIRANHA,
         BALA_SHARK, MOTORO_STINGRAY, ARAPAIMA, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH,
         GIANT_FRESHWATER_STINGRAY),

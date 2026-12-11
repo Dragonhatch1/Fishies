@@ -8,6 +8,11 @@ import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
+
+import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -17,8 +22,8 @@ import net.minecraftforge.common.BiomeDictionary.Type;
 import com.xyrth.fishies.compat.GTPollution;
 
 /**
- * Works out what kind of fresh water a spot is in: a river (river and swamp biomes), a lake (open-sky water in any
- * other land biome), or neither. Everything here uses Forge's biome dictionary, so it works with vanilla biomes and
+ * Works out what kind of fresh water a spot is in: a cave pool (dark, covered water, see {@link #isCaveWater}), a river
+ * (river and swamp biomes), a lake (open-sky water in any other land biome), or neither. Everything here uses Forge's biome dictionary, so it works with vanilla biomes and
  * with biomes from other mods alike.
  *
  * <p>
@@ -30,6 +35,14 @@ public final class FreshwaterHabitat {
     public static final byte NONE = 0;
     public static final byte RIVER = 1;
     public static final byte LAKE = 2;
+    public static final byte CAVE = 3;
+
+    /** Cave water: no more sky light than this at the pool's surface. 0 means at least ~15 blocks from any opening. */
+    private static final int CAVE_MAX_SKY_LIGHT = 0;
+    /** Cave water: these points out from the spot (each way) must be dark too, if they're water. */
+    private static final int CAVE_SPREAD = 4;
+    /** Cave water: at least this many connected water blocks, so a lone spring or puddle doesn't count. */
+    private static final int CAVE_MIN_POOL = 20;
 
     public enum Climate {
         COLD,
@@ -70,10 +83,13 @@ public final class FreshwaterHabitat {
 
     // ---------------------------------------------------------------- classifying a spot
 
-    /** RIVER, LAKE or NONE for the water at this block. */
+    /** CAVE, RIVER, LAKE or NONE for the water at this block. */
     public static byte classify(World world, int x, int y, int z) {
         if (!isWater(world, x, y, z)) {
             return NONE;
+        }
+        if (isCaveWater(world, x, y, z)) {
+            return CAVE;
         }
         BiomeGenBase biome = world.getBiomeGenForCoords(x, z);
         if (biome == null) {
@@ -233,18 +249,104 @@ public final class FreshwaterHabitat {
         return true;
     }
 
+    // ---------------------------------------------------------------- caves
+
+    /**
+     * True for cave water: a pool that can't see the sky. Uses the sky light level rather than "is there a block
+     * overhead", because sky light spreads sideways from any open sky and drops by one per block: water under a dock or
+     * a one-block roof still reads around 13-14, and only water about 15 blocks from any opening reads 0.
+     * <ul>
+     * <li>No sky light at the pool's surface above this spot,</li>
+     * <li>none at the surface {@link #CAVE_SPREAD} blocks out in each direction either (where that's water), so a
+     * gap in the roof nearby rules it out,</li>
+     * <li>and at least {@link #CAVE_MIN_POOL} connected water blocks.</li>
+     * </ul>
+     * Not in worlds without a sky (the Nether). Unloaded neighbours count as "not cave", so this never loads chunks.
+     */
+    public static boolean isCaveWater(World world, int x, int y, int z) {
+        if (world.provider.hasNoSky || !isWater(world, x, y, z)) {
+            return false;
+        }
+        int surface = waterSurface(world, x, y, z);
+        if (!darkAt(world, x, surface, z)) {
+            return false;
+        }
+        int[][] around = { { CAVE_SPREAD, 0 }, { -CAVE_SPREAD, 0 }, { 0, CAVE_SPREAD }, { 0, -CAVE_SPREAD } };
+        for (int[] offset : around) {
+            int ax = x + offset[0];
+            int az = z + offset[1];
+            if (!world.blockExists(ax, surface, az)) {
+                return false;
+            }
+            if (isWater(world, ax, surface, az) && !darkAt(world, ax, waterSurface(world, ax, surface, az), az)) {
+                return false;
+            }
+        }
+        return poolAtLeast(world, x, surface, z, CAVE_MIN_POOL);
+    }
+
+    /** The top water block above this spot. */
+    private static int waterSurface(World world, int x, int y, int z) {
+        int surface = y;
+        while (surface < 255 && isWater(world, x, surface + 1, z)) {
+            ++surface;
+        }
+        return surface;
+    }
+
+    /** No sky light in the top water block, nor in the block above it if light can get in there. */
+    private static boolean darkAt(World world, int x, int surface, int z) {
+        int light = world.getSavedLightValue(EnumSkyBlock.Sky, x, surface, z);
+        if (surface < 255 && !world.getBlock(x, surface + 1, z)
+            .isOpaqueCube()) {
+            light = Math.max(light, world.getSavedLightValue(EnumSkyBlock.Sky, x, surface + 1, z));
+        }
+        return light <= CAVE_MAX_SKY_LIGHT;
+    }
+
+    /** True if at least this many water blocks are connected to the spot (stops counting once it has enough). */
+    private static boolean poolAtLeast(World world, int x, int y, int z, int needed) {
+        Set<Long> seen = new HashSet<Long>();
+        ArrayDeque<int[]> open = new ArrayDeque<int[]>();
+        open.add(new int[] { x, y, z });
+        seen.add(key(x, y, z));
+        int[][] steps = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
+        while (!open.isEmpty()) {
+            int[] at = open.poll();
+            if (seen.size() >= needed) {
+                return true;
+            }
+            for (int[] step : steps) {
+                int nx = at[0] + step[0];
+                int ny = at[1] + step[1];
+                int nz = at[2] + step[2];
+                long k = key(nx, ny, nz);
+                if (!seen.contains(k) && isWater(world, nx, ny, nz)) {
+                    seen.add(k);
+                    open.add(new int[] { nx, ny, nz });
+                }
+            }
+        }
+        return seen.size() >= needed;
+    }
+
+    private static long key(int x, int y, int z) {
+        return ((long) x & 0x3FFFFFFL) << 38 | ((long) z & 0x3FFFFFFL) << 12 | (y & 0xFFF);
+    }
+
     // ---------------------------------------------------------------- spawning
 
     /**
-     * Shared natural-spawn check for every Fishies creature: river water between y 40 and 64, or lake water (any
-     * height, open sky), and not inside another mob. Which species can spawn where is decided in FreshwaterSpawning.
+     * Shared natural-spawn check for every Fishies creature: river water between y 40 and 64, lake water (any height,
+     * open sky) or cave water, and not inside another mob. Which species can spawn where is decided in FreshwaterSpawning.
      */
     public static boolean canNaturallySpawn(EntityLiving entity) {
         int x = MathHelper.floor_double(entity.posX);
         int y = MathHelper.floor_double(entity.posY);
         int z = MathHelper.floor_double(entity.posZ);
         byte habitat = classify(entity.worldObj, x, y, z);
-        boolean placeOk = habitat == LAKE || (habitat == RIVER && entity.posY > 40.0D && entity.posY < 64.0D);
+        boolean placeOk = habitat == LAKE || habitat == CAVE
+            || (habitat == RIVER && entity.posY > 40.0D && entity.posY < 64.0D);
         // With GregTech: nothing spawns in a badly polluted chunk.
         return placeOk && !GTPollution.tooPollutedAt(entity.worldObj, x, z)
             && !overSinkingFloor(entity.worldObj, x, y, z)
@@ -306,16 +408,17 @@ public final class FreshwaterHabitat {
     }
 
     /**
-     * Whether a creature with this habitat counts against the given spawn category's cap. Only lake creatures count
-     * against the lake cap; river creatures are managed by RiverTopUpSpawner instead of a cap.
+     * Whether a creature with this habitat counts against the given spawn category's cap. Lake creatures count against
+     * the lake cap and cave creatures against the cave cap; river creatures are managed by RiverTopUpSpawner instead.
      */
     public static boolean countsAs(EnumCreatureType type, byte habitat) {
-        return type != null && type == FreshwaterSpawning.LAKE && habitat == LAKE;
+        return type != null && (type == FreshwaterSpawning.LAKE && habitat == LAKE
+            || type == FreshwaterSpawning.CAVE && habitat == CAVE);
     }
 
     /** Whether this is one of Fishies' own spawn categories. */
     public static boolean isFishiesCategory(EnumCreatureType type) {
-        return type != null && type == FreshwaterSpawning.LAKE;
+        return type != null && (type == FreshwaterSpawning.LAKE || type == FreshwaterSpawning.CAVE);
     }
 
     // ---------------------------------------------------------------- helpers

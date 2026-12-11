@@ -476,8 +476,10 @@ public class EntityFishiesHook extends EntityFishHook {
     /** Nobody reeled in during the bite: the fish is spooked and swims off. */
     private void missedBite() {
         if (this.engagedFish != null) {
-            // It got away with the bait.
-            Bait.useOne(this.field_146042_b, Bait.find(this.field_146042_b));
+            // It got away with the bait (a bait thief like the cave octopus takes more).
+            for (int i = this.engagedFish.getBaitStolenOnMiss(); i > 0; --i) {
+                Bait.useOne(this.field_146042_b, Bait.find(this.field_146042_b));
+            }
             this.engagedFish.spook(this.posX, this.posZ);
             this.engagedFish = null;
         }

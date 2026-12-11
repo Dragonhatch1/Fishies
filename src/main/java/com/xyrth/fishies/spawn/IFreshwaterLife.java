@@ -6,8 +6,8 @@ import net.minecraft.entity.passive.IAnimals;
 public interface IFreshwaterLife extends IAnimals {
 
     /**
-     * Where it spawned: {@link FreshwaterHabitat#RIVER}, {@link FreshwaterHabitat#LAKE} or
-     * {@link FreshwaterHabitat#NONE}.
+     * Where it spawned: {@link FreshwaterHabitat#RIVER}, {@link FreshwaterHabitat#LAKE}, {@link FreshwaterHabitat#CAVE}
+     * or {@link FreshwaterHabitat#NONE}.
      */
     byte getHabitat();
 }

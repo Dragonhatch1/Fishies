@@ -70,6 +70,7 @@ public final class FishiesOreDict {
                 return new String[] { "foodWalley" };
             case CRAWFISH:
             case SIGNAL_CRAYFISH:
+            case CAVE_CRAYFISH:
                 return new String[] { "foodCrayfish" };
             case GIANT_RIVER_PRAWN:
             case GLASS_SHRIMP:

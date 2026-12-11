@@ -26,6 +26,8 @@ import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBarbel;
 import com.xyrth.fishies.entity.EntityBlackCrappie;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
+import com.xyrth.fishies.entity.EntityBlindCaveEel;
+import com.xyrth.fishies.entity.EntityBlindCavefish;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityBowfin;
 import com.xyrth.fishies.entity.EntityBullShark;
@@ -33,6 +35,8 @@ import com.xyrth.fishies.entity.EntityBullTrout;
 import com.xyrth.fishies.entity.EntityBurbot;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
+import com.xyrth.fishies.entity.EntityCaveCrayfish;
+import com.xyrth.fishies.entity.EntityCaveOctopus;
 import com.xyrth.fishies.entity.EntityChub;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
@@ -40,6 +44,7 @@ import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
 import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
+import com.xyrth.fishies.entity.EntityGlowfin;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLakeTrout;
 import com.xyrth.fishies.entity.EntityLakeWhitefish;
@@ -50,6 +55,8 @@ import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
+import com.xyrth.fishies.entity.EntityOlm;
+import com.xyrth.fishies.entity.EntityOzarkCavefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
 import com.xyrth.fishies.entity.EntityRainbowSmelt;
@@ -97,6 +104,8 @@ import com.xyrth.fishies.entity.EntityYellowPerch;
 public class FreshwaterSpawning {
 
     public static EnumCreatureType LAKE;
+    /** Cave pools (see FreshwaterHabitat.isCaveWater), with their own cap. */
+    public static EnumCreatureType CAVE;
 
     /** About 1 in this many spawns in a deep jungle lake is an arapaima. Fixed on purpose: not in the config. */
     private static final int ARAPAIMA_ONE_IN = 20;
@@ -109,12 +118,16 @@ public class FreshwaterSpawning {
         // spawned in (see FreshwaterHabitat.countsAs).
         LAKE = EnumHelper
             .addCreatureType("FISHIES_LAKE", IFreshwaterLife.class, Config.lakeSpawnCap, Material.water, true, false);
+        CAVE = EnumHelper
+            .addCreatureType("FISHIES_CAVE", IFreshwaterLife.class, Config.caveSpawnCap, Material.water, true, false);
     }
 
     @SubscribeEvent
     public void onPotentialSpawns(WorldEvent.PotentialSpawns event) {
         if (event.type != null && event.type == LAKE) {
             addLakeSpawns(event);
+        } else if (event.type != null && event.type == CAVE) {
+            addCaveSpawns(event);
         }
     }
 
@@ -242,6 +255,34 @@ public class FreshwaterSpawning {
             total += entry.itemWeight;
         }
         return Math.max(1, Math.round(total / (float) (oneIn - 1)));
+    }
+
+    // ---------------------------------------------------------------- caves
+
+    /** About 1 in this many cave spawns is a blind cave eel, and the same again a cave octopus. Fixed on purpose. */
+    private static final int CAVE_RARE_ONE_IN = 20;
+    /** About 1 in this many cave spawns is an olm: legendary. Fixed on purpose. */
+    private static final int OLM_ONE_IN = 100;
+
+    /**
+     * Cave pools: dark water out of sight of the sky, anywhere in the world with a sky (see
+     * {@link FreshwaterHabitat#isCaveWater}). Blind cavefish (schools of 3-6), cave crayfish, Ozark cavefish and
+     * glowfin; the rare blind cave eel and cave octopus (about 1 in 20 each) and the legendary olm (about 1 in 100).
+     */
+    private static void addCaveSpawns(WorldEvent.PotentialSpawns event) {
+        if (!FreshwaterHabitat.isCaveWater(event.world, event.x, event.y, event.z)) {
+            return;
+        }
+        List<BiomeGenBase.SpawnListEntry> list = event.list;
+        add(list, EntityBlindCavefish.class, Config.blindCavefishWeight, 3, 6);
+        add(list, EntityCaveCrayfish.class, Config.caveCrayfishWeight, 1, 3);
+        add(list, EntityOzarkCavefish.class, Config.ozarkCavefishWeight, 1, 2);
+        add(list, EntityGlowfin.class, Config.glowfinWeight, 2, 3);
+        int rare = rareWeight(list, CAVE_RARE_ONE_IN);
+        int olm = rareWeight(list, OLM_ONE_IN);
+        add(list, EntityBlindCaveEel.class, rare, 1, 1);
+        add(list, EntityCaveOctopus.class, rare, 1, 1);
+        add(list, EntityOlm.class, olm, 1, 1);
     }
 
     // ---------------------------------------------------------------- lakes

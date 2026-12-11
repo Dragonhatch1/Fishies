@@ -80,7 +80,11 @@ public final class Bait {
             FishiesFood.SHORTHEAD_REDHORSE,
             FishiesFood.BLACK_CRAPPIE,
             FishiesFood.PUMPKINSEED,
-            FishiesFood.TENCH);
+            FishiesFood.TENCH,
+            FishiesFood.BLIND_CAVEFISH,
+            FishiesFood.OZARK_CAVEFISH,
+            FishiesFood.BLIND_CAVE_EEL,
+            FishiesFood.OLM);
 
         add(
             "insects",
@@ -93,7 +97,9 @@ public final class Bait {
             FishiesFood.ARCTIC_GRAYLING,
             FishiesFood.SMALLMOUTH_BASS,
             FishiesFood.CHUB,
-            FishiesFood.PUMPKINSEED);
+            FishiesFood.PUMPKINSEED,
+            FishiesFood.OZARK_CAVEFISH,
+            FishiesFood.GLOWFIN);
 
         add(
             "crawfish",
@@ -107,7 +113,8 @@ public final class Bait {
             FishiesFood.MBU_PUFFERFISH,
             FishiesFood.GIANT_FRESHWATER_STINGRAY,
             FishiesFood.SMALLMOUTH_BASS,
-            FishiesFood.BOWFIN);
+            FishiesFood.BOWFIN,
+            FishiesFood.CAVE_OCTOPUS);
 
         add(
             "live",
@@ -139,6 +146,14 @@ public final class Bait {
             FishiesFood.BURBOT,
             FishiesFood.NORTHERN_PIKE,
             FishiesFood.WALLEYE);
+
+        // Cave live bait: the small cave creatures, for the cave hunters.
+        add(
+            "cave_live",
+            raw(FishiesFood.BLIND_CAVEFISH, FishiesFood.CAVE_CRAYFISH),
+            rawIcons(FishiesFood.BLIND_CAVEFISH, FishiesFood.CAVE_CRAYFISH),
+            FishiesFood.BLIND_CAVE_EEL,
+            FishiesFood.CAVE_OCTOPUS);
 
         List<ItemStack> breadIcons = icons(new ItemStack(Items.bread));
         List<ItemStack> corn = OreDictionary.getOres("cropCorn");
@@ -186,7 +201,9 @@ public final class Bait {
             FishiesFood.LAKE_WHITEFISH,
             FishiesFood.RAINBOW_SMELT,
             FishiesFood.SHORTHEAD_REDHORSE,
-            FishiesFood.BLACK_CRAPPIE);
+            FishiesFood.BLACK_CRAPPIE,
+            FishiesFood.GLOWFIN,
+            FishiesFood.OLM);
 
         // Roe: sturgeon caviar, a HarvestCraft dish (only there with HarvestCraft).
         if (CommonProxy.dish != null) {
