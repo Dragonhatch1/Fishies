@@ -42,6 +42,17 @@ import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityOlm;
+import com.xyrth.fishies.entity.EntityMagmaMinnow;
+import com.xyrth.fishies.entity.EntityCinderCarp;
+import com.xyrth.fishies.entity.EntityBlazeEel;
+import com.xyrth.fishies.entity.EntityObsidianRay;
+import com.xyrth.fishies.entity.EntityGhastGar;
+import com.xyrth.fishies.entity.EntityMoltenLeviathan;
+import com.xyrth.fishies.entity.EntityLeechLamprey;
+import com.xyrth.fishies.entity.EntityClotfish;
+import com.xyrth.fishies.entity.EntityVeinWorm;
+import com.xyrth.fishies.entity.EntityHeartfish;
+import com.xyrth.fishies.entity.EntityVisceralAngler;
 import com.xyrth.fishies.entity.EntityOzarkCavefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
@@ -126,7 +137,20 @@ public enum FishiesSpecies {
     CAVE_CRAYFISH(EntityCaveCrayfish.class, "CaveCrayfish", 0xE8E6E0, 0xC8C4BC),
     BLIND_CAVE_EEL(EntityBlindCaveEel.class, "BlindCaveEel", 0xD29E94, 0xA06A60),
     GLOWFIN(EntityGlowfin.class, "Glowfin", 0x1E2838, 0x7AF4FF),
-    OLM(EntityOlm.class, "Olm", 0xEEBCB2, 0xE04A5A);
+    OLM(EntityOlm.class, "Olm", 0xEEBCB2, 0xE04A5A),
+    // Lava Lakes
+    MAGMA_MINNOW(EntityMagmaMinnow.class, "MagmaMinnow", 0x3A1A10, 0xFF8A20),
+    CINDER_CARP(EntityCinderCarp.class, "CinderCarp", 0x1E1A1A, 0xFF6A1A),
+    BLAZE_EEL(EntityBlazeEel.class, "BlazeEel", 0xB0501A, 0xFFD040),
+    OBSIDIAN_RAY(EntityObsidianRay.class, "ObsidianRay", 0x1A1424, 0xFF6A1A),
+    GHAST_GAR(EntityGhastGar.class, "GhastGar", 0xE8E4DC, 0xA0A0A0),
+    MOLTEN_LEVIATHAN(EntityMoltenLeviathan.class, "MoltenLeviathan", 0x2A2020, 0xFF7A10),
+    // Blood Pools (Biomes O' Plenty)
+    LEECH_LAMPREY(EntityLeechLamprey.class, "LeechLamprey", 0x5A1A1A, 0xC04040),
+    CLOTFISH(EntityClotfish.class, "Clotfish", 0x6A1010, 0x3A0808),
+    VEIN_WORM(EntityVeinWorm.class, "VeinWorm", 0xA03040, 0x5A1020),
+    HEARTFISH(EntityHeartfish.class, "Heartfish", 0xC02030, 0xFF8090),
+    VISCERAL_ANGLER(EntityVisceralAngler.class, "VisceralAngler", 0xD8B4A8, 0x8A5A54);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

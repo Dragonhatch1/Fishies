@@ -21,8 +21,7 @@ import com.xyrth.fishies.item.ItemTacklebox;
 
 /**
  * Fishing bait. The first bait in the angler's hotbar (slots 1 to 9, left to right, looking inside any tacklebox there)
- * is the one on the hook, and a fish only bites if it likes that bait. One bait is used up for every fish hooked, and a
- * missed bite steals one.
+ * is the one on the hook, and a fish only bites if it likes that bait. One bait is used up for every fish hooked, and a missed bite steals one.
  *
  * <p>
  * Each bait is a set of items and the fish that take it. To add a bait, add one {@link #add} line to {@link #init}.
@@ -156,6 +155,43 @@ public final class Bait {
             FishiesFood.BLIND_CAVE_EEL,
             FishiesFood.CAVE_OCTOPUS);
 
+        // Nether wart: the small lava and blood fish nibble at it.
+        add(
+            "nether_wart",
+            item(Items.nether_wart),
+            icons(new ItemStack(Items.nether_wart)),
+            FishiesFood.MAGMA_MINNOW,
+            FishiesFood.CINDER_CARP,
+            FishiesFood.CLOTFISH,
+            FishiesFood.HEARTFISH);
+
+        // Magma cream: the heavy lava bottom fish.
+        add(
+            "magma_cream",
+            item(Items.magma_cream),
+            icons(new ItemStack(Items.magma_cream)),
+            FishiesFood.CINDER_CARP,
+            FishiesFood.OBSIDIAN_RAY,
+            FishiesFood.MOLTEN_LEVIATHAN);
+
+        // Lava live bait: magma minnows, for the lava hunters.
+        add(
+            "lava_live",
+            raw(FishiesFood.MAGMA_MINNOW),
+            rawIcons(FishiesFood.MAGMA_MINNOW),
+            FishiesFood.BLAZE_EEL,
+            FishiesFood.OBSIDIAN_RAY,
+            FishiesFood.GHAST_GAR,
+            FishiesFood.MOLTEN_LEVIATHAN);
+
+        // Blood live bait: clotfish, for the blood pool hunters.
+        add(
+            "blood_live",
+            raw(FishiesFood.CLOTFISH),
+            rawIcons(FishiesFood.CLOTFISH),
+            FishiesFood.LEECH_LAMPREY,
+            FishiesFood.VISCERAL_ANGLER);
+
         List<ItemStack> breadIcons = icons(new ItemStack(Items.bread));
         List<ItemStack> corn = OreDictionary.getOres("cropCorn");
         if (!corn.isEmpty()) {
@@ -184,7 +220,11 @@ public final class Bait {
             FishiesFood.ALLIGATOR_GAR,
             FishiesFood.BLACK_PIRANHA,
             FishiesFood.WELS_CATFISH,
-            FishiesFood.BOWFIN);
+            FishiesFood.BOWFIN,
+            FishiesFood.CLOTFISH,
+            FishiesFood.LEECH_LAMPREY,
+            FishiesFood.VEIN_WORM,
+            FishiesFood.VISCERAL_ANGLER);
 
         add(
             "shrimp",
@@ -320,10 +360,7 @@ public final class Bait {
             ItemStack now = player.inventory.mainInventory[ref.hotbar];
             // Hotbar slot n is slot 36 + n of the player's own inventory window (window 0).
             ((EntityPlayerMP) player).playerNetServerHandler.sendPacket(
-                new S2FPacketSetSlot(
-                    player.inventoryContainer.windowId,
-                    36 + ref.hotbar,
-                    now == null ? null : now.copy()));
+                new S2FPacketSetSlot(player.inventoryContainer.windowId, 36 + ref.hotbar, now == null ? null : now.copy()));
         }
     }
 

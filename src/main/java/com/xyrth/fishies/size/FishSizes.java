@@ -151,6 +151,28 @@ public final class FishSizes {
                 return new Range(8.0F, 14.0F, 22.0F, 0.05F);
             case OLM:
                 return new Range(15.0F, 25.0F, 35.0F, 0.03F);
+            case MAGMA_MINNOW:
+                return new Range(6.0F, 10.0F, 16.0F, 0.02F);
+            case CINDER_CARP:
+                return new Range(35.0F, 55.0F, 90.0F, 3.0F);
+            case BLAZE_EEL:
+                return new Range(50.0F, 80.0F, 130.0F, 1.5F);
+            case OBSIDIAN_RAY:
+                return new Range(40.0F, 60.0F, 100.0F, 6.0F);
+            case GHAST_GAR:
+                return new Range(60.0F, 100.0F, 170.0F, 8.0F);
+            case MOLTEN_LEVIATHAN:
+                return new Range(150.0F, 240.0F, 380.0F, 180.0F);
+            case LEECH_LAMPREY:
+                return new Range(25.0F, 40.0F, 65.0F, 0.4F);
+            case CLOTFISH:
+                return new Range(20.0F, 30.0F, 50.0F, 0.6F);
+            case VEIN_WORM:
+                return new Range(20.0F, 35.0F, 60.0F, 0.1F);
+            case HEARTFISH:
+                return new Range(15.0F, 22.0F, 35.0F, 0.5F);
+            case VISCERAL_ANGLER:
+                return new Range(60.0F, 100.0F, 160.0F, 25.0F);
             default:
                 return null;
         }

@@ -13,6 +13,8 @@ import net.minecraftforge.common.BiomeDictionary.Type;
 import net.minecraftforge.common.util.EnumHelper;
 import net.minecraftforge.event.world.WorldEvent;
 
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
@@ -43,6 +45,17 @@ import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityGlowfin;
+import com.xyrth.fishies.entity.EntityMagmaMinnow;
+import com.xyrth.fishies.entity.EntityCinderCarp;
+import com.xyrth.fishies.entity.EntityBlazeEel;
+import com.xyrth.fishies.entity.EntityObsidianRay;
+import com.xyrth.fishies.entity.EntityGhastGar;
+import com.xyrth.fishies.entity.EntityMoltenLeviathan;
+import com.xyrth.fishies.entity.EntityLeechLamprey;
+import com.xyrth.fishies.entity.EntityClotfish;
+import com.xyrth.fishies.entity.EntityVeinWorm;
+import com.xyrth.fishies.entity.EntityHeartfish;
+import com.xyrth.fishies.entity.EntityVisceralAngler;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLakeTrout;
 import com.xyrth.fishies.entity.EntityLakeWhitefish;
@@ -71,8 +84,6 @@ import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityWelsCatfish;
 import com.xyrth.fishies.entity.EntityYellowPerch;
-
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
  * Spawn rules for Fishies creatures.
@@ -106,6 +117,8 @@ public class FreshwaterSpawning {
     public static EnumCreatureType LAKE;
     /** Cave pools (see FreshwaterHabitat.isCaveWater), with their own cap. */
     public static EnumCreatureType CAVE;
+    /** Biomes O' Plenty blood pools, with their own cap. */
+    public static EnumCreatureType BLOOD;
 
     /** About 1 in this many spawns in a deep jungle lake is an arapaima. Fixed on purpose: not in the config. */
     private static final int ARAPAIMA_ONE_IN = 20;
@@ -120,6 +133,10 @@ public class FreshwaterSpawning {
             .addCreatureType("FISHIES_LAKE", IFreshwaterLife.class, Config.lakeSpawnCap, Material.water, true, false);
         CAVE = EnumHelper
             .addCreatureType("FISHIES_CAVE", IFreshwaterLife.class, Config.caveSpawnCap, Material.water, true, false);
+        // Biomes O' Plenty blood is made of the water material, so vanilla's spawner handles it like water. (Lava can't
+        // work that way: LavaSpawner stocks it instead.)
+        BLOOD = EnumHelper
+            .addCreatureType("FISHIES_BLOOD", IFreshwaterLife.class, Config.bloodSpawnCap, Material.water, true, false);
     }
 
     @SubscribeEvent
@@ -128,6 +145,8 @@ public class FreshwaterSpawning {
             addLakeSpawns(event);
         } else if (event.type != null && event.type == CAVE) {
             addCaveSpawns(event);
+        } else if (event.type != null && event.type == BLOOD) {
+            addBloodSpawns(event);
         }
     }
 
@@ -283,6 +302,48 @@ public class FreshwaterSpawning {
         add(list, EntityBlindCaveEel.class, rare, 1, 1);
         add(list, EntityCaveOctopus.class, rare, 1, 1);
         add(list, EntityOlm.class, olm, 1, 1);
+    }
+
+    // ---------------------------------------------------------------- lava and blood
+
+    /** About 1 in this many lava or blood spawns is a rare fish (ghast gar, heartfish). Fixed on purpose. */
+    private static final int NETHER_RARE_ONE_IN = 20;
+    /** About 1 in this many is a legendary (molten leviathan, visceral angler). Fixed on purpose. */
+    private static final int NETHER_LEGENDARY_ONE_IN = 100;
+
+    /**
+     * Nether lava (stocked by {@link LavaSpawner}): magma minnows (schools of 3-6), cinder carp, blaze eels and
+     * obsidian rays; the rare ghast gar (about 1 in 20) and the legendary molten leviathan (about 1 in 100).
+     */
+    public static List<BiomeGenBase.SpawnListEntry> getLavaSpawns() {
+        List<BiomeGenBase.SpawnListEntry> list = new ArrayList<BiomeGenBase.SpawnListEntry>();
+        add(list, EntityMagmaMinnow.class, Config.magmaMinnowWeight, 3, 6);
+        add(list, EntityCinderCarp.class, Config.cinderCarpWeight, 1, 2);
+        add(list, EntityBlazeEel.class, Config.blazeEelWeight, 1, 1);
+        add(list, EntityObsidianRay.class, Config.obsidianRayWeight, 1, 1);
+        int rare = rareWeight(list, NETHER_RARE_ONE_IN);
+        int legendary = rareWeight(list, NETHER_LEGENDARY_ONE_IN);
+        add(list, EntityGhastGar.class, rare, 1, 1);
+        add(list, EntityMoltenLeviathan.class, legendary, 1, 1);
+        return list;
+    }
+
+    /**
+     * Biomes O' Plenty blood pools: clotfish (groups of 2-4), leech lampreys and vein worms; the rare heartfish (about
+     * 1 in 20) and the legendary visceral angler (about 1 in 100). Nothing without Biomes O' Plenty.
+     */
+    private static void addBloodSpawns(WorldEvent.PotentialSpawns event) {
+        if (FreshwaterHabitat.classify(event.world, event.x, event.y, event.z) != FreshwaterHabitat.BLOOD) {
+            return;
+        }
+        List<BiomeGenBase.SpawnListEntry> list = event.list;
+        add(list, EntityClotfish.class, Config.clotfishWeight, 2, 4);
+        add(list, EntityLeechLamprey.class, Config.leechLampreyWeight, 1, 2);
+        add(list, EntityVeinWorm.class, Config.veinWormWeight, 1, 3);
+        int rare = rareWeight(list, NETHER_RARE_ONE_IN);
+        int legendary = rareWeight(list, NETHER_LEGENDARY_ONE_IN);
+        add(list, EntityHeartfish.class, rare, 1, 1);
+        add(list, EntityVisceralAngler.class, legendary, 1, 1);
     }
 
     // ---------------------------------------------------------------- lakes

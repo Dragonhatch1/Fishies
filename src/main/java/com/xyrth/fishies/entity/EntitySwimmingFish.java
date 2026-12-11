@@ -1,10 +1,11 @@
 package com.xyrth.fishies.entity;
 
-import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -12,6 +13,9 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.Config;
@@ -24,11 +28,9 @@ import com.xyrth.fishies.entity.ai.Cover;
 import com.xyrth.fishies.fishing.EntityFishiesHook;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.size.FishSizes;
+import com.xyrth.fishies.spawn.FishLiquid;
 import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Base class for fish that swim freely in water (every Fishies fish; the crawfish walks instead).
@@ -155,6 +157,21 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         this.tasks.addTask(1, new AIFishFlee(this, getFleeAcceleration(), getFleeRange()));
         this.tasks.addTask(2, new AIFishSeekCover(this, getWanderAcceleration()));
         this.tasks.addTask(3, new AIFishWander(this, getWanderAcceleration()));
+        // Lava and blood fish don't burn.
+        this.isImmuneToFire = getLiquid() != FishLiquid.WATER;
+    }
+
+    /**
+     * The liquid this fish lives in: water for almost every fish, lava or blood for the Nether fish. It swims, breathes
+     * and wanders only in this liquid. Must not depend on any field (it's asked from the constructor).
+     */
+    public FishLiquid getLiquid() {
+        return FishLiquid.WATER;
+    }
+
+    /** True if this entity is in this fish's liquid (in the water, for most fish). */
+    public boolean isInMyLiquid(Entity entity) {
+        return getLiquid().isIn(entity);
     }
 
     // ---------------------------------------------------------------- per-species settings
@@ -571,8 +588,18 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
             drop = this.isBurning() ? new ItemStack(Items.cooked_fished, count, getDropFishType())
                 : new ItemStack(Items.fish, count, getDropFishType());
         }
-        this.entityDropItem(drop, 0.0F);
+        if (getLiquid() == FishLiquid.WATER) {
+            this.entityDropItem(drop, 0.0F);
+        } else {
+            // Lava and blood fish: the drop doesn't burn up in the lava it died in.
+            EntityItem item = new EntityFireproofItem(this.worldObj, this.posX, this.posY, this.posZ, drop);
+            item.delayBeforeCanPickup = 10;
+            this.worldObj.spawnEntityInWorld(item);
+        }
     }
+
+    /** Called once when this fish is hooked and the fight starts (the ghast gar wails). */
+    public void onHooked() {}
 
     /**
      * Natural spawns: in river water between y 40 and 64, or in lake water (any height, open sky), and not inside
@@ -665,10 +692,11 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
      */
     @Override
     public boolean handleWaterMovement() {
+        // "In water" means in this fish's own liquid: lava for a lava fish, blood for a blood fish.
+        FishLiquid liquid = getLiquid();
         if (this.worldObj
-            .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), Material.water, this)
-            && FreshwaterHabitat
-                .touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
+            .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), liquid.material(), this)
+            && liquid.touches(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
             this.fallDistance = 0.0F;
             this.inWater = true;
             this.extinguish();
@@ -679,14 +707,13 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     }
 
     /**
-     * Water this fish can swim into. With GregTech, water in a badly polluted chunk next door doesn't count (so the
-     * fish
+     * Water this fish can swim into. With GregTech, water in a badly polluted chunk next door doesn't count (so the fish
      * steers away from it as from a bank), unless the fish is already in pollution itself.
      */
     public boolean isWaterAt(double x, double y, double z) {
         int bx = MathHelper.floor_double(x);
         int bz = MathHelper.floor_double(z);
-        return FreshwaterHabitat.isVanillaWater(this.worldObj, bx, MathHelper.floor_double(y), bz)
+        return getLiquid().at(this.worldObj, bx, MathHelper.floor_double(y), bz)
             && !GTPollution.avoids(this, bx, bz);
     }
 
@@ -724,7 +751,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
             int by = MathHelper.floor_double(y) + this.rand.nextInt(rangeY * 2 + 1) - rangeY;
             int bz = MathHelper.floor_double(z) + this.rand.nextInt(rangeXZ * 2 + 1) - rangeXZ;
 
-            if (FreshwaterHabitat.isVanillaWater(this.worldObj, bx, by, bz)
+            if (getLiquid().at(this.worldObj, bx, by, bz)
                 && !FreshwaterHabitat.isSinkingBlock(this.worldObj, bx, by - 1, bz)
                 && !GTPollution.avoids(this, bx, bz)) {
                 return new double[] { bx + 0.5D, by + 0.3D, bz + 0.5D };
@@ -957,7 +984,7 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         float size = MathHelper.clamp_float(this.width, 0.3F, 1.0F);
         this.worldObj.playSoundAtEntity(
             this,
-            "random.splash",
+            getLiquid() == FishLiquid.LAVA ? "liquid.lavapop" : "random.splash",
             0.15F + size * 0.6F,
             1.5F - size * 0.7F + (this.rand.nextFloat() - 0.5F) * 0.2F);
         this.worldObj.setEntityState(this, SPLASH_EVENT);
@@ -973,6 +1000,20 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         }
         int count = 6 + (int) (this.width * 14.0F);
         double surface = MathHelper.floor_double(this.posY + this.height * 0.5D) + 1.0D;
+        if (getLiquid() != FishLiquid.WATER) {
+            // Lava throws up embers; blood splashes red.
+            boolean lava = getLiquid() == FishLiquid.LAVA;
+            for (int i = 0; i < count; ++i) {
+                double ox = (this.rand.nextDouble() - 0.5D) * this.width * 1.5D;
+                double oz = (this.rand.nextDouble() - 0.5D) * this.width * 1.5D;
+                if (lava) {
+                    this.worldObj.spawnParticle("lava", this.posX + ox, surface, this.posZ + oz, 0.0D, 0.0D, 0.0D);
+                } else {
+                    this.worldObj.spawnParticle("reddust", this.posX + ox, surface, this.posZ + oz, 0.55D, 0.0D, 0.0D);
+                }
+            }
+            return;
+        }
         for (int i = 0; i < count; ++i) {
             double ox = (this.rand.nextDouble() - 0.5D) * this.width * 1.5D;
             double oz = (this.rand.nextDouble() - 0.5D) * this.width * 1.5D;

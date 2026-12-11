@@ -47,11 +47,12 @@ public class AIPredatorHunt extends EntityAIBase {
     }
 
     /**
-     * Whether a water predator may attack this creature: alive and in the water, not a water creature itself, not in
+     * Whether a water predator may attack this creature: alive and in the water (the fish's own liquid: lava or blood
+     * for the Nether fish), not a water creature itself, not in
      * a boat (or any vehicle), and not a creative player or a player on Peaceful.
      */
     public static boolean canAttack(EntitySwimmingFish fish, EntityLivingBase living) {
-        if (living == fish || !living.isEntityAlive() || !living.isInWater() || living instanceof IFreshwaterLife) {
+        if (living == fish || !living.isEntityAlive() || !fish.isInMyLiquid(living) || living instanceof IFreshwaterLife) {
             return false;
         }
         // Safe in any boat, vanilla or modded, even one sitting low in the water: anything riding a vehicle rather

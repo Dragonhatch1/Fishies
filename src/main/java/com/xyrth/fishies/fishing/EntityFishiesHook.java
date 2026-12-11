@@ -565,6 +565,7 @@ public class EntityFishiesHook extends EntityFishHook {
         this.reeling = true; // the click that set the hook is still held
         this.playSound("random.splash", 0.3F, 0.8F + this.rand.nextFloat() * 0.3F);
         sendFight(MessageFight.FIGHTING);
+        fish.onHooked();
     }
 
     /** One tick of the fight: the bobber follows the fish's mouth, and the fight plays out. */

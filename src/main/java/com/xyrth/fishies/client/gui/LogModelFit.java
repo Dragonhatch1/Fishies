@@ -123,6 +123,28 @@ final class LogModelFit {
                 return new LogModelFit(0.344F, 0.313F, 0.156F, 0.016F);
             case OLM:
                 return new LogModelFit(0.722F, 0.172F, 0.086F, 0.052F);
+            case MAGMA_MINNOW:
+                return new LogModelFit(0.250F, 0.125F, 0.062F, 0.013F);
+            case CINDER_CARP:
+                return new LogModelFit(0.800F, 0.550F, 0.275F, 0.000F);
+            case BLAZE_EEL:
+                return new LogModelFit(1.350F, 0.400F, 0.200F, 0.025F);
+            case OBSIDIAN_RAY:
+                return new LogModelFit(1.238F, 0.169F, 0.084F, 0.281F);
+            case GHAST_GAR:
+                return new LogModelFit(1.575F, 0.338F, 0.169F, 0.056F);
+            case MOLTEN_LEVIATHAN:
+                return new LogModelFit(3.038F, 1.519F, 0.759F, 0.394F);
+            case LEECH_LAMPREY:
+                return new LogModelFit(1.137F, 0.153F, 0.077F, 0.131F);
+            case CLOTFISH:
+                return new LogModelFit(0.569F, 0.284F, 0.142F, 0.020F);
+            case VEIN_WORM:
+                return new LogModelFit(0.714F, 0.069F, 0.034F, -0.082F);
+            case HEARTFISH:
+                return new LogModelFit(0.438F, 0.481F, 0.241F, 0.000F);
+            case VISCERAL_ANGLER:
+                return new LogModelFit(1.341F, 0.825F, 0.413F, -0.189F);
             default:
                 return new LogModelFit(0.7F, 0.33F, 0.16F, 0.0F);
         }

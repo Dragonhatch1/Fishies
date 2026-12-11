@@ -5,6 +5,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.MinecraftForge;
 
 import com.xyrth.fishies.compat.HungerOverhaulValues;
+import com.xyrth.fishies.entity.EntityFireproofItem;
 import com.xyrth.fishies.entity.EntityWaterSpit;
 import com.xyrth.fishies.fishing.Bait;
 import com.xyrth.fishies.fishing.FishingHandler;
@@ -25,6 +26,7 @@ import com.xyrth.fishies.network.MessageCatch;
 import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.spawn.FreshwaterSpawning;
+import com.xyrth.fishies.spawn.LavaSpawner;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
 import com.xyrth.fishies.tackle.TackleRecipes;
 
@@ -63,6 +65,9 @@ public class CommonProxy {
         }
         // The archerfish's water jet (its own ID, well clear of the creatures').
         EntityRegistry.registerModEntity(EntityWaterSpit.class, "WaterSpit", 100, Fishies.instance, 64, 10, true);
+        // Dropped lava and blood fish: an item that doesn't burn.
+        EntityRegistry
+            .registerModEntity(EntityFireproofItem.class, "FireproofItem", 101, Fishies.instance, 64, 20, true);
 
         spawnEgg = new ItemFishiesSpawnEgg();
         GameRegistry.registerItem(spawnEgg, "spawn_egg");
@@ -87,6 +92,9 @@ public class CommonProxy {
         FMLCommonHandler.instance()
             .bus()
             .register(new RiverTopUpSpawner());
+        FMLCommonHandler.instance()
+            .bus()
+            .register(new LavaSpawner());
         MinecraftForge.EVENT_BUS.register(new FishingHandler());
 
         // Fishing Log: kept with each player, sent to them on login and on every catch.

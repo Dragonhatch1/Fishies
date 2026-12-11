@@ -43,6 +43,17 @@ import com.xyrth.fishies.client.model.ModelGlowfin;
 import com.xyrth.fishies.client.model.ModelMittenCrab;
 import com.xyrth.fishies.client.model.ModelOctopus;
 import com.xyrth.fishies.client.model.ModelOlm;
+import com.xyrth.fishies.client.model.ModelMagmaMinnow;
+import com.xyrth.fishies.client.model.ModelCinderCarp;
+import com.xyrth.fishies.client.model.ModelBlazeEel;
+import com.xyrth.fishies.client.model.ModelObsidianRay;
+import com.xyrth.fishies.client.model.ModelGhastGar;
+import com.xyrth.fishies.client.model.ModelMoltenLeviathan;
+import com.xyrth.fishies.client.model.ModelLeechLamprey;
+import com.xyrth.fishies.client.model.ModelClotfish;
+import com.xyrth.fishies.client.model.ModelVeinWorm;
+import com.xyrth.fishies.client.model.ModelHeartfish;
+import com.xyrth.fishies.client.model.ModelVisceralAngler;
 import com.xyrth.fishies.client.model.ModelOzarkCavefish;
 import com.xyrth.fishies.client.model.ModelPanfish;
 import com.xyrth.fishies.client.model.ModelPike;
@@ -99,6 +110,17 @@ import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityOlm;
+import com.xyrth.fishies.entity.EntityMagmaMinnow;
+import com.xyrth.fishies.entity.EntityCinderCarp;
+import com.xyrth.fishies.entity.EntityBlazeEel;
+import com.xyrth.fishies.entity.EntityObsidianRay;
+import com.xyrth.fishies.entity.EntityGhastGar;
+import com.xyrth.fishies.entity.EntityMoltenLeviathan;
+import com.xyrth.fishies.entity.EntityLeechLamprey;
+import com.xyrth.fishies.entity.EntityClotfish;
+import com.xyrth.fishies.entity.EntityVeinWorm;
+import com.xyrth.fishies.entity.EntityHeartfish;
+import com.xyrth.fishies.entity.EntityVisceralAngler;
 import com.xyrth.fishies.entity.EntityOzarkCavefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
@@ -264,6 +286,41 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityOlm.class,
             new RenderSwimmingFish(new ModelOlm(), "olm", 0.55F));
+
+        // Lava Lakes and Blood Pools
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityMagmaMinnow.class,
+            new RenderSwimmingFish(new ModelMagmaMinnow(), "magma_minnow", 0.4F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityCinderCarp.class,
+            new RenderSwimmingFish(new ModelCinderCarp(), "cinder_carp", 0.8F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBlazeEel.class,
+            new RenderSwimmingFish(new ModelBlazeEel(), "blaze_eel", 0.8F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityObsidianRay.class,
+            new RenderStingray(new ModelObsidianRay(), "obsidian_ray", 0.9F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityGhastGar.class,
+            new RenderSwimmingFish(new ModelGhastGar(), "ghast_gar", 0.9F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityMoltenLeviathan.class,
+            new RenderSwimmingFish(new ModelMoltenLeviathan(), "molten_leviathan", 1.8F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityLeechLamprey.class,
+            new RenderSwimmingFish(new ModelLeechLamprey(), "leech_lamprey", 0.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityClotfish.class,
+            new RenderSwimmingFish(new ModelClotfish(), "clotfish", 0.65F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityVeinWorm.class,
+            new RenderSwimmingFish(new ModelVeinWorm(), "vein_worm", 0.55F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityHeartfish.class,
+            new RenderSwimmingFish(new ModelHeartfish(), "heartfish", 0.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityVisceralAngler.class,
+            new RenderSwimmingFish(new ModelVisceralAngler(), "visceral_angler", 1.1F));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityCaveCrayfish.class,
             new RenderCrustacean(new ModelCaveCrayfish(), "cave_crayfish", 0.6F));

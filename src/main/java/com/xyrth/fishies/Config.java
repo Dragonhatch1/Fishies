@@ -50,10 +50,7 @@ public class Config {
         "Pondweed. 2-4 deep fresh water in lakes and ponds (not rivers).");
     public static final Decor ALGAE = new Decor("algae", 32, "Algae tufts. 2+ deep water anywhere, oceans included.");
     // On the bottom
-    public static final Decor PEBBLES = new Decor(
-        "pebbles",
-        16,
-        "River pebbles on underwater dirt, sand, gravel and clay.");
+    public static final Decor PEBBLES = new Decor("pebbles", 16, "River pebbles on underwater dirt, sand, gravel and clay.");
     public static final Decor STONE_ALGAE = new Decor("stoneAlgae", 40, "Green algae patches on underwater stone.");
     public static final Decor DRIFTWOOD = new Decor("driftwood", 2, "Sunken driftwood on the bottom of water 2+ deep.");
     public static final Decor MEDIUM_ROCKS = new Decor(
@@ -106,6 +103,19 @@ public class Config {
      */
     public static int lakeSpawnCap = 20;
     public static int caveSpawnCap = 8;
+    /** Lava: how many lava creatures to keep in each lava chunk near players (like riverFishPerChunk). */
+    public static int lavaFishPerChunk = 4;
+    /** Lava: the lava spawner stops adding fish while this many lava creatures are loaded in a world. */
+    public static int lavaFishLimit = 150;
+    public static int bloodSpawnCap = 4;
+    /** Biomes O' Plenty's blood block (the Blood Pools fish live in it). */
+    public static String bloodFluidBlock = "BiomesOPlenty:hell_blood";
+    /** Obsidian rays now and then cool the lava source under them into obsidian. */
+    public static boolean obsidianRayCoolsLava = true;
+    /** Damage (half-hearts) a latched leech lamprey drains every 2 seconds. */
+    public static float lampreyDrainDamage = 1.0F;
+    /** Damage (half-hearts) of each vein worm snap. */
+    public static float veinWormBiteDamage = 1.0F;
 
     /** Spawn weights. Higher means more common; 0 turns that creature's natural spawning off. */
     public static int salmonWeight = 10;
@@ -149,6 +159,13 @@ public class Config {
     public static int caveCrayfishWeight = 8;
     public static int ozarkCavefishWeight = 5;
     public static int glowfinWeight = 5;
+    public static int magmaMinnowWeight = 10;
+    public static int cinderCarpWeight = 6;
+    public static int blazeEelWeight = 5;
+    public static int obsidianRayWeight = 4;
+    public static int clotfishWeight = 10;
+    public static int leechLampreyWeight = 6;
+    public static int veinWormWeight = 6;
 
     /** Damage (half-hearts) of each bull shark bite. */
     public static float bullSharkBiteDamage = 6.0F;
@@ -164,9 +181,7 @@ public class Config {
     /** 1 in this many fish spawn as a shiny (0 = never). */
     public static int shinyChance = 512;
 
-    /**
-     * With GregTech: fish don't spawn in, or swim into, chunks with more pollution than this (0 = ignore pollution).
-     */
+    /** With GregTech: fish don't spawn in, or swim into, chunks with more pollution than this (0 = ignore pollution). */
     public static int pollutionLimit = 200000;
 
     /** Extra items (registry names) a tacklebox accepts, besides rods and bait. */
@@ -255,6 +270,38 @@ public class Config {
             100,
             "How many Fishies cave creatures can exist around each player. Cave water is a pool of at least 20 water "
                 + "blocks with no sky light at its surface (about 15 blocks from any opening).");
+        lavaFishPerChunk = configuration.getInt(
+            "lavaFishPerChunk",
+            CATEGORY_SPAWNING,
+            lavaFishPerChunk,
+            0,
+            32,
+            "Nether lava: how many Fishies creatures to keep in each lava chunk (16x16) near players, the same way rivers "
+                + "are stocked. 0 turns lava spawning off.");
+        lavaFishLimit = configuration.getInt(
+            "lavaFishLimit",
+            CATEGORY_SPAWNING,
+            lavaFishLimit,
+            0,
+            10000,
+            "Nether lava: stop adding lava fish while this many are loaded in a world (a safety limit for busy servers).");
+        bloodSpawnCap = configuration.getInt(
+            "bloodSpawnCap",
+            CATEGORY_SPAWNING,
+            bloodSpawnCap,
+            0,
+            100,
+            "How many Fishies blood pool creatures can exist around each player (only with Biomes O' Plenty).");
+        bloodFluidBlock = configuration.getString(
+            "bloodFluidBlock",
+            CATEGORY_SPAWNING,
+            bloodFluidBlock,
+            "Registry name of Biomes O' Plenty's blood block, which the Blood Pools fish live in.");
+        obsidianRayCoolsLava = configuration.getBoolean(
+            "obsidianRayCoolsLava",
+            CATEGORY_SPAWNING,
+            obsidianRayCoolsLava,
+            "Obsidian Rays now and then turn the lava source block under them into obsidian.");
         imperialUnits = configuration.getBoolean(
             "imperialUnits",
             CATEGORY_LOG,
@@ -349,6 +396,22 @@ public class Config {
             40.0F,
             "Damage of each Bull Shark bite, in half-hearts (0 = it snaps but does no harm). Bull sharks hunt any player "
                 + "or mob in the water within 8 blocks, except on Peaceful. Anyone in a boat is safe.");
+        lampreyDrainDamage = configuration.getFloat(
+            "lampreyDrainDamage",
+            CATEGORY_FISHING,
+            lampreyDrainDamage,
+            0.0F,
+            20.0F,
+            "Damage a latched Leech Lamprey drains every 2 seconds, in half-hearts. It lets go when hit, or when you "
+                + "leave the blood. Not on Peaceful.");
+        veinWormBiteDamage = configuration.getFloat(
+            "veinWormBiteDamage",
+            CATEGORY_FISHING,
+            veinWormBiteDamage,
+            0.0F,
+            20.0F,
+            "Damage of each Vein Worm snap, in half-hearts. It snaps at players and mobs in the blood beside it, "
+                + "except on Peaceful.");
         sawfishSwipeDamage = configuration.getFloat(
             "sawfishSwipeDamage",
             CATEGORY_FISHING,
@@ -371,11 +434,7 @@ public class Config {
         americanShadWeight = weight(configuration, "americanShadWeight", americanShadWeight, "American Shad");
         freshwaterDrumWeight = weight(configuration, "freshwaterDrumWeight", freshwaterDrumWeight, "Freshwater Drum");
         mittenCrabWeight = weight(configuration, "mittenCrabWeight", mittenCrabWeight, "Chinese Mitten Crab");
-        giantRiverPrawnWeight = weight(
-            configuration,
-            "giantRiverPrawnWeight",
-            giantRiverPrawnWeight,
-            "Giant River Prawn");
+        giantRiverPrawnWeight = weight(configuration, "giantRiverPrawnWeight", giantRiverPrawnWeight, "Giant River Prawn");
         signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
         glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
         archerfishWeight = weight(configuration, "archerfishWeight", archerfishWeight, "Archerfish");
@@ -410,6 +469,13 @@ public class Config {
         caveCrayfishWeight = weight(configuration, "caveCrayfishWeight", caveCrayfishWeight, "Cave Crayfish");
         ozarkCavefishWeight = weight(configuration, "ozarkCavefishWeight", ozarkCavefishWeight, "Ozark Cavefish");
         glowfinWeight = weight(configuration, "glowfinWeight", glowfinWeight, "Glowfin");
+        magmaMinnowWeight = weight(configuration, "magmaMinnowWeight", magmaMinnowWeight, "Magma Minnows");
+        cinderCarpWeight = weight(configuration, "cinderCarpWeight", cinderCarpWeight, "Cinder Carp");
+        blazeEelWeight = weight(configuration, "blazeEelWeight", blazeEelWeight, "Blaze Eels");
+        obsidianRayWeight = weight(configuration, "obsidianRayWeight", obsidianRayWeight, "Obsidian Rays");
+        clotfishWeight = weight(configuration, "clotfishWeight", clotfishWeight, "Clotfish");
+        leechLampreyWeight = weight(configuration, "leechLampreyWeight", leechLampreyWeight, "Leech Lampreys");
+        veinWormWeight = weight(configuration, "veinWormWeight", veinWormWeight, "Vein Worms");
 
         if (configuration.hasChanged()) {
             configuration.save();

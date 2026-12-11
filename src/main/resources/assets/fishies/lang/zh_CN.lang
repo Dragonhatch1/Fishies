@@ -118,7 +118,8 @@ gui.fishies.log.habitat.temperate_rivers=温带河流
 gui.fishies.log.habitat.swamps=沼泽
 gui.fishies.log.habitat.caves=洞穴
 gui.fishies.log.habitat.tropical=热带
-gui.fishies.log.habitat.nether=下界
+gui.fishies.log.habitat.lava_lakes=熔岩湖
+gui.fishies.log.habitat.blood_pools=血池
 gui.fishies.log.habitat.space=太空
 gui.fishies.log.habitat.empty=这里还没有发现任何生物。
 

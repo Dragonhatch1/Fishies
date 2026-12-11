@@ -3,7 +3,6 @@ package com.xyrth.fishies.item;
 import java.util.List;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockLiquid;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -100,7 +99,8 @@ public class ItemFishiesSpawnEgg extends Item {
             return stack;
         }
 
-        if (world.getBlock(x, y, z) instanceof BlockLiquid) {
+        // Any liquid: water, lava, or a mod's fluid (Biomes O' Plenty blood is a Forge fluid, not a BlockLiquid).
+        if (world.getBlock(x, y, z).getMaterial().isLiquid()) {
             spawnAndUse(stack, player, world, x + 0.5D, y + 0.1D, z + 0.5D);
         }
         return stack;

@@ -1,5 +1,6 @@
 package com.xyrth.fishies.client.render;
 
+import net.minecraft.client.model.ModelBase;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.MathHelper;
 
@@ -21,7 +22,12 @@ public class RenderStingray extends RenderSwimmingFish {
     private static final float MAX_BANK = 18.0F;
 
     public RenderStingray(String texture, float scale) {
-        super(new ModelStingray(), texture, scale);
+        this(new ModelStingray(), texture, scale);
+    }
+
+    /** A ray with its own model (the obsidian ray). */
+    public RenderStingray(ModelBase model, String texture, float scale) {
+        super(model, texture, scale);
     }
 
     @Override

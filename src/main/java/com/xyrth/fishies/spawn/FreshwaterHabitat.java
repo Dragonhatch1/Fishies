@@ -1,9 +1,5 @@
 package com.xyrth.fishies.spawn;
 
-import java.util.ArrayDeque;
-import java.util.HashSet;
-import java.util.Set;
-
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -12,6 +8,10 @@ import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
+
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -23,8 +23,7 @@ import com.xyrth.fishies.compat.GTPollution;
 
 /**
  * Works out what kind of fresh water a spot is in: a cave pool (dark, covered water, see {@link #isCaveWater}), a river
- * (river and swamp biomes), a lake (open-sky water in any other land biome), or neither. Everything here uses Forge's
- * biome dictionary, so it works with vanilla biomes and
+ * (river and swamp biomes), a lake (open-sky water in any other land biome), or neither. Everything here uses Forge's biome dictionary, so it works with vanilla biomes and
  * with biomes from other mods alike.
  *
  * <p>
@@ -37,6 +36,10 @@ public final class FreshwaterHabitat {
     public static final byte RIVER = 1;
     public static final byte LAKE = 2;
     public static final byte CAVE = 3;
+    /** Nether lava (the Lava Lakes fish). */
+    public static final byte LAVA = 4;
+    /** Biomes O' Plenty blood (the Blood Pools fish). */
+    public static final byte BLOOD = 5;
 
     /** Cave water: no more sky light than this at the pool's surface. 0 means at least ~15 blocks from any opening. */
     private static final int CAVE_MAX_SKY_LIGHT = 0;
@@ -84,8 +87,20 @@ public final class FreshwaterHabitat {
 
     // ---------------------------------------------------------------- classifying a spot
 
-    /** CAVE, RIVER, LAKE or NONE for the water at this block. */
+    /**
+     * CAVE, RIVER, LAKE or NONE for the water at this block; LAVA for lava in the Nether, BLOOD for Biomes O' Plenty
+     * blood.
+     */
     public static byte classify(World world, int x, int y, int z) {
+        if (y >= 0 && y < 256 && world.blockExists(x, y, z)) {
+            Block block = world.getBlock(x, y, z);
+            if (FishLiquid.isLava(block)) {
+                return world.provider.isHellWorld ? LAVA : NONE;
+            }
+            if (FishLiquid.isBlood(block)) {
+                return BLOOD;
+            }
+        }
         if (!isWater(world, x, y, z)) {
             return NONE;
         }
@@ -160,10 +175,8 @@ public final class FreshwaterHabitat {
 
     /**
      * Climate of the river at this spot. Vanilla rivers are all just "River", so this looks at the land around the
-     * river (8 directions, {@link #RIVER_CLIMATE_DISTANCE} blocks out) and goes by the most common land climate: a
-     * river
-     * through jungle or savanna is warm, through taiga or snow is cold. Snowy rivers are always cold, swamps always
-     * warm,
+     * river (8 directions, {@link #RIVER_CLIMATE_DISTANCE} blocks out) and goes by the most common land climate: a river
+     * through jungle or savanna is warm, through taiga or snow is cold. Snowy rivers are always cold, swamps always warm,
      * and rivers from biome mods that are already tagged hot or cold use that.
      */
     public static Climate getRiverClimate(World world, int x, int z) {
@@ -341,15 +354,14 @@ public final class FreshwaterHabitat {
 
     /**
      * Shared natural-spawn check for every Fishies creature: river water between y 40 and 64, lake water (any height,
-     * open sky) or cave water, and not inside another mob. Which species can spawn where is decided in
-     * FreshwaterSpawning.
+     * open sky) or cave water, and not inside another mob. Which species can spawn where is decided in FreshwaterSpawning.
      */
     public static boolean canNaturallySpawn(EntityLiving entity) {
         int x = MathHelper.floor_double(entity.posX);
         int y = MathHelper.floor_double(entity.posY);
         int z = MathHelper.floor_double(entity.posZ);
         byte habitat = classify(entity.worldObj, x, y, z);
-        boolean placeOk = habitat == LAKE || habitat == CAVE
+        boolean placeOk = habitat == LAKE || habitat == CAVE || habitat == LAVA || habitat == BLOOD
             || (habitat == RIVER && entity.posY > 40.0D && entity.posY < 64.0D);
         // With GregTech: nothing spawns in a badly polluted chunk.
         return placeOk && !GTPollution.tooPollutedAt(entity.worldObj, x, z)
@@ -417,12 +429,14 @@ public final class FreshwaterHabitat {
      */
     public static boolean countsAs(EnumCreatureType type, byte habitat) {
         return type != null && (type == FreshwaterSpawning.LAKE && habitat == LAKE
-            || type == FreshwaterSpawning.CAVE && habitat == CAVE);
+            || type == FreshwaterSpawning.CAVE && habitat == CAVE
+            || type == FreshwaterSpawning.BLOOD && habitat == BLOOD);
     }
 
     /** Whether this is one of Fishies' own spawn categories. */
     public static boolean isFishiesCategory(EnumCreatureType type) {
-        return type != null && (type == FreshwaterSpawning.LAKE || type == FreshwaterSpawning.CAVE);
+        return type != null && (type == FreshwaterSpawning.LAKE || type == FreshwaterSpawning.CAVE
+            || type == FreshwaterSpawning.BLOOD);
     }
 
     // ---------------------------------------------------------------- helpers

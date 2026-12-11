@@ -24,7 +24,8 @@ public final class FightProfile {
     public final int surgeMax;
     public final float zoneWidth;
 
-    private FightProfile(float power, float endurance, float surgeChance, int surgeMin, int surgeMax, float zoneWidth) {
+    private FightProfile(float power, float endurance, float surgeChance, int surgeMin, int surgeMax,
+        float zoneWidth) {
         this.power = power;
         this.endurance = endurance;
         this.surgeChance = surgeChance;
@@ -158,6 +159,28 @@ public final class FightProfile {
                 return STEADY;
             case GLOWFIN:
                 return PANFISH;
+            case MAGMA_MINNOW:
+                return PANFISH;
+            case CINDER_CARP:
+                return HEAVY;
+            case BLAZE_EEL:
+                return PIKE;
+            case OBSIDIAN_RAY:
+                return STINGRAY;
+            case GHAST_GAR:
+                return GAR;
+            case MOLTEN_LEVIATHAN:
+                return GIANT_STINGRAY;
+            case LEECH_LAMPREY:
+                return PIRANHA;
+            case CLOTFISH:
+                return HEAVY;
+            case VEIN_WORM:
+                return PANFISH;
+            case HEARTFISH:
+                return STEADY;
+            case VISCERAL_ANGLER:
+                return WELS;
             default:
                 return TINY;
         }

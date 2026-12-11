@@ -23,7 +23,8 @@ public final class BiteProfile {
     public final int nibblesMax;
     public final boolean rare;
 
-    private BiteProfile(float boldness, int inspectMin, int inspectMax, int nibblesMin, int nibblesMax, boolean rare) {
+    private BiteProfile(float boldness, int inspectMin, int inspectMax, int nibblesMin, int nibblesMax,
+        boolean rare) {
         this.boldness = boldness;
         this.inspectMin = inspectMin;
         this.inspectMax = inspectMax;
@@ -130,6 +131,28 @@ public final class BiteProfile {
             case BLIND_CAVE_EEL:
                 return AMBUSH;
             case OLM:
+                return ARAPAIMA;
+            case MAGMA_MINNOW:
+                return PANFISH;
+            case CINDER_CARP:
+                return MOUTHER;
+            case BLAZE_EEL:
+                return AMBUSH;
+            case OBSIDIAN_RAY:
+                return MOUTHER;
+            case GHAST_GAR:
+                return GAR;
+            case MOLTEN_LEVIATHAN:
+                return STURGEON;
+            case LEECH_LAMPREY:
+                return FRENZY;
+            case CLOTFISH:
+                return MOUTHER;
+            case VEIN_WORM:
+                return FRENZY;
+            case HEARTFISH:
+                return CAUTIOUS;
+            case VISCERAL_ANGLER:
                 return ARAPAIMA;
             default:
                 return CAUTIOUS;

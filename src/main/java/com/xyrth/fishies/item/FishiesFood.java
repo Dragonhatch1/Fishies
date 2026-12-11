@@ -82,7 +82,22 @@ public enum FishiesFood {
     CAVE_CRAYFISH("cave_crayfish", FishiesSpecies.CAVE_CRAYFISH, false, 1, 0.1F, 3, 0.4F),
     BLIND_CAVE_EEL("blind_cave_eel", FishiesSpecies.BLIND_CAVE_EEL, true, 2, 0.1F, 5, 0.6F),
     GLOWFIN("glowfin", FishiesSpecies.GLOWFIN, true, 1, 0.1F, 3, 0.4F),
-    OLM("olm", FishiesSpecies.OLM, true, 1, 0.1F, 3, 0.4F);
+    OLM("olm", FishiesSpecies.OLM, true, 1, 0.1F, 3, 0.4F),
+    // Lava Lakes (Nether lava)
+    MAGMA_MINNOW("magma_minnow", FishiesSpecies.MAGMA_MINNOW, true, 1, 0.1F, 3, 0.4F),
+    CINDER_CARP("cinder_carp", FishiesSpecies.CINDER_CARP, true, 2, 0.1F, 6, 0.7F),
+    BLAZE_EEL("blaze_eel", FishiesSpecies.BLAZE_EEL, true, 2, 0.1F, 6, 0.7F),
+    OBSIDIAN_RAY("obsidian_ray", FishiesSpecies.OBSIDIAN_RAY, true, 2, 0.1F, 6, 0.7F),
+    GHAST_GAR("ghast_gar", FishiesSpecies.GHAST_GAR, true, 3, 0.2F, 7, 0.8F),
+    MOLTEN_LEVIATHAN("molten_leviathan", FishiesSpecies.MOLTEN_LEVIATHAN, true, 3, 0.2F, 8, 0.9F),
+    // Blood Pools (Biomes O' Plenty blood)
+    LEECH_LAMPREY("leech_lamprey", FishiesSpecies.LEECH_LAMPREY, true, 2, 0.1F, 5, 0.6F),
+    /** Raw gives Nausea (see ItemFishiesFood). */
+    CLOTFISH("clotfish", FishiesSpecies.CLOTFISH, true, 2, 0.1F, 5, 0.6F),
+    VEIN_WORM("vein_worm", FishiesSpecies.VEIN_WORM, true, 1, 0.1F, 3, 0.4F),
+    /** Gives Regeneration, raw or cooked (see ItemFishiesFood). */
+    HEARTFISH("heartfish", FishiesSpecies.HEARTFISH, true, 2, 0.2F, 6, 0.8F),
+    VISCERAL_ANGLER("visceral_angler", FishiesSpecies.VISCERAL_ANGLER, true, 3, 0.2F, 8, 0.9F);
     // The freshwater jellyfish has no food: it can't be caught.
 
     /** Used for the item names (item.fishies.raw.&lt;name&gt;) and icons (fishies:raw_&lt;name&gt;). */
@@ -110,6 +125,26 @@ public enum FishiesFood {
     /** The blue crawfish items glint like enchanted items. */
     public boolean hasGlint() {
         return this == BLUE_CRAWFISH;
+    }
+
+    /** The Lava Lakes and Blood Pools fish: their items don't burn when dropped (see ItemFishiesFood). */
+    public boolean isFireproof() {
+        switch (this) {
+            case MAGMA_MINNOW:
+            case CINDER_CARP:
+            case BLAZE_EEL:
+            case OBSIDIAN_RAY:
+            case GHAST_GAR:
+            case MOLTEN_LEVIATHAN:
+            case LEECH_LAMPREY:
+            case CLOTFISH:
+            case VEIN_WORM:
+            case HEARTFISH:
+            case VISCERAL_ANGLER:
+                return true;
+            default:
+                return false;
+        }
     }
 
     public static FishiesFood byDamage(int damage) {

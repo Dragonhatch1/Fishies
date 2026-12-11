@@ -115,7 +115,7 @@ public class GuiFishingLog extends GuiScreen {
 
     private final Map<FishiesFood, EntitySwimmingFish> models = new EnumMap<FishiesFood, EntitySwimmingFish>(
         FishiesFood.class);
-    private LogHabitat habitat = LogHabitat.values()[0];
+    private LogHabitat habitat = LogHabitat.shown().get(0);
     /** The right page's picture: showing the shiny side (for the species in shinyFood), and where it is. */
     private boolean showShiny;
     private FishiesFood shinyFood;
@@ -186,7 +186,7 @@ public class GuiFishingLog extends GuiScreen {
      */
     private void measureBookmarks() {
         int widest = this.fontRendererObj.getStringWidth("00 / 00");
-        for (LogHabitat h : LogHabitat.values()) {
+        for (LogHabitat h : LogHabitat.shown()) {
             for (String word : habitatName(h).split(" ")) {
                 widest = Math.max(widest, this.fontRendererObj.getStringWidth(word));
             }
@@ -377,7 +377,7 @@ public class GuiFishingLog extends GuiScreen {
         GL11.glPushMatrix();
         GL11.glTranslatef(this.left, this.top + TAB_TOP, 0.0F);
         GL11.glScalef(TAB_SCALE, TAB_SCALE, 1.0F);
-        for (LogHabitat h : LogHabitat.values()) {
+        for (LogHabitat h : LogHabitat.shown()) {
             int[] r = tabRect(h);
             int colour = 0xFF000000 | h.color;
             if (h == hovered && h != this.habitat) {
@@ -414,9 +414,8 @@ public class GuiFishingLog extends GuiScreen {
         // Nothing found here yet: a note instead of the grid.
         if (h.fish.isEmpty()) {
             int textY = gridTop() + 20;
-            for (String line : this.fontRendererObj.listFormattedStringToWidth(
-                StatCollector.translateToLocal("gui.fishies.log.habitat.empty"),
-                GRID_W - 10)) {
+            for (String line : this.fontRendererObj
+                .listFormattedStringToWidth(StatCollector.translateToLocal("gui.fishies.log.habitat.empty"), GRID_W - 10)) {
                 this.fontRendererObj
                     .drawString(line, x + (PAGE_W - this.fontRendererObj.getStringWidth(line)) / 2, textY, INK_SOFT);
                 textY += 10;
@@ -887,7 +886,7 @@ public class GuiFishingLog extends GuiScreen {
      */
     private int[] tabRect(LogHabitat h) {
         int y = 0;
-        for (LogHabitat other : LogHabitat.values()) {
+        for (LogHabitat other : LogHabitat.shown()) {
             int height = (tabLines(other).size() + 1) * 9 + 5;
             if (other == h) {
                 int right = (int) (TAB_TUCK / TAB_SCALE);
@@ -902,7 +901,7 @@ public class GuiFishingLog extends GuiScreen {
     private LogHabitat tabAt(int mouseX, int mouseY) {
         float x = (mouseX - this.left) / TAB_SCALE;
         float y = (mouseY - this.top - TAB_TOP) / TAB_SCALE;
-        for (LogHabitat h : LogHabitat.values()) {
+        for (LogHabitat h : LogHabitat.shown()) {
             int[] r = tabRect(h);
             if (x >= r[0] && x < r[2] && y >= r[1] && y < r[3]) {
                 return h;
