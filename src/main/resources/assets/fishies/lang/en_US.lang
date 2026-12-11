@@ -122,10 +122,16 @@ gui.fishies.log.lake_sturgeon.where=Rivers, but not warm ones.
 gui.fishies.log.lake_sturgeon.habit=Rare. Slow bottom feeder.
 gui.fishies.log.alligator_gar.where=Warm rivers and swamps.
 gui.fishies.log.alligator_gar.habit=Rare. Ambush strike, no nibbles.
-gui.fishies.log.habitat.rivers=Rivers
 gui.fishies.log.habitat.cold_lakes=Cold Lakes
+gui.fishies.log.habitat.cold_rivers=Cold Rivers
 gui.fishies.log.habitat.temperate_lakes=Temperate Lakes
-gui.fishies.log.habitat.tropical_waters=Tropical Waters
+gui.fishies.log.habitat.temperate_rivers=Temperate Rivers
+gui.fishies.log.habitat.swamps=Swamps
+gui.fishies.log.habitat.caves=Caves
+gui.fishies.log.habitat.tropical=Tropical
+gui.fishies.log.habitat.nether=Nether
+gui.fishies.log.habitat.space=Space
+gui.fishies.log.habitat.empty=Nothing has been found living here yet.
 
 # HarvestCraft dishes
 item.fishies.dish.blackened_catfish.name=Blackened Catfish

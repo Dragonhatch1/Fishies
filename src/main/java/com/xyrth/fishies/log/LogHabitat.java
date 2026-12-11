@@ -35,18 +35,32 @@ import com.xyrth.fishies.item.FishiesFood;
  *
  * <p>
  * A fish can be on more than one page. When adding a fish, add it to every page where it spawns. A new habitat is a
- * new entry here plus its name in the lang file (gui.fishies.log.habitat.&lt;key&gt;).
+ * new entry here plus its name in the lang file (gui.fishies.log.habitat.&lt;key&gt;). A habitat with no fish yet shows
+ * an empty page.
+ *
+ * <p>
+ * Rivers are split by climate the way spawning splits them: cold rivers are cold-climate rivers; temperate rivers are
+ * the rest outside the tropics; swamps are swamp biomes of any climate (warm swamps share the tropical river fish);
+ * tropical covers warm rivers and warm lakes.
  */
 public enum LogHabitat {
 
-    RIVERS("rivers", 0x2F6F99, SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM, LAKE_STURGEON, ALLIGATOR_GAR,
-        MBU_PUFFERFISH, BLACK_PIRANHA, BALA_SHARK, MOTORO_STINGRAY, BULL_SHARK, LARGETOOTH_SAWFISH,
-        GIANT_FRESHWATER_STINGRAY),
     COLD_LAKES("cold_lakes", 0x3D6A80, TROUT, YELLOW_PERCH, WALLEYE, NORTHERN_PIKE),
+    COLD_RIVERS("cold_rivers", 0x4C7FA8, SALMON, TROUT, LAKE_STURGEON),
     TEMPERATE_LAKES("temperate_lakes", 0x3F7A31, BLUEGILL, YELLOW_PERCH, LARGEMOUTH_BASS, CARP, CATFISH),
-    TROPICAL_WATERS("tropical_waters", 0xA35A16, BLUEGILL, CATFISH, PEACOCK_BASS, ARCHERFISH, MBU_PUFFERFISH,
-        BLACK_PIRANHA, BALA_SHARK, MOTORO_STINGRAY, ARAPAIMA, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH,
-        GIANT_FRESHWATER_STINGRAY);
+    TEMPERATE_RIVERS("temperate_rivers", 0x2F6F99, SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM,
+        LAKE_STURGEON),
+    SWAMPS("swamps", 0x5A6B2E, CATFISH, FRESHWATER_DRUM, ARCHERFISH, MBU_PUFFERFISH, BLACK_PIRANHA, BALA_SHARK,
+        MOTORO_STINGRAY, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH, GIANT_FRESHWATER_STINGRAY),
+    /** Nothing here yet: room for the cave-pool species. */
+    CAVES("caves", 0x5A5560),
+    TROPICAL("tropical", 0xA35A16, BLUEGILL, CATFISH, PEACOCK_BASS, ARCHERFISH, MBU_PUFFERFISH, BLACK_PIRANHA,
+        BALA_SHARK, MOTORO_STINGRAY, ARAPAIMA, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH,
+        GIANT_FRESHWATER_STINGRAY),
+    /** Nothing here yet. */
+    NETHER("nether", 0x8E2A20),
+    /** Nothing here yet. */
+    SPACE("space", 0x2E2A5E);
 
     /** Lang key part: gui.fishies.log.habitat.&lt;key&gt;. */
     public final String key;

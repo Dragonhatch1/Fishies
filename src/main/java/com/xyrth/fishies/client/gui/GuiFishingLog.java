@@ -270,7 +270,8 @@ public class GuiFishingLog extends GuiScreen {
             if (tab != this.habitat) {
                 this.habitat = tab;
                 this.scrollRow = 0;
-                if (!tab.fish.contains(this.selected)) {
+                // An empty habitat keeps showing the fish that was open.
+                if (!tab.fish.isEmpty() && !tab.fish.contains(this.selected)) {
                     this.selected = tab.fish.get(0);
                 }
                 playClick();
@@ -410,6 +411,19 @@ public class GuiFishingLog extends GuiScreen {
         int fill = (GRID_W - 2) * caughtIn(h) / Math.max(1, h.fish.size());
         drawRect(barX + 1, barY + 1, barX + 1 + fill, barY + 5, 0xFF000000 | h.color);
 
+        // Nothing found here yet: a note instead of the grid.
+        if (h.fish.isEmpty()) {
+            int textY = gridTop() + 20;
+            for (String line : this.fontRendererObj
+                .listFormattedStringToWidth(StatCollector.translateToLocal("gui.fishies.log.habitat.empty"), GRID_W - 10)) {
+                this.fontRendererObj
+                    .drawString(line, x + (PAGE_W - this.fontRendererObj.getStringWidth(line)) / 2, textY, INK_SOFT);
+                textY += 10;
+            }
+            drawHint(x, y);
+            return;
+        }
+
         // Fish grid (5 rows visible)
         FishiesFood hovered = cellAt(mouseX, mouseY);
         boolean showRecords = ClientServerRecords.shown();
@@ -452,6 +466,11 @@ public class GuiFishingLog extends GuiScreen {
             drawRect(sx + 1, thumbY, sx + SCROLLBAR_W - 1, thumbY + thumbH, HOVER);
         }
 
+        drawHint(x, y);
+    }
+
+    /** The "pull a bookmark" hint at the bottom of the left page. */
+    private void drawHint(int x, int y) {
         this.fontRendererObj.drawSplitString(
             StatCollector.translateToLocal("gui.fishies.log.hint"),
             x + 7,

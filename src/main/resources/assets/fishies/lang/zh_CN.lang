@@ -111,8 +111,14 @@ gui.fishies.log.lake_sturgeon.habit=稀有。行动缓慢的底栖鱼类。
 gui.fishies.log.alligator_gar.where=温暖的河流和沼泽。
 gui.fishies.log.alligator_gar.habit=稀有。会伏击猎物，不会试探鱼饵，而是直接发动攻击。
 
-gui.fishies.log.habitat.rivers=河流
 gui.fishies.log.habitat.cold_lakes=寒冷湖泊
+gui.fishies.log.habitat.cold_rivers=寒冷河流
 gui.fishies.log.habitat.temperate_lakes=温带湖泊
-gui.fishies.log.habitat.tropical_waters=热带水域
+gui.fishies.log.habitat.temperate_rivers=温带河流
+gui.fishies.log.habitat.swamps=沼泽
+gui.fishies.log.habitat.caves=洞穴
+gui.fishies.log.habitat.tropical=热带
+gui.fishies.log.habitat.nether=下界
+gui.fishies.log.habitat.space=太空
+gui.fishies.log.habitat.empty=这里还没有发现任何生物。
 
