@@ -64,6 +64,10 @@ public final class FightProfile {
     private static final FightProfile STINGRAY = new FightProfile(1.0F, 7.0F, 0.015F, 10, 25, 0.24F);
     /** Giant freshwater stingray: legendary. Clamps to the riverbed and barely moves, then makes rare, huge runs. */
     private static final FightProfile GIANT_STINGRAY = new FightProfile(2.2F, 30.0F, 0.008F, 40, 80, 0.16F);
+    /** Taimen: legendary. A huge, angry trout with long, furious runs. */
+    private static final FightProfile TAIMEN = new FightProfile(1.9F, 26.0F, 0.03F, 25, 55, 0.16F);
+    /** Sheefish: big and silver, with frequent short, leaping runs. */
+    private static final FightProfile SHEEFISH = new FightProfile(1.3F, 12.0F, 0.035F, 12, 28, 0.2F);
     /** Anything else (shrimp and the like): barely a fight. */
     private static final FightProfile TINY = new FightProfile(0.4F, 2.0F, 0.01F, 4, 8, 0.36F);
 
@@ -111,6 +115,19 @@ public final class FightProfile {
                 return STINGRAY;
             case GIANT_FRESHWATER_STINGRAY:
                 return GIANT_STINGRAY;
+            case ARCTIC_GRAYLING:
+            case LAKE_WHITEFISH:
+                return STEADY;
+            case BULL_TROUT:
+            case ARCTIC_CHAR:
+                return SALMON;
+            case LAKE_TROUT:
+            case BURBOT:
+                return HEAVY;
+            case TAIMEN:
+                return TAIMEN;
+            case SHEEFISH:
+                return SHEEFISH;
             default:
                 return TINY;
         }

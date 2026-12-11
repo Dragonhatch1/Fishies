@@ -56,10 +56,14 @@ import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
 import com.xyrth.fishies.entity.EntityArcherfish;
+import com.xyrth.fishies.entity.EntityArcticChar;
+import com.xyrth.fishies.entity.EntityArcticGrayling;
 import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityBullShark;
+import com.xyrth.fishies.entity.EntityBullTrout;
+import com.xyrth.fishies.entity.EntityBurbot;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
@@ -69,6 +73,8 @@ import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
+import com.xyrth.fishies.entity.EntityLakeTrout;
+import com.xyrth.fishies.entity.EntityLakeWhitefish;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
@@ -76,9 +82,13 @@ import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
+import com.xyrth.fishies.entity.EntityRainbowSmelt;
 import com.xyrth.fishies.entity.EntitySalmon;
+import com.xyrth.fishies.entity.EntitySheefish;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
+import com.xyrth.fishies.entity.EntitySlimySculpin;
 import com.xyrth.fishies.entity.EntityTadpoleShrimp;
+import com.xyrth.fishies.entity.EntityTaimen;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityWaterSpit;
@@ -147,6 +157,38 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityGiantFreshwaterStingray.class,
             new RenderSwimmingFish(new ModelStingray(), "giant_freshwater_stingray", 1.8F));
+        // Cold-water fish: most share the salmon/trout body (the grayling with a sail fin); the burbot and sculpin share
+        // the catfish body.
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityArcticGrayling.class,
+            new RenderSwimmingFish(new ModelRiverFish(true), "arctic_grayling", 0.55F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityTaimen.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "taimen", 1.3F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBullTrout.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "bull_trout", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntitySheefish.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "sheefish", 1.0F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntitySlimySculpin.class,
+            new RenderSwimmingFish(new ModelCatfish(), "slimy_sculpin", 0.35F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityLakeTrout.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "lake_trout", 0.95F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityArcticChar.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "arctic_char", 0.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityLakeWhitefish.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "lake_whitefish", 0.65F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityBurbot.class,
+            new RenderSwimmingFish(new ModelCatfish(), "burbot", 0.85F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityRainbowSmelt.class,
+            new RenderSwimmingFish(new ModelRiverFish(), "rainbow_smelt", 0.35F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
         RenderingRegistry.registerEntityRenderingHandler(

@@ -6,10 +6,14 @@ import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
 import com.xyrth.fishies.entity.EntityArcherfish;
+import com.xyrth.fishies.entity.EntityArcticChar;
+import com.xyrth.fishies.entity.EntityArcticGrayling;
 import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityBullShark;
+import com.xyrth.fishies.entity.EntityBullTrout;
+import com.xyrth.fishies.entity.EntityBurbot;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
@@ -19,6 +23,8 @@ import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
+import com.xyrth.fishies.entity.EntityLakeTrout;
+import com.xyrth.fishies.entity.EntityLakeWhitefish;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
@@ -26,9 +32,13 @@ import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
+import com.xyrth.fishies.entity.EntityRainbowSmelt;
 import com.xyrth.fishies.entity.EntitySalmon;
+import com.xyrth.fishies.entity.EntitySheefish;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
+import com.xyrth.fishies.entity.EntitySlimySculpin;
 import com.xyrth.fishies.entity.EntityTadpoleShrimp;
+import com.xyrth.fishies.entity.EntityTaimen;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
@@ -69,7 +79,18 @@ public enum FishiesSpecies {
     LARGETOOTH_SAWFISH(EntityLargetoothSawfish.class, "LargetoothSawfish", 0x8A7A52, 0xF2ECD8),
     BALA_SHARK(EntityBalaShark.class, "BalaShark", 0xC8CED2, 0x18181A),
     MOTORO_STINGRAY(EntityMotoroStingray.class, "MotoroStingray", 0x7A5A3A, 0xF0902A),
-    GIANT_FRESHWATER_STINGRAY(EntityGiantFreshwaterStingray.class, "GiantFreshwaterStingray", 0x8A7E6A, 0xEEE8DA);
+    GIANT_FRESHWATER_STINGRAY(EntityGiantFreshwaterStingray.class, "GiantFreshwaterStingray", 0x8A7E6A, 0xEEE8DA),
+    // Cold waters
+    ARCTIC_GRAYLING(EntityArcticGrayling.class, "ArcticGrayling", 0x4A4A66, 0xC05A8A),
+    TAIMEN(EntityTaimen.class, "Taimen", 0xA87A40, 0xC03A22),
+    BULL_TROUT(EntityBullTrout.class, "BullTrout", 0x4A5A3A, 0xD8D090),
+    SHEEFISH(EntitySheefish.class, "Sheefish", 0xC4CCD0, 0x5A6A72),
+    SLIMY_SCULPIN(EntitySlimySculpin.class, "SlimySculpin", 0x7A6A4A, 0x2E2618),
+    LAKE_TROUT(EntityLakeTrout.class, "LakeTrout", 0x4A5560, 0xE8E2C8),
+    ARCTIC_CHAR(EntityArcticChar.class, "ArcticChar", 0x3A5058, 0xE05A2A),
+    LAKE_WHITEFISH(EntityLakeWhitefish.class, "LakeWhitefish", 0xCCD2D6, 0x6A7A84),
+    BURBOT(EntityBurbot.class, "Burbot", 0x7A6E44, 0x2A2414),
+    RAINBOW_SMELT(EntityRainbowSmelt.class, "RainbowSmelt", 0xD0E0E4, 0xB088C0);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

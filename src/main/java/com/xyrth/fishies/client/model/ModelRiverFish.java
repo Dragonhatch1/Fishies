@@ -6,8 +6,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 
 /**
- * Streamlined river fish, used for salmon and trout (each has its own texture and size). Faces north (-z). Texture
- * 32x32.
+ * Streamlined river fish, used for salmon, trout and many of the cold-water fish (each has its own texture and size).
+ * The Arctic grayling's version swaps the small dorsal for a tall sail (drawn from its own part of the texture). Faces
+ * north (-z). Texture 32x32.
  */
 public class ModelRiverFish extends ModelBase {
 
@@ -18,6 +19,11 @@ public class ModelRiverFish extends ModelBase {
     private final ModelRenderer bellyFin;
 
     public ModelRiverFish() {
+        this(false);
+    }
+
+    /** sail: a tall, sail-like dorsal fin (the Arctic grayling). */
+    public ModelRiverFish(boolean sail) {
         this.textureWidth = 32;
         this.textureHeight = 32;
 
@@ -33,8 +39,13 @@ public class ModelRiverFish extends ModelBase {
         this.tail.addBox(0.0F, -2.0F, 0.0F, 0, 4, 4);
         this.tail.setRotationPoint(0.0F, 21.0F, 4.0F);
 
-        this.dorsalFin = new ModelRenderer(this, 10, 12);
-        this.dorsalFin.addBox(0.0F, -2.0F, -1.0F, 0, 2, 3);
+        if (sail) {
+            this.dorsalFin = new ModelRenderer(this, 0, 18);
+            this.dorsalFin.addBox(0.0F, -4.0F, -2.0F, 0, 4, 5);
+        } else {
+            this.dorsalFin = new ModelRenderer(this, 10, 12);
+            this.dorsalFin.addBox(0.0F, -2.0F, -1.0F, 0, 2, 3);
+        }
         this.dorsalFin.setRotationPoint(0.0F, 19.0F, 0.0F);
 
         this.bellyFin = new ModelRenderer(this, 16, 12);

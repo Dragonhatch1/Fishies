@@ -90,6 +90,21 @@ public final class BiteProfile {
                 return MOUTHER;
             case GIANT_FRESHWATER_STINGRAY:
                 return STURGEON;
+            case ARCTIC_GRAYLING:
+            case SLIMY_SCULPIN:
+            case RAINBOW_SMELT:
+                return PANFISH;
+            case TAIMEN:
+                return ARAPAIMA;
+            case BULL_TROUT:
+                return AMBUSH;
+            case SHEEFISH:
+            case LAKE_TROUT:
+            case ARCTIC_CHAR:
+            case LAKE_WHITEFISH:
+                return CAUTIOUS;
+            case BURBOT:
+                return MOUTHER;
             default:
                 return CAUTIOUS;
         }

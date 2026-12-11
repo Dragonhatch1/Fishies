@@ -67,7 +67,13 @@ public final class Bait {
             FishiesFood.FRESHWATER_DRUM,
             FishiesFood.AMERICAN_SHAD,
             FishiesFood.MOTORO_STINGRAY,
-            FishiesFood.GIANT_FRESHWATER_STINGRAY);
+            FishiesFood.GIANT_FRESHWATER_STINGRAY,
+            FishiesFood.ARCTIC_GRAYLING,
+            FishiesFood.BULL_TROUT,
+            FishiesFood.SLIMY_SCULPIN,
+            FishiesFood.ARCTIC_CHAR,
+            FishiesFood.LAKE_WHITEFISH,
+            FishiesFood.BURBOT);
 
         add(
             "insects",
@@ -76,7 +82,8 @@ public final class Bait {
             FishiesFood.ARCHERFISH,
             FishiesFood.BLUEGILL,
             FishiesFood.TROUT,
-            FishiesFood.BALA_SHARK);
+            FishiesFood.BALA_SHARK,
+            FishiesFood.ARCTIC_GRAYLING);
 
         add(
             "crawfish",
@@ -100,7 +107,23 @@ public final class Bait {
             FishiesFood.PEACOCK_BASS,
             FishiesFood.BLACK_PIRANHA,
             FishiesFood.BULL_SHARK,
-            FishiesFood.LARGETOOTH_SAWFISH);
+            FishiesFood.LARGETOOTH_SAWFISH,
+            FishiesFood.TAIMEN,
+            FishiesFood.SHEEFISH,
+            FishiesFood.LAKE_TROUT);
+
+        // Cold live bait: the small cold-water fish, for the cold predators.
+        add(
+            "cold_live",
+            raw(FishiesFood.SLIMY_SCULPIN, FishiesFood.RAINBOW_SMELT),
+            rawIcons(FishiesFood.SLIMY_SCULPIN, FishiesFood.RAINBOW_SMELT),
+            FishiesFood.TAIMEN,
+            FishiesFood.BULL_TROUT,
+            FishiesFood.SHEEFISH,
+            FishiesFood.LAKE_TROUT,
+            FishiesFood.BURBOT,
+            FishiesFood.NORTHERN_PIKE,
+            FishiesFood.WALLEYE);
 
         List<ItemStack> breadIcons = icons(new ItemStack(Items.bread));
         List<ItemStack> corn = OreDictionary.getOres("cropCorn");
@@ -134,7 +157,10 @@ public final class Bait {
             FishiesFood.MBU_PUFFERFISH,
             FishiesFood.LARGETOOTH_SAWFISH,
             FishiesFood.MOTORO_STINGRAY,
-            FishiesFood.GIANT_FRESHWATER_STINGRAY);
+            FishiesFood.GIANT_FRESHWATER_STINGRAY,
+            FishiesFood.ARCTIC_CHAR,
+            FishiesFood.LAKE_WHITEFISH,
+            FishiesFood.RAINBOW_SMELT);
 
         // Roe: sturgeon caviar, a HarvestCraft dish (only there with HarvestCraft).
         if (CommonProxy.dish != null) {

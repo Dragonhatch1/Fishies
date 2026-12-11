@@ -127,6 +127,13 @@ public class Config {
     public static int freshwaterJellyfishWeight = 6;
     public static int balaSharkWeight = 8;
     public static int motoroStingrayWeight = 6;
+    public static int arcticGraylingWeight = 8;
+    public static int bullTroutWeight = 6;
+    public static int slimySculpinWeight = 8;
+    public static int lakeTroutWeight = 6;
+    public static int lakeWhitefishWeight = 8;
+    public static int burbotWeight = 5;
+    public static int rainbowSmeltWeight = 10;
 
     /** Damage (half-hearts) of each bull shark bite. */
     public static float bullSharkBiteDamage = 6.0F;
@@ -352,6 +359,13 @@ public class Config {
             "Freshwater Jellyfish");
         balaSharkWeight = weight(configuration, "balaSharkWeight", balaSharkWeight, "Bala Shark");
         motoroStingrayWeight = weight(configuration, "motoroStingrayWeight", motoroStingrayWeight, "Motoro Stingray");
+        arcticGraylingWeight = weight(configuration, "arcticGraylingWeight", arcticGraylingWeight, "Arctic Grayling");
+        bullTroutWeight = weight(configuration, "bullTroutWeight", bullTroutWeight, "Bull Trout");
+        slimySculpinWeight = weight(configuration, "slimySculpinWeight", slimySculpinWeight, "Slimy Sculpin");
+        lakeTroutWeight = weight(configuration, "lakeTroutWeight", lakeTroutWeight, "Lake Trout");
+        lakeWhitefishWeight = weight(configuration, "lakeWhitefishWeight", lakeWhitefishWeight, "Lake Whitefish");
+        burbotWeight = weight(configuration, "burbotWeight", burbotWeight, "Burbot");
+        rainbowSmeltWeight = weight(configuration, "rainbowSmeltWeight", rainbowSmeltWeight, "Rainbow Smelt");
 
         if (configuration.hasChanged()) {
             configuration.save();

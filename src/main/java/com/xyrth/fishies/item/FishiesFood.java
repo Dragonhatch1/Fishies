@@ -52,7 +52,18 @@ public enum FishiesFood {
     BALA_SHARK("bala_shark", FishiesSpecies.BALA_SHARK, true, 1, 0.1F, 4, 0.5F),
     MOTORO_STINGRAY("motoro_stingray", FishiesSpecies.MOTORO_STINGRAY, true, 2, 0.1F, 5, 0.6F),
     GIANT_FRESHWATER_STINGRAY("giant_freshwater_stingray", FishiesSpecies.GIANT_FRESHWATER_STINGRAY, true, 3, 0.2F, 8,
-        0.9F);
+        0.9F),
+    // Cold waters
+    ARCTIC_GRAYLING("arctic_grayling", FishiesSpecies.ARCTIC_GRAYLING, true, 2, 0.1F, 5, 0.6F),
+    TAIMEN("taimen", FishiesSpecies.TAIMEN, true, 3, 0.2F, 8, 0.9F),
+    BULL_TROUT("bull_trout", FishiesSpecies.BULL_TROUT, true, 2, 0.1F, 6, 0.7F),
+    SHEEFISH("sheefish", FishiesSpecies.SHEEFISH, true, 3, 0.2F, 7, 0.8F),
+    SLIMY_SCULPIN("slimy_sculpin", FishiesSpecies.SLIMY_SCULPIN, true, 1, 0.1F, 3, 0.4F),
+    LAKE_TROUT("lake_trout", FishiesSpecies.LAKE_TROUT, true, 3, 0.2F, 7, 0.8F),
+    ARCTIC_CHAR("arctic_char", FishiesSpecies.ARCTIC_CHAR, true, 2, 0.1F, 6, 0.7F),
+    LAKE_WHITEFISH("lake_whitefish", FishiesSpecies.LAKE_WHITEFISH, true, 2, 0.1F, 5, 0.6F),
+    BURBOT("burbot", FishiesSpecies.BURBOT, true, 2, 0.1F, 6, 0.7F),
+    RAINBOW_SMELT("rainbow_smelt", FishiesSpecies.RAINBOW_SMELT, true, 1, 0.1F, 3, 0.4F);
     // The freshwater jellyfish has no food: it can't be caught.
 
     /** Used for the item names (item.fishies.raw.&lt;name&gt;) and icons (fishies:raw_&lt;name&gt;). */

@@ -99,6 +99,26 @@ public final class FishSizes {
                 return new Range(30.0F, 45.0F, 70.0F, 3.0F);
             case GIANT_FRESHWATER_STINGRAY:
                 return new Range(120.0F, 190.0F, 300.0F, 150.0F);
+            case ARCTIC_GRAYLING:
+                return new Range(20.0F, 35.0F, 60.0F, 0.5F);
+            case TAIMEN:
+                return new Range(70.0F, 110.0F, 200.0F, 12F);
+            case BULL_TROUT:
+                return new Range(30.0F, 50.0F, 90.0F, 1.5F);
+            case SHEEFISH:
+                return new Range(50.0F, 80.0F, 150.0F, 5F);
+            case SLIMY_SCULPIN:
+                return new Range(5.0F, 8.0F, 12.0F, 0.01F);
+            case LAKE_TROUT:
+                return new Range(40.0F, 65.0F, 120.0F, 4F);
+            case ARCTIC_CHAR:
+                return new Range(30.0F, 50.0F, 90.0F, 1.8F);
+            case LAKE_WHITEFISH:
+                return new Range(30.0F, 45.0F, 75.0F, 1.2F);
+            case BURBOT:
+                return new Range(30.0F, 50.0F, 100.0F, 1.2F);
+            case RAINBOW_SMELT:
+                return new Range(10.0F, 18.0F, 30.0F, 0.05F);
             default:
                 return null;
         }

@@ -20,10 +20,14 @@ import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
 import com.xyrth.fishies.entity.EntityArcherfish;
+import com.xyrth.fishies.entity.EntityArcticChar;
+import com.xyrth.fishies.entity.EntityArcticGrayling;
 import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
 import com.xyrth.fishies.entity.EntityBluegill;
 import com.xyrth.fishies.entity.EntityBullShark;
+import com.xyrth.fishies.entity.EntityBullTrout;
+import com.xyrth.fishies.entity.EntityBurbot;
 import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
@@ -33,6 +37,8 @@ import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
+import com.xyrth.fishies.entity.EntityLakeTrout;
+import com.xyrth.fishies.entity.EntityLakeWhitefish;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
@@ -40,9 +46,13 @@ import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
+import com.xyrth.fishies.entity.EntityRainbowSmelt;
 import com.xyrth.fishies.entity.EntitySalmon;
+import com.xyrth.fishies.entity.EntitySheefish;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
+import com.xyrth.fishies.entity.EntitySlimySculpin;
 import com.xyrth.fishies.entity.EntityTadpoleShrimp;
+import com.xyrth.fishies.entity.EntityTaimen;
 import com.xyrth.fishies.entity.EntityTrout;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityYellowPerch;
@@ -60,7 +70,8 @@ import com.xyrth.fishies.entity.EntityYellowPerch;
  * vanilla categories, so the lake list is built on the spot from Forge's biome dictionary, which covers biomes from
  * other mods as well. By climate (small ponds only get the fish marked "pond"):
  * <ul>
- * <li>Cold: yellow perch (pond), signal crayfish (pond), walleye, northern pike, trout</li>
+ * <li>Cold: yellow perch (pond), signal crayfish (pond), walleye, northern pike, trout, lake trout, lake whitefish,
+ * burbot, rainbow smelt; the rare Arctic char (about 1 in 20 spawns, not in ponds)</li>
  * <li>Temperate: bluegill (pond), yellow perch (pond), crawfish (pond), glass shrimp (pond), largemouth bass, carp,
  * catfish, mitten crab, freshwater jellyfish; the rare tadpole shrimp in ponds only (about 1 in 20 spawns there)</li>
  * <li>Warm: bluegill (pond), crawfish (pond), glass shrimp (pond), peacock bass, archerfish, Mbu pufferfish, black
@@ -154,6 +165,14 @@ public class FreshwaterSpawning {
         }
         if (river && climate == FreshwaterHabitat.Climate.COLD) {
             add(list, EntitySignalCrayfish.class, Config.signalCrayfishWeight, 1, 3);
+            // Cold-river fish: found nowhere else.
+            add(list, EntityArcticGrayling.class, Config.arcticGraylingWeight, 2, 4);
+            add(list, EntityBullTrout.class, Config.bullTroutWeight, 1, 2);
+            add(list, EntitySlimySculpin.class, Config.slimySculpinWeight, 2, 4);
+            int sheefish = rareWeight(list, RARE_RIVER_FISH_ONE_IN);
+            int taimen = rareWeight(list, TAIMEN_ONE_IN);
+            add(list, EntitySheefish.class, sheefish, 1, 1);
+            add(list, EntityTaimen.class, taimen, 1, 1);
         }
 
         // The two big rare fish: weighted to be about 1 in RARE_RIVER_FISH_ONE_IN of the spawns where they live.
@@ -186,6 +205,8 @@ public class FreshwaterSpawning {
      * stingray: legendary. Fixed on purpose.
      */
     private static final int SAWFISH_ONE_IN = 100;
+    /** About 1 in this many spawns in cold rivers is a taimen: legendary. Fixed on purpose. */
+    private static final int TAIMEN_ONE_IN = 100;
     /** Bull sharks and sawfish need lakes at least this deep. */
     private static final int SHARK_LAKE_MIN_DEPTH = 3;
 
@@ -220,6 +241,12 @@ public class FreshwaterSpawning {
                     add(list, EntityWalleye.class, Config.walleyeWeight, 1, 3);
                     add(list, EntityNorthernPike.class, Config.northernPikeWeight, 1, 1);
                     add(list, EntityTrout.class, Config.troutWeight, 2, 4);
+                    // Cold-lake fish: found nowhere else.
+                    add(list, EntityLakeTrout.class, Config.lakeTroutWeight, 1, 2);
+                    add(list, EntityLakeWhitefish.class, Config.lakeWhitefishWeight, 3, 5);
+                    add(list, EntityBurbot.class, Config.burbotWeight, 1, 2);
+                    add(list, EntityRainbowSmelt.class, Config.rainbowSmeltWeight, 4, 8);
+                    add(list, EntityArcticChar.class, rareWeight(list), 1, 1);
                 }
                 break;
 

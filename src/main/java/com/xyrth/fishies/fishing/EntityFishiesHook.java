@@ -384,7 +384,7 @@ public class EntityFishiesHook extends EntityFishHook {
                 continue;
             }
             BiteProfile profile = BiteProfile.of(fish.getFishiesFood());
-            float chance = profile.boldness * (1.0F + lure * 0.25F) * weather;
+            float chance = profile.boldness * (1.0F + lure * 0.25F) * weather * fish.getBiteChanceMultiplier();
             if (profile.rare) {
                 chance *= 1.0F + luck * 0.75F;
             }

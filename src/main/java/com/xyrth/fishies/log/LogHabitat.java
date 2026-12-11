@@ -4,22 +4,32 @@ import static com.xyrth.fishies.item.FishiesFood.ALLIGATOR_GAR;
 import static com.xyrth.fishies.item.FishiesFood.AMERICAN_SHAD;
 import static com.xyrth.fishies.item.FishiesFood.ARAPAIMA;
 import static com.xyrth.fishies.item.FishiesFood.ARCHERFISH;
+import static com.xyrth.fishies.item.FishiesFood.ARCTIC_CHAR;
+import static com.xyrth.fishies.item.FishiesFood.ARCTIC_GRAYLING;
 import static com.xyrth.fishies.item.FishiesFood.BALA_SHARK;
 import static com.xyrth.fishies.item.FishiesFood.BLACK_PIRANHA;
 import static com.xyrth.fishies.item.FishiesFood.BLUEGILL;
 import static com.xyrth.fishies.item.FishiesFood.BULL_SHARK;
+import static com.xyrth.fishies.item.FishiesFood.BULL_TROUT;
+import static com.xyrth.fishies.item.FishiesFood.BURBOT;
 import static com.xyrth.fishies.item.FishiesFood.CARP;
 import static com.xyrth.fishies.item.FishiesFood.CATFISH;
 import static com.xyrth.fishies.item.FishiesFood.FRESHWATER_DRUM;
 import static com.xyrth.fishies.item.FishiesFood.GIANT_FRESHWATER_STINGRAY;
 import static com.xyrth.fishies.item.FishiesFood.LAKE_STURGEON;
-import static com.xyrth.fishies.item.FishiesFood.LARGETOOTH_SAWFISH;
+import static com.xyrth.fishies.item.FishiesFood.LAKE_TROUT;
+import static com.xyrth.fishies.item.FishiesFood.LAKE_WHITEFISH;
 import static com.xyrth.fishies.item.FishiesFood.LARGEMOUTH_BASS;
+import static com.xyrth.fishies.item.FishiesFood.LARGETOOTH_SAWFISH;
 import static com.xyrth.fishies.item.FishiesFood.MBU_PUFFERFISH;
 import static com.xyrth.fishies.item.FishiesFood.MOTORO_STINGRAY;
 import static com.xyrth.fishies.item.FishiesFood.NORTHERN_PIKE;
 import static com.xyrth.fishies.item.FishiesFood.PEACOCK_BASS;
+import static com.xyrth.fishies.item.FishiesFood.RAINBOW_SMELT;
 import static com.xyrth.fishies.item.FishiesFood.SALMON;
+import static com.xyrth.fishies.item.FishiesFood.SHEEFISH;
+import static com.xyrth.fishies.item.FishiesFood.SLIMY_SCULPIN;
+import static com.xyrth.fishies.item.FishiesFood.TAIMEN;
 import static com.xyrth.fishies.item.FishiesFood.TROUT;
 import static com.xyrth.fishies.item.FishiesFood.WALLEYE;
 import static com.xyrth.fishies.item.FishiesFood.YELLOW_PERCH;
@@ -45,8 +55,10 @@ import com.xyrth.fishies.item.FishiesFood;
  */
 public enum LogHabitat {
 
-    COLD_LAKES("cold_lakes", 0x3D6A80, TROUT, YELLOW_PERCH, WALLEYE, NORTHERN_PIKE),
-    COLD_RIVERS("cold_rivers", 0x4C7FA8, SALMON, TROUT, LAKE_STURGEON),
+    COLD_LAKES("cold_lakes", 0x3D6A80, LAKE_TROUT, ARCTIC_CHAR, LAKE_WHITEFISH, BURBOT, RAINBOW_SMELT, TROUT,
+        YELLOW_PERCH, WALLEYE, NORTHERN_PIKE),
+    COLD_RIVERS("cold_rivers", 0x4C7FA8, ARCTIC_GRAYLING, TAIMEN, BULL_TROUT, SHEEFISH, SLIMY_SCULPIN, SALMON, TROUT,
+        LAKE_STURGEON),
     TEMPERATE_LAKES("temperate_lakes", 0x3F7A31, BLUEGILL, YELLOW_PERCH, LARGEMOUTH_BASS, CARP, CATFISH),
     TEMPERATE_RIVERS("temperate_rivers", 0x2F6F99, SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM,
         LAKE_STURGEON),

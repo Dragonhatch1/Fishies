@@ -247,6 +247,11 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         return 0;
     }
 
+    /** Multiplies the chance that this fish bites a bait (e.g. the burbot bites mostly at night). */
+    public float getBiteChanceMultiplier() {
+        return 1.0F;
+    }
+
     /** Extra multiplier on the jump chance right now (trout jump more at dawn and dusk). Default 1. */
     protected float getJumpChanceMultiplier() {
         return 1.0F;
