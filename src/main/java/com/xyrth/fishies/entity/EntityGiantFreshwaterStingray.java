@@ -50,7 +50,7 @@ public class EntityGiantFreshwaterStingray extends EntityStingray {
     }
 
     @Override
-    public int getWanderChance() {
+    protected int getAwakeWanderChance() {
         return 200;
     }
 

@@ -49,7 +49,7 @@ public class EntityMotoroStingray extends EntityStingray {
     }
 
     @Override
-    public int getWanderChance() {
+    protected int getAwakeWanderChance() {
         return 160;
     }
 }

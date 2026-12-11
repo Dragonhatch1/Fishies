@@ -109,15 +109,22 @@ public class ModelStingray extends ModelBase {
             : 0.0F;
         float move = amp * (1.0F - bury);
 
-        // The wing edges ripple in a slow wave, the outer edge a beat behind.
-        float wave = MathHelper.sin(phase * 0.8F) * (0.08F + move * 0.35F);
-        float tipWave = MathHelper.sin(phase * 0.8F - 0.8F) * (0.06F + move * 0.3F);
+        // A slow, soft wave rolls through the wings from the front edge to the back: the wing lifts, then its outer
+        // edge follows a beat later, so the disc ripples instead of flapping. Gentle at rest, fuller when swimming.
+        float p = phase * 0.55F;
+        float strength = 0.05F + move * 0.18F;
+        float wave = MathHelper.sin(p) * strength;
+        float tipWave = MathHelper.sin(p - 1.1F) * strength * 1.2F;
         this.leftWing.rotateAngleZ = wave;
         this.leftTip.rotateAngleZ = tipWave;
         this.rightWing.rotateAngleZ = -wave;
         this.rightTip.rotateAngleZ = -tipWave;
+        // The front and back edges of the disc lift and settle in turn with the wave.
+        this.front.rotateAngleX = MathHelper.sin(p + 0.6F) * strength * 0.5F;
+        this.back.rotateAngleX = MathHelper.sin(p - 1.6F) * strength * 0.7F;
 
-        this.tail.rotateAngleY = MathHelper.sin(phase * 0.5F) * (0.08F + move * 0.25F);
-        this.tail.rotateAngleX = -0.05F;
+        // The tail trails behind, swaying lazily a beat after the body.
+        this.tail.rotateAngleY = MathHelper.sin(p * 0.6F - 1.5F) * (0.05F + move * 0.15F);
+        this.tail.rotateAngleX = -0.05F + MathHelper.sin(p - 2.0F) * 0.03F;
     }
 }

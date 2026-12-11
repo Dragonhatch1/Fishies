@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 import com.xyrth.fishies.entity.ai.AIPredatorHunt;
@@ -17,8 +18,17 @@ public abstract class EntityStingray extends EntitySwimmingFish {
 
     /** Ticks between stings. */
     private static final int STING_COOLDOWN = 20;
+    /** DataWatcher slot: 1 while it's lying still on the bottom. */
+    private static final int DATA_RESTING = 19;
+    /** While idle, about 1 in this many ticks it settles down to rest (so after ~10 s of drifting, on average). */
+    private static final int REST_CHANCE = 200;
+    /** A rest lasts this long, plus up to REST_EXTRA more (ticks): 30 to 90 seconds. */
+    private static final int REST_MIN = 600;
+    private static final int REST_EXTRA = 1200;
 
     private int stingCooldown;
+    /** Server: ticks left lying still. */
+    private int restTimer;
     /** Client: ticks it has lain still. */
     private int restTicks;
     private int prevRestTicks;
@@ -36,20 +46,83 @@ public abstract class EntityStingray extends EntitySwimmingFish {
     /** Whether it settles half into the sand when it lies still. */
     public abstract boolean buriesItself();
 
+    /** How often it wanders off while awake (see {@link EntitySwimmingFish#getWanderChance()}). */
+    protected abstract int getAwakeWanderChance();
+
+    @Override
+    protected void entityInit() {
+        super.entityInit();
+        this.dataWatcher.addObject(DATA_RESTING, Byte.valueOf((byte) 0));
+    }
+
+    /** True while it's lying still on the bottom (and, for the motoro, settling into the sand). */
+    public boolean isResting() {
+        return this.dataWatcher.getWatchableObjectByte(DATA_RESTING) != 0;
+    }
+
+    private void setResting(boolean resting) {
+        if (resting != isResting()) {
+            this.dataWatcher.updateObject(DATA_RESTING, Byte.valueOf((byte) (resting ? 1 : 0)));
+        }
+    }
+
+    /** Resting: it doesn't wander off on its own. */
+    @Override
+    public int getWanderChance() {
+        return isResting() ? Integer.MAX_VALUE / 4 : getAwakeWanderChance();
+    }
+
+    /** Resting: no idle drift either. */
+    @Override
+    public double getIdleDriftStrength() {
+        return isResting() ? 0.0D : super.getIdleDriftStrength();
+    }
+
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
         if (this.worldObj.isRemote) {
             this.prevRestTicks = this.restTicks;
-            boolean still = Math.abs(this.motionX) + Math.abs(this.motionZ) < 0.006D && this.isInWater()
-                && this.getBaitHook() == null;
-            this.restTicks = still ? Math.min(this.restTicks + 1, 60) : Math.max(this.restTicks - 4, 0);
+            this.restTicks = isResting() ? Math.min(this.restTicks + 1, 60) : Math.max(this.restTicks - 4, 0);
             return;
         }
+        updateRest();
         if (this.stingCooldown > 0) {
             --this.stingCooldown;
         } else if (this.isEntityAlive() && this.isInWater()) {
             stingTouching();
+        }
+    }
+
+    /**
+     * Every so often, while idle, it settles to the bottom and lies still for 30-90 seconds (the motoro burying itself
+     * in the sand). Anything that sends it swimming wakes it: a player close enough to flee from, a bait, being hit.
+     */
+    private void updateRest() {
+        if (!isResting()) {
+            if (this.isEntityAlive() && this.isInWater() && !this.hasSwimTarget() && this.getBaitHook() == null
+                && this.rand.nextInt(REST_CHANCE) == 0) {
+                this.restTimer = REST_MIN + this.rand.nextInt(REST_EXTRA);
+                setResting(true);
+            }
+            return;
+        }
+        if (--this.restTimer <= 0 || this.hasSwimTarget() || this.getBaitHook() != null || this.hurtTime > 0
+            || !this.isInWater()) {
+            this.restTimer = 0;
+            setResting(false);
+            return;
+        }
+        // Lie still, and sink down onto the bottom if it isn't there yet.
+        this.motionX *= 0.3D;
+        this.motionZ *= 0.3D;
+        int bx = MathHelper.floor_double(this.posX);
+        int by = MathHelper.floor_double(this.boundingBox.minY - 0.05D);
+        int bz = MathHelper.floor_double(this.posZ);
+        if (isWaterAt(bx + 0.5D, by + 0.5D, bz + 0.5D)) {
+            this.motionY = Math.max(this.motionY - 0.01D, -0.08D);
+        } else {
+            this.motionY = Math.min(this.motionY, 0.0D);
         }
     }
 
