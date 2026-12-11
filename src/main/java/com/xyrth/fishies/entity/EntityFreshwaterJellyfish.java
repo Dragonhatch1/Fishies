@@ -29,7 +29,8 @@ public class EntityFreshwaterJellyfish extends EntitySwimmingFish {
     public void onLivingUpdate() {
         super.onLivingUpdate();
         // Each pulse gives a little lift while it's just drifting, so it bobs instead of hanging still.
-        if (!this.worldObj.isRemote && this.isInWater() && !this.hasSwimTarget()
+        if (!this.worldObj.isRemote && this.isInWater()
+            && !this.hasSwimTarget()
             && (this.ticksExisted + this.getEntityId() * 7) % PULSE_TICKS == 0) {
             this.motionY += PULSE_LIFT;
         }

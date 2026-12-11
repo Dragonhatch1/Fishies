@@ -13,9 +13,6 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
 import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.compat.GTPollution;
@@ -29,6 +26,9 @@ import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.size.FishSizes;
 import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Base class for fish that swim freely in water (every Fishies fish; the crawfish walks instead).
@@ -667,7 +667,8 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     public boolean handleWaterMovement() {
         if (this.worldObj
             .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), Material.water, this)
-            && FreshwaterHabitat.touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
+            && FreshwaterHabitat
+                .touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
             this.fallDistance = 0.0F;
             this.inWater = true;
             this.extinguish();
@@ -678,7 +679,8 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     }
 
     /**
-     * Water this fish can swim into. With GregTech, water in a badly polluted chunk next door doesn't count (so the fish
+     * Water this fish can swim into. With GregTech, water in a badly polluted chunk next door doesn't count (so the
+     * fish
      * steers away from it as from a bank), unless the fish is already in pollution itself.
      */
     public boolean isWaterAt(double x, double y, double z) {

@@ -414,8 +414,9 @@ public class GuiFishingLog extends GuiScreen {
         // Nothing found here yet: a note instead of the grid.
         if (h.fish.isEmpty()) {
             int textY = gridTop() + 20;
-            for (String line : this.fontRendererObj
-                .listFormattedStringToWidth(StatCollector.translateToLocal("gui.fishies.log.habitat.empty"), GRID_W - 10)) {
+            for (String line : this.fontRendererObj.listFormattedStringToWidth(
+                StatCollector.translateToLocal("gui.fishies.log.habitat.empty"),
+                GRID_W - 10)) {
                 this.fontRendererObj
                     .drawString(line, x + (PAGE_W - this.fontRendererObj.getStringWidth(line)) / 2, textY, INK_SOFT);
                 textY += 10;

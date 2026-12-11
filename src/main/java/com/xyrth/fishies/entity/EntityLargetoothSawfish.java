@@ -6,11 +6,11 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.ai.AIPredatorHunt;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Largetooth sawfish: a huge (about 2.5 blocks long), legendary ray of warm rivers and deep warm lakes. It hugs the
@@ -56,9 +56,8 @@ public class EntityLargetoothSawfish extends EntitySwimmingFish {
 
     /** Slashes everything that's right beside it. */
     private void trySwipe() {
-        List<?> near = this.worldObj.getEntitiesWithinAABB(
-            EntityLivingBase.class,
-            this.boundingBox.expand(SWIPE_REACH, 0.5D, SWIPE_REACH));
+        List<?> near = this.worldObj
+            .getEntitiesWithinAABB(EntityLivingBase.class, this.boundingBox.expand(SWIPE_REACH, 0.5D, SWIPE_REACH));
         boolean swiped = false;
         for (Object object : near) {
             EntityLivingBase living = (EntityLivingBase) object;

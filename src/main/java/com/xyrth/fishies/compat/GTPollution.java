@@ -15,7 +15,8 @@ import cpw.mods.fml.common.Loader;
 
 /**
  * GregTech 5 pollution. With GT5 installed, fish and crustaceans don't spawn in chunks over Config.pollutionLimit
- * (200,000 by default), and won't swim or walk into them from a cleaner chunk. One already in a polluted chunk can still
+ * (200,000 by default), and won't swim or walk into them from a cleaner chunk. One already in a polluted chunk can
+ * still
  * move about (so it can get out).
  *
  * <p>
@@ -49,7 +50,8 @@ public final class GTPollution {
 
     /** True if this chunk is over the limit. Unloaded chunks count as clean (nothing is loaded to check them). */
     public static boolean tooPolluted(World world, int chunkX, int chunkZ) {
-        if (world.isRemote || Config.pollutionLimit <= 0 || method() == null
+        if (world.isRemote || Config.pollutionLimit <= 0
+            || method() == null
             || !world.blockExists(chunkX << 4, 64, chunkZ << 4)) {
             return false;
         }

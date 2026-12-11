@@ -33,14 +33,17 @@ import com.xyrth.fishies.spawn.IFreshwaterLife;
 public abstract class EntityCrustacean extends EntityCreature implements IFreshwaterLife {
 
     /**
-     * Speed multiplier on land. The AI speeds are tuned for walking underwater, where water drag slows everything down a
-     * lot; on land the same speeds would be faster than a zombie. This brings land wandering to a slow crawl and fleeing
+     * Speed multiplier on land. The AI speeds are tuned for walking underwater, where water drag slows everything down
+     * a
+     * lot; on land the same speeds would be faster than a zombie. This brings land wandering to a slow crawl and
+     * fleeing
      * or chasing to about a player's walking speed.
      */
     private static final float LAND_SPEED_FACTOR = 0.16F;
 
     /**
-     * Where it spawned (river or lake); decides which spawn cap it counts against. Crawfish from saves made before lakes
+     * Where it spawned (river or lake); decides which spawn cap it counts against. Crawfish from saves made before
+     * lakes
      * existed count as river crawfish.
      */
     private byte habitat = FreshwaterHabitat.RIVER;
@@ -205,7 +208,8 @@ public abstract class EntityCrustacean extends EntityCreature implements IFreshw
     public boolean handleWaterMovement() {
         if (this.worldObj
             .handleMaterialAcceleration(this.boundingBox.contract(0.001D, 0.001D, 0.001D), Material.water, this)
-            && FreshwaterHabitat.touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
+            && FreshwaterHabitat
+                .touchesVanillaWater(this.worldObj, this.boundingBox.contract(0.001D, 0.001D, 0.001D))) {
             this.fallDistance = 0.0F;
             this.inWater = true;
             this.extinguish();

@@ -25,7 +25,8 @@ public class RenderJellyfish extends RenderSwimmingFish {
             return;
         }
         EntitySwimmingFish jelly = (EntitySwimmingFish) entity;
-        float yaw = jelly.prevSwimYaw + MathHelper.wrapAngleTo180_float(jelly.swimYaw - jelly.prevSwimYaw) * partialTicks;
+        float yaw = jelly.prevSwimYaw
+            + MathHelper.wrapAngleTo180_float(jelly.swimYaw - jelly.prevSwimYaw) * partialTicks;
         GL11.glRotatef(180.0F - yaw, 0.0F, 1.0F, 0.0F);
         if (jelly.deathTime > 0) {
             float pivot = jelly.height * 0.5F;

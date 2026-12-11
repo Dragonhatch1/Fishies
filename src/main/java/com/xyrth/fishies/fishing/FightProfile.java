@@ -24,8 +24,7 @@ public final class FightProfile {
     public final int surgeMax;
     public final float zoneWidth;
 
-    private FightProfile(float power, float endurance, float surgeChance, int surgeMin, int surgeMax,
-        float zoneWidth) {
+    private FightProfile(float power, float endurance, float surgeChance, int surgeMin, int surgeMax, float zoneWidth) {
         this.power = power;
         this.endurance = endurance;
         this.surgeChance = surgeChance;

@@ -61,7 +61,8 @@ public class ItemFishiesFood extends ItemFood {
     @Override
     protected void onFoodEaten(ItemStack stack, World world, EntityPlayer player) {
         super.onFoodEaten(stack, world, player);
-        if (!world.isRemote && !this.cooked && FishiesFood.byDamage(stack.getItemDamage()) == FishiesFood.MBU_PUFFERFISH) {
+        if (!world.isRemote && !this.cooked
+            && FishiesFood.byDamage(stack.getItemDamage()) == FishiesFood.MBU_PUFFERFISH) {
             player.addPotionEffect(new PotionEffect(Potion.poison.id, 1200, 3));
             player.addPotionEffect(new PotionEffect(Potion.hunger.id, 300, 2));
             player.addPotionEffect(new PotionEffect(Potion.confusion.id, 300, 1));
@@ -71,8 +72,7 @@ public class ItemFishiesFood extends ItemFood {
     /** item.fishies.raw.largemouth_bass, item.fishies.cooked.largemouth_bass, ... */
     @Override
     public String getUnlocalizedName(ItemStack stack) {
-        return this.getUnlocalizedName() + "."
-            + FishiesFood.byDamage(stack.getItemDamage()).name;
+        return this.getUnlocalizedName() + "." + FishiesFood.byDamage(stack.getItemDamage()).name;
     }
 
     @Override
