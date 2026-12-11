@@ -86,6 +86,10 @@ public final class BiteProfile {
                 return STURGEON;
             case BALA_SHARK:
                 return PANFISH;
+            case MOTORO_STINGRAY:
+                return MOUTHER;
+            case GIANT_FRESHWATER_STINGRAY:
+                return STURGEON;
             default:
                 return CAUTIOUS;
         }

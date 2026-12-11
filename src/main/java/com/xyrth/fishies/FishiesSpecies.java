@@ -15,6 +15,7 @@ import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
+import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
@@ -22,6 +23,7 @@ import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
+import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntitySalmon;
@@ -65,7 +67,9 @@ public enum FishiesSpecies {
     FRESHWATER_JELLYFISH(EntityFreshwaterJellyfish.class, "FreshwaterJellyfish", 0xDCE8F0, 0xE0B0C8),
     BULL_SHARK(EntityBullShark.class, "BullShark", 0x727A80, 0xECECE6),
     LARGETOOTH_SAWFISH(EntityLargetoothSawfish.class, "LargetoothSawfish", 0x8A7A52, 0xF2ECD8),
-    BALA_SHARK(EntityBalaShark.class, "BalaShark", 0xC8CED2, 0x18181A);
+    BALA_SHARK(EntityBalaShark.class, "BalaShark", 0xC8CED2, 0x18181A),
+    MOTORO_STINGRAY(EntityMotoroStingray.class, "MotoroStingray", 0x7A5A3A, 0xF0902A),
+    GIANT_FRESHWATER_STINGRAY(EntityGiantFreshwaterStingray.class, "GiantFreshwaterStingray", 0x8A7E6A, 0xEEE8DA);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

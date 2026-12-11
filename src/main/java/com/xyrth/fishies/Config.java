@@ -126,6 +126,7 @@ public class Config {
     public static int blackPiranhaWeight = 6;
     public static int freshwaterJellyfishWeight = 6;
     public static int balaSharkWeight = 8;
+    public static int motoroStingrayWeight = 6;
 
     /** Damage (half-hearts) of each bull shark bite. */
     public static float bullSharkBiteDamage = 6.0F;
@@ -350,6 +351,7 @@ public class Config {
             freshwaterJellyfishWeight,
             "Freshwater Jellyfish");
         balaSharkWeight = weight(configuration, "balaSharkWeight", balaSharkWeight, "Bala Shark");
+        motoroStingrayWeight = weight(configuration, "motoroStingrayWeight", motoroStingrayWeight, "Motoro Stingray");
 
         if (configuration.hasChanged()) {
             configuration.save();

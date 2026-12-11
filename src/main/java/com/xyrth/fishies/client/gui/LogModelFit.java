@@ -67,6 +67,10 @@ final class LogModelFit {
                 return new LogModelFit(2.588F, 0.450F, 0.225F, -0.113F);
             case BALA_SHARK:
                 return new LogModelFit(0.422F, 0.197F, 0.098F, 0.014F);
+            case MOTORO_STINGRAY:
+                return new LogModelFit(1.050F, 0.131F, 0.066F, 0.219F);
+            case GIANT_FRESHWATER_STINGRAY:
+                return new LogModelFit(2.700F, 0.338F, 0.169F, 0.563F);
             default:
                 return new LogModelFit(0.7F, 0.33F, 0.16F, 0.0F);
         }

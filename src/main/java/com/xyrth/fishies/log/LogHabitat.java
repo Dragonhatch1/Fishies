@@ -11,10 +11,12 @@ import static com.xyrth.fishies.item.FishiesFood.BULL_SHARK;
 import static com.xyrth.fishies.item.FishiesFood.CARP;
 import static com.xyrth.fishies.item.FishiesFood.CATFISH;
 import static com.xyrth.fishies.item.FishiesFood.FRESHWATER_DRUM;
+import static com.xyrth.fishies.item.FishiesFood.GIANT_FRESHWATER_STINGRAY;
 import static com.xyrth.fishies.item.FishiesFood.LAKE_STURGEON;
 import static com.xyrth.fishies.item.FishiesFood.LARGETOOTH_SAWFISH;
 import static com.xyrth.fishies.item.FishiesFood.LARGEMOUTH_BASS;
 import static com.xyrth.fishies.item.FishiesFood.MBU_PUFFERFISH;
+import static com.xyrth.fishies.item.FishiesFood.MOTORO_STINGRAY;
 import static com.xyrth.fishies.item.FishiesFood.NORTHERN_PIKE;
 import static com.xyrth.fishies.item.FishiesFood.PEACOCK_BASS;
 import static com.xyrth.fishies.item.FishiesFood.SALMON;
@@ -38,11 +40,13 @@ import com.xyrth.fishies.item.FishiesFood;
 public enum LogHabitat {
 
     RIVERS("rivers", 0x2F6F99, SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM, LAKE_STURGEON, ALLIGATOR_GAR,
-        MBU_PUFFERFISH, BLACK_PIRANHA, BALA_SHARK, BULL_SHARK, LARGETOOTH_SAWFISH),
+        MBU_PUFFERFISH, BLACK_PIRANHA, BALA_SHARK, MOTORO_STINGRAY, BULL_SHARK, LARGETOOTH_SAWFISH,
+        GIANT_FRESHWATER_STINGRAY),
     COLD_LAKES("cold_lakes", 0x3D6A80, TROUT, YELLOW_PERCH, WALLEYE, NORTHERN_PIKE),
     TEMPERATE_LAKES("temperate_lakes", 0x3F7A31, BLUEGILL, YELLOW_PERCH, LARGEMOUTH_BASS, CARP, CATFISH),
     TROPICAL_WATERS("tropical_waters", 0xA35A16, BLUEGILL, CATFISH, PEACOCK_BASS, ARCHERFISH, MBU_PUFFERFISH,
-        BLACK_PIRANHA, BALA_SHARK, ARAPAIMA, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH);
+        BLACK_PIRANHA, BALA_SHARK, MOTORO_STINGRAY, ARAPAIMA, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH,
+        GIANT_FRESHWATER_STINGRAY);
 
     /** Lang key part: gui.fishies.log.habitat.&lt;key&gt;. */
     public final String key;

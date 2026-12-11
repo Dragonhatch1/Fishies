@@ -95,6 +95,10 @@ public final class FishSizes {
                 return new Range(250.0F, 400.0F, 650.0F, 300.0F);
             case BALA_SHARK:
                 return new Range(12.0F, 22.0F, 35.0F, 0.12F);
+            case MOTORO_STINGRAY:
+                return new Range(30.0F, 45.0F, 70.0F, 3.0F);
+            case GIANT_FRESHWATER_STINGRAY:
+                return new Range(120.0F, 190.0F, 300.0F, 150.0F);
             default:
                 return null;
         }

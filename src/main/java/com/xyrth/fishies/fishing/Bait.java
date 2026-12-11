@@ -65,7 +65,9 @@ public final class Bait {
             FishiesFood.CATFISH,
             FishiesFood.CARP,
             FishiesFood.FRESHWATER_DRUM,
-            FishiesFood.AMERICAN_SHAD);
+            FishiesFood.AMERICAN_SHAD,
+            FishiesFood.MOTORO_STINGRAY,
+            FishiesFood.GIANT_FRESHWATER_STINGRAY);
 
         add(
             "insects",
@@ -85,7 +87,8 @@ public final class Bait {
             FishiesFood.CATFISH,
             FishiesFood.WALLEYE,
             FishiesFood.FRESHWATER_DRUM,
-            FishiesFood.MBU_PUFFERFISH);
+            FishiesFood.MBU_PUFFERFISH,
+            FishiesFood.GIANT_FRESHWATER_STINGRAY);
 
         add(
             "live",
@@ -129,7 +132,9 @@ public final class Bait {
             FishiesFood.LAKE_STURGEON,
             FishiesFood.SALMON,
             FishiesFood.MBU_PUFFERFISH,
-            FishiesFood.LARGETOOTH_SAWFISH);
+            FishiesFood.LARGETOOTH_SAWFISH,
+            FishiesFood.MOTORO_STINGRAY,
+            FishiesFood.GIANT_FRESHWATER_STINGRAY);
 
         // Roe: sturgeon caviar, a HarvestCraft dish (only there with HarvestCraft).
         if (CommonProxy.dish != null) {

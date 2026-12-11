@@ -43,6 +43,7 @@ import com.xyrth.fishies.client.model.ModelPiranha;
 import com.xyrth.fishies.client.model.ModelPufferfish;
 import com.xyrth.fishies.client.model.ModelRiverFish;
 import com.xyrth.fishies.client.model.ModelSawfish;
+import com.xyrth.fishies.client.model.ModelStingray;
 import com.xyrth.fishies.client.model.ModelSturgeon;
 import com.xyrth.fishies.client.model.ModelTadpoleShrimp;
 import com.xyrth.fishies.client.render.RenderCrawfish;
@@ -64,6 +65,7 @@ import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
+import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
@@ -71,6 +73,7 @@ import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
+import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntitySalmon;
@@ -137,6 +140,13 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityBalaShark.class,
             new RenderSwimmingFish(new ModelRiverFish(), "bala_shark", 0.45F));
+        // Both stingrays share one model, drawn at very different sizes.
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityMotoroStingray.class,
+            new RenderSwimmingFish(new ModelStingray(), "motoro_stingray", 0.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityGiantFreshwaterStingray.class,
+            new RenderSwimmingFish(new ModelStingray(), "giant_freshwater_stingray", 1.8F));
         RenderingRegistry
             .registerEntityRenderingHandler(EntityCarp.class, new RenderSwimmingFish(new ModelCarp(), "carp", 0.9F));
         RenderingRegistry.registerEntityRenderingHandler(

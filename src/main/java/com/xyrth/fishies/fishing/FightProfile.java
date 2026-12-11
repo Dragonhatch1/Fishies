@@ -60,6 +60,10 @@ public final class FightProfile {
     private static final FightProfile BULL_SHARK = new FightProfile(1.8F, 22.0F, 0.03F, 20, 45, 0.17F);
     /** Largetooth sawfish: legendary, the hardest fight there is. Heavy, tireless, and it runs for the bottom. */
     private static final FightProfile SAWFISH = new FightProfile(2.0F, 30.0F, 0.025F, 30, 70, 0.15F);
+    /** Motoro: flattens itself to the bottom and holds on. */
+    private static final FightProfile STINGRAY = new FightProfile(1.0F, 7.0F, 0.015F, 10, 25, 0.24F);
+    /** Giant freshwater stingray: legendary. Clamps to the riverbed and barely moves, then makes rare, huge runs. */
+    private static final FightProfile GIANT_STINGRAY = new FightProfile(2.2F, 30.0F, 0.008F, 40, 80, 0.16F);
     /** Anything else (shrimp and the like): barely a fight. */
     private static final FightProfile TINY = new FightProfile(0.4F, 2.0F, 0.01F, 4, 8, 0.36F);
 
@@ -103,6 +107,10 @@ public final class FightProfile {
                 return SAWFISH;
             case BALA_SHARK:
                 return PANFISH;
+            case MOTORO_STINGRAY:
+                return STINGRAY;
+            case GIANT_FRESHWATER_STINGRAY:
+                return GIANT_STINGRAY;
             default:
                 return TINY;
         }

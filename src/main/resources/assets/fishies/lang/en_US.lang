@@ -210,6 +210,20 @@ gui.fishies.log.bala_shark.where=Warm rivers, lakes and swamps, in schools.
 gui.fishies.log.bala_shark.habit=Not a shark at all. Skittish; nibbles before it bites.
 gui.fishies.log.bala_shark.rumour=Rises for bugs, and crumbs of bread.
 
+# Freshwater stingrays
+entity.fishies.MotoroStingray.name=Motoro Stingray
+item.fishies.raw.motoro_stingray.name=Raw Motoro Stingray
+item.fishies.cooked.motoro_stingray.name=Cooked Motoro Stingray
+gui.fishies.log.motoro_stingray.where=Sandy bottoms of warm rivers, lakes and swamps.
+gui.fishies.log.motoro_stingray.habit=Lies half-buried. Step on it and it stings. Mouths the bait a long time.
+gui.fishies.log.motoro_stingray.rumour=Digs worms and shrimp out of the sand.
+entity.fishies.GiantFreshwaterStingray.name=Giant Freshwater Stingray
+item.fishies.raw.giant_freshwater_stingray.name=Raw Giant Freshwater Stingray
+item.fishies.cooked.giant_freshwater_stingray.name=Cooked Giant Freshwater Stingray
+gui.fishies.log.giant_freshwater_stingray.where=On the bottom of warm rivers and deep warm lakes. Legendary.
+gui.fishies.log.giant_freshwater_stingray.habit=Stings hard if touched. Hooked, it clamps to the riverbed.
+gui.fishies.log.giant_freshwater_stingray.rumour=Grubs on the bottom for worms, shrimp and crawfish.
+
 # Shiny variants
 gui.fishies.log.shiny.show=Click to see the shiny
 gui.fishies.log.shiny.back=Click for the normal colours
