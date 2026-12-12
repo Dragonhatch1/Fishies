@@ -47,7 +47,7 @@ public class SunglassesGlow {
         "textures/items/polarized_sunglasses.png");
     /** The glow rims: how far each reaches out from the fish (blocks), and how strong it is. Widest and faintest last. */
     private static final float[] RIM_REACH = { 0.03F, 0.06F, 0.1F };
-    private static final float[] RIM_ALPHA = { 0.55F, 0.32F, 0.16F };
+    private static final float[] RIM_ALPHA = { 0.35F, 0.18F, 0.08F };
     /** Glow colour: a warm pale yellow. */
     private static final float GLOW_R = 1.0F, GLOW_G = 0.9F, GLOW_B = 0.6F;
     /** Re-check whether a fish can be seen (a ray through the blocks) every this many ticks. */
@@ -87,7 +87,8 @@ public class SunglassesGlow {
         GL11.glDisable(GL11.GL_LIGHTING);
         GL11.glDisable(GL11.GL_FOG);
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        // Mixed into the lava, not added on top of it (lava is already near full brightness, so adding blows out).
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glAlphaFunc(GL11.GL_GREATER, 0.003921569F);
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
 
