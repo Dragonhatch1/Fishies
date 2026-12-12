@@ -107,7 +107,13 @@ public class Config {
     public static int lavaFishPerChunk = 4;
     /** Lava: the lava spawner stops adding fish while this many lava creatures are loaded in a world. */
     public static int lavaFishLimit = 150;
-    public static int bloodSpawnCap = 4;
+    /** Blood pools: how many blood creatures to keep in each blood chunk near players (like riverFishPerChunk). */
+    public static int bloodFishPerChunk = 4;
+    /** Blood pools: the stocker stops adding fish while this many blood creatures are loaded in a world. */
+    public static int bloodFishLimit = 100;
+    /** Lava and blood fish only spawn in pools with at least this many connected surface blocks. */
+    public static int lavaMinPoolSize = 24;
+    public static int bloodMinPoolSize = 8;
     /** Biomes O' Plenty's blood block (the Blood Pools fish live in it). */
     public static String bloodFluidBlock = "BiomesOPlenty:hell_blood";
     /** Obsidian rays now and then cool the lava source under them into obsidian. */
@@ -277,7 +283,7 @@ public class Config {
             0,
             32,
             "Nether lava: how many Fishies creatures to keep in each lava chunk (16x16) near players, the same way rivers "
-                + "are stocked. 0 turns lava spawning off.");
+                + "are stocked. Lava and blood fish spawn between y 10 and 70. 0 turns lava spawning off.");
         lavaFishLimit = configuration.getInt(
             "lavaFishLimit",
             CATEGORY_SPAWNING,
@@ -285,13 +291,37 @@ public class Config {
             0,
             10000,
             "Nether lava: stop adding lava fish while this many are loaded in a world (a safety limit for busy servers).");
-        bloodSpawnCap = configuration.getInt(
-            "bloodSpawnCap",
+        bloodFishPerChunk = configuration.getInt(
+            "bloodFishPerChunk",
             CATEGORY_SPAWNING,
-            bloodSpawnCap,
+            bloodFishPerChunk,
             0,
-            100,
-            "How many Fishies blood pool creatures can exist around each player (only with Biomes O' Plenty).");
+            32,
+            "Nether blood pools (Biomes O' Plenty): how many Fishies creatures to keep in each blood chunk (16x16) near "
+                + "players, the same way rivers are stocked. 0 turns blood spawning off.");
+        bloodFishLimit = configuration.getInt(
+            "bloodFishLimit",
+            CATEGORY_SPAWNING,
+            bloodFishLimit,
+            0,
+            10000,
+            "Nether blood pools: stop adding blood fish while this many are loaded in a world (a safety limit for busy "
+                + "servers).");
+        lavaMinPoolSize = configuration.getInt(
+            "lavaMinPoolSize",
+            CATEGORY_SPAWNING,
+            lavaMinPoolSize,
+            1,
+            256,
+            "Nether lava: fish only spawn in pools with at least this many connected surface blocks, so small pockets "
+                + "and puddles of lava in the netherrack stay empty.");
+        bloodMinPoolSize = configuration.getInt(
+            "bloodMinPoolSize",
+            CATEGORY_SPAWNING,
+            bloodMinPoolSize,
+            1,
+            256,
+            "Nether blood pools: fish only spawn in pools with at least this many connected surface blocks.");
         bloodFluidBlock = configuration.getString(
             "bloodFluidBlock",
             CATEGORY_SPAWNING,

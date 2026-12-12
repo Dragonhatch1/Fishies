@@ -41,6 +41,10 @@ public final class FreshwaterHabitat {
     /** Biomes O' Plenty blood (the Blood Pools fish). */
     public static final byte BLOOD = 5;
 
+    /** Nether lava and blood fish only spawn between these heights (inclusive). */
+    public static final int NETHER_MIN_Y = 10;
+    public static final int NETHER_MAX_Y = 70;
+
     /** Cave water: no more sky light than this at the pool's surface. 0 means at least ~15 blocks from any opening. */
     private static final int CAVE_MAX_SKY_LIGHT = 0;
     /** Cave water: these points out from the spot (each way) must be dark too, if they're water. */
@@ -354,14 +358,15 @@ public final class FreshwaterHabitat {
 
     /**
      * Shared natural-spawn check for every Fishies creature: river water between y 40 and 64, lake water (any height,
-     * open sky) or cave water, and not inside another mob. Which species can spawn where is decided in FreshwaterSpawning.
+     * open sky), cave water, or Nether lava and blood between y 10 and 70, and not inside another mob. Which species can spawn where is decided in FreshwaterSpawning.
      */
     public static boolean canNaturallySpawn(EntityLiving entity) {
         int x = MathHelper.floor_double(entity.posX);
         int y = MathHelper.floor_double(entity.posY);
         int z = MathHelper.floor_double(entity.posZ);
         byte habitat = classify(entity.worldObj, x, y, z);
-        boolean placeOk = habitat == LAKE || habitat == CAVE || habitat == LAVA || habitat == BLOOD
+        boolean placeOk = habitat == LAKE || habitat == CAVE
+            || ((habitat == LAVA || habitat == BLOOD) && y >= NETHER_MIN_Y && y <= NETHER_MAX_Y)
             || (habitat == RIVER && entity.posY > 40.0D && entity.posY < 64.0D);
         // With GregTech: nothing spawns in a badly polluted chunk.
         return placeOk && !GTPollution.tooPollutedAt(entity.worldObj, x, z)
@@ -429,14 +434,12 @@ public final class FreshwaterHabitat {
      */
     public static boolean countsAs(EnumCreatureType type, byte habitat) {
         return type != null && (type == FreshwaterSpawning.LAKE && habitat == LAKE
-            || type == FreshwaterSpawning.CAVE && habitat == CAVE
-            || type == FreshwaterSpawning.BLOOD && habitat == BLOOD);
+            || type == FreshwaterSpawning.CAVE && habitat == CAVE);
     }
 
     /** Whether this is one of Fishies' own spawn categories. */
     public static boolean isFishiesCategory(EnumCreatureType type) {
-        return type != null && (type == FreshwaterSpawning.LAKE || type == FreshwaterSpawning.CAVE
-            || type == FreshwaterSpawning.BLOOD);
+        return type != null && (type == FreshwaterSpawning.LAKE || type == FreshwaterSpawning.CAVE);
     }
 
     // ---------------------------------------------------------------- helpers

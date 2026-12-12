@@ -26,7 +26,7 @@ import com.xyrth.fishies.network.MessageCatch;
 import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.spawn.FreshwaterSpawning;
-import com.xyrth.fishies.spawn.LavaSpawner;
+import com.xyrth.fishies.spawn.NetherStocker;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
 import com.xyrth.fishies.tackle.TackleRecipes;
 
@@ -94,7 +94,10 @@ public class CommonProxy {
             .register(new RiverTopUpSpawner());
         FMLCommonHandler.instance()
             .bus()
-            .register(new LavaSpawner());
+            .register(NetherStocker.LAVA);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(NetherStocker.BLOOD);
         MinecraftForge.EVENT_BUS.register(new FishingHandler());
 
         // Fishing Log: kept with each player, sent to them on login and on every catch.

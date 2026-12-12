@@ -118,8 +118,6 @@ public class FreshwaterSpawning {
     public static EnumCreatureType LAKE;
     /** Cave pools (see FreshwaterHabitat.isCaveWater), with their own cap. */
     public static EnumCreatureType CAVE;
-    /** Biomes O' Plenty blood pools, with their own cap. */
-    public static EnumCreatureType BLOOD;
 
     /** About 1 in this many spawns in a deep jungle lake is an arapaima. Fixed on purpose: not in the config. */
     private static final int ARAPAIMA_ONE_IN = 20;
@@ -134,14 +132,11 @@ public class FreshwaterSpawning {
             .addCreatureType("FISHIES_LAKE", IFreshwaterLife.class, Config.lakeSpawnCap, Material.water, true, false);
         CAVE = EnumHelper
             .addCreatureType("FISHIES_CAVE", IFreshwaterLife.class, Config.caveSpawnCap, Material.water, true, false);
-        // Biomes O' Plenty blood is made of the water material, so vanilla's spawner handles it like water. (Lava can't
-        // work that way: LavaSpawner stocks it instead.)
-        BLOOD = EnumHelper
-            .addCreatureType("FISHIES_BLOOD", IFreshwaterLife.class, Config.bloodSpawnCap, Material.water, true, false);
+        // Nether lava and blood pools aren't here: NetherStocker keeps them stocked instead.
     }
 
     /**
-     * Whether Fishies' own stockers (rivers and lava) may spawn in this world: the same switches as Minecraft's spawner,
+     * Whether Fishies' own stockers (rivers, lava and blood pools) may spawn in this world: the same switches as Minecraft's spawner,
      * the doMobSpawning game rule and the server's animal spawning setting (spawn-animals), since Fishies creatures
      * count as peaceful animals.
      */
@@ -160,8 +155,6 @@ public class FreshwaterSpawning {
             addLakeSpawns(event);
         } else if (event.type != null && event.type == CAVE) {
             addCaveSpawns(event);
-        } else if (event.type != null && event.type == BLOOD) {
-            addBloodSpawns(event);
         }
     }
 
@@ -327,7 +320,7 @@ public class FreshwaterSpawning {
     private static final int NETHER_LEGENDARY_ONE_IN = 100;
 
     /**
-     * Nether lava (stocked by {@link LavaSpawner}): magma minnows (schools of 3-6), cinder carp, blaze eels and
+     * Nether lava (stocked by {@link NetherStocker}): magma minnows (schools of 3-6), cinder carp, blaze eels and
      * obsidian rays; the rare ghast gar (about 1 in 20) and the legendary molten leviathan (about 1 in 100).
      */
     public static List<BiomeGenBase.SpawnListEntry> getLavaSpawns() {
@@ -344,14 +337,11 @@ public class FreshwaterSpawning {
     }
 
     /**
-     * Biomes O' Plenty blood pools: clotfish (groups of 2-4), leech lampreys and vein worms; the rare heartfish (about
-     * 1 in 20) and the legendary visceral angler (about 1 in 100). Nothing without Biomes O' Plenty.
+     * Biomes O' Plenty blood pools in the Nether (stocked by {@link NetherStocker}): clotfish (groups of 2-4), leech
+     * lampreys and vein worms; the rare heartfish (about 1 in 20) and the legendary visceral angler (about 1 in 100).
      */
-    private static void addBloodSpawns(WorldEvent.PotentialSpawns event) {
-        if (FreshwaterHabitat.classify(event.world, event.x, event.y, event.z) != FreshwaterHabitat.BLOOD) {
-            return;
-        }
-        List<BiomeGenBase.SpawnListEntry> list = event.list;
+    public static List<BiomeGenBase.SpawnListEntry> getBloodSpawns() {
+        List<BiomeGenBase.SpawnListEntry> list = new ArrayList<BiomeGenBase.SpawnListEntry>();
         add(list, EntityClotfish.class, Config.clotfishWeight, 2, 4);
         add(list, EntityLeechLamprey.class, Config.leechLampreyWeight, 1, 2);
         add(list, EntityVeinWorm.class, Config.veinWormWeight, 1, 3);
@@ -359,6 +349,7 @@ public class FreshwaterSpawning {
         int legendary = rareWeight(list, NETHER_LEGENDARY_ONE_IN);
         add(list, EntityHeartfish.class, rare, 1, 1);
         add(list, EntityVisceralAngler.class, legendary, 1, 1);
+        return list;
     }
 
     // ---------------------------------------------------------------- lakes
