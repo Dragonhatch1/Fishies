@@ -66,6 +66,10 @@ public class RiverTopUpSpawner {
         if (event.world.getTotalWorldTime() % INTERVAL_TICKS != 0) {
             return;
         }
+        // Off with doMobSpawning or spawn-animals, like Minecraft's own spawner.
+        if (!FreshwaterSpawning.naturalSpawningAllowed(event.world)) {
+            return;
+        }
 
         topUp((WorldServer) event.world);
     }

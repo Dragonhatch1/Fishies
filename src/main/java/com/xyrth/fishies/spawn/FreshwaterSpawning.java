@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
@@ -137,6 +138,20 @@ public class FreshwaterSpawning {
         // work that way: LavaSpawner stocks it instead.)
         BLOOD = EnumHelper
             .addCreatureType("FISHIES_BLOOD", IFreshwaterLife.class, Config.bloodSpawnCap, Material.water, true, false);
+    }
+
+    /**
+     * Whether Fishies' own stockers (rivers and lava) may spawn in this world: the same switches as Minecraft's spawner,
+     * the doMobSpawning game rule and the server's animal spawning setting (spawn-animals), since Fishies creatures
+     * count as peaceful animals.
+     */
+    public static boolean naturalSpawningAllowed(World world) {
+        if (!world.getGameRules()
+            .getGameRuleBooleanValue("doMobSpawning")) {
+            return false;
+        }
+        MinecraftServer server = MinecraftServer.getServer();
+        return server == null || server.getCanSpawnAnimals();
     }
 
     @SubscribeEvent
