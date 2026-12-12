@@ -23,10 +23,12 @@ import com.xyrth.fishies.item.ItemFishiesDish;
 import com.xyrth.fishies.item.ItemFishiesFood;
 import com.xyrth.fishies.item.ItemFishiesSpawnEgg;
 import com.xyrth.fishies.item.ItemInsects;
+import com.xyrth.fishies.item.ItemNetheriteRod;
 import com.xyrth.fishies.item.ItemPolarizedSunglasses;
 import com.xyrth.fishies.item.ItemTackleTray;
 import com.xyrth.fishies.item.ItemTacklebox;
 import com.xyrth.fishies.item.ItemWorms;
+import com.xyrth.fishies.item.NetheriteRodRecipes;
 import com.xyrth.fishies.log.FishingLogEvents;
 import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageCatch;
@@ -63,6 +65,8 @@ public class CommonProxy {
     public static ItemTackleTray tackleTray;
     /** Polarized Sunglasses: lava fish glow through the lava while they're worn. */
     public static ItemPolarizedSunglasses sunglasses;
+    /** Netherite Rod: the fireproof-bobber rod, the only one that can fish in lava. */
+    public static ItemNetheriteRod netheriteRod;
 
     public void preInit(FMLPreInitializationEvent event) {
         Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
@@ -95,6 +99,8 @@ public class CommonProxy {
         GameRegistry.registerItem(tacklebox, "tacklebox");
         tackleTray = new ItemTackleTray();
         GameRegistry.registerItem(tackleTray, "tackle_tray");
+        netheriteRod = new ItemNetheriteRod();
+        GameRegistry.registerItem(netheriteRod, "netherite_rod");
         sunglasses = new ItemPolarizedSunglasses();
         GameRegistry.registerItem(sunglasses, "polarized_sunglasses");
         // With Baubles: make sure there's a head bauble slot for them.
@@ -145,6 +151,7 @@ public class CommonProxy {
         NetworkRegistry.INSTANCE.registerGuiHandler(Fishies.instance, new FishiesGuiHandler());
         TackleRecipes.register();
         registerSunglassesRecipe();
+        NetheriteRodRecipes.register();
     }
 
     /**

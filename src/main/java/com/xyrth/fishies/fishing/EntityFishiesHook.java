@@ -17,7 +17,10 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.play.server.S18PacketEntityTeleport;
 import net.minecraft.stats.StatList;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
@@ -28,6 +31,7 @@ import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.EntitySwimmingFish;
 import com.xyrth.fishies.item.FishiesFood;
+import com.xyrth.fishies.item.ItemNetheriteRod;
 import com.xyrth.fishies.log.FishingLogProperties;
 import com.xyrth.fishies.log.ServerRecords;
 import com.xyrth.fishies.network.FishiesNetwork;
@@ -87,7 +91,12 @@ public class EntityFishiesHook extends EntityFishHook {
     /** Thrown by a player (server only). */
     public EntityFishiesHook(World world, EntityPlayer angler) {
         super(world, angler);
+        // Never shown on fire; whether it survives lava depends on the rod (see burnUp).
+        this.isImmuneToFire = true;
     }
+
+    /** Durability a normal rod loses when its bobber burns up in lava. */
+    private static final int BURN_DAMAGE = 3;
 
     // ---------------------------------------------------------------- spawning and saving
 
@@ -218,6 +227,16 @@ public class EntityFishiesHook extends EntityFishHook {
         this.moveEntity(this.motionX, this.motionY, this.motionZ);
         updateFlightRotation();
 
+        // Lava: only a Netherite Rod's bobber survives it. Any other rod's bobber burns up.
+        boolean inLava = this.worldObj.isAABBInMaterial(this.boundingBox, Material.lava);
+        if (inLava && !this.worldObj.isRemote) {
+            ItemStack rod = angler.getCurrentEquippedItem();
+            if (rod == null || !(rod.getItem() instanceof ItemNetheriteRod)) {
+                burnUp();
+                return;
+            }
+        }
+
         float drag = this.onGround || this.isCollidedHorizontally ? 0.5F : 0.92F;
 
         // How much of the bobber is under water (0-1).
@@ -233,7 +252,9 @@ public class EntityFishiesHook extends EntityFishHook {
                 this.boundingBox.maxX,
                 maxY,
                 this.boundingBox.maxZ);
-            if (this.worldObj.isAABBInMaterial(slice, Material.water)) {
+            // Water, or lava for a Netherite Rod (any other rod's bobber has burned up by now).
+            if (this.worldObj.isAABBInMaterial(slice, Material.water)
+                || inLava && this.worldObj.isAABBInMaterial(slice, Material.lava)) {
                 submerged += 1.0D / slices;
             }
         }
@@ -649,6 +670,23 @@ public class EntityFishiesHook extends EntityFishHook {
                 this.fight.isSurging(),
                 this.fight.getLineLeft()),
             (EntityPlayerMP) this.field_146042_b);
+    }
+
+    /**
+     * A normal rod's bobber touched lava: it burns up, the line comes back, the rod loses BURN_DAMAGE durability, and
+     * the angler is told.
+     */
+    private void burnUp() {
+        EntityPlayer angler = this.field_146042_b;
+        damageRod(BURN_DAMAGE);
+        angler.addChatMessage(
+            new ChatComponentTranslation("fishies.bobber.burned")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
+        this.worldObj.playSoundAtEntity(this, "random.fizz", 0.7F, 1.6F + this.rand.nextFloat() * 0.4F);
+        ((WorldServer) this.worldObj)
+            .func_147487_a("largesmoke", this.posX, this.posY + 0.2D, this.posZ, 8, 0.15D, 0.1D, 0.15D, 0.02D);
+        this.setDead();
+        angler.fishEntity = null;
     }
 
     /** Wears the rod in the angler's hand (vanilla only does this on a right-click). */

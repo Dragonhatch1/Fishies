@@ -483,3 +483,6 @@ item.fishies.polarized_sunglasses.name=Polarized Sunglasses
 item.fishies.polarized_sunglasses.tip=Wear to see lava fish glowing through the lava.
 item.fishies.polarized_sunglasses.bauble=Baubles: head slot
 item.fishies.polarized_sunglasses.helmet=Worn in the helmet slot
+item.fishies.netherite_rod.name=Netherite Rod
+item.fishies.netherite_rod.tip=Fireproof bobber: fishes in lava
+fishies.bobber.burned=Your bobber burned up in the lava
