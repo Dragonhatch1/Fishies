@@ -26,6 +26,12 @@ public class RenderSwimmingFish extends RenderLiving {
     private final float scale;
     private final boolean translucent;
 
+    /**
+     * Set by {@link com.xyrth.fishies.client.SunglassesGlow} while it draws a glow outline: when above 0, the model is
+     * drawn flat (no texture, in the current GL colour) and scaled up by this much. 0 for normal drawing.
+     */
+    public static float outlineScale = 0.0F;
+
     public RenderSwimmingFish(ModelBase model, String textureName, float scale) {
         this(model, textureName, scale, false);
     }
@@ -43,6 +49,11 @@ public class RenderSwimmingFish extends RenderLiving {
     @Override
     protected void renderModel(EntityLivingBase entity, float limbSwing, float limbSwingAmount, float ageInTicks,
         float headYaw, float headPitch, float scale) {
+        if (outlineScale > 0.0F) {
+            // Glow outline (Polarized Sunglasses): the shape only, in whatever colour SunglassesGlow set.
+            this.mainModel.render(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch, scale);
+            return;
+        }
         if (!this.translucent || entity.isInvisible()) {
             super.renderModel(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch, scale);
             return;
@@ -91,6 +102,9 @@ public class RenderSwimmingFish extends RenderLiving {
     protected void preRenderCallback(EntityLivingBase entity, float partialTicks) {
         // Species scale, times this fish's own size (see FishSizes).
         float size = entity instanceof EntitySwimmingFish ? ((EntitySwimmingFish) entity).getSizeScale() : 1.0F;
+        if (outlineScale > 0.0F) {
+            size *= outlineScale;
+        }
         GL11.glScalef(this.scale * size, this.scale * size, this.scale * size);
     }
 

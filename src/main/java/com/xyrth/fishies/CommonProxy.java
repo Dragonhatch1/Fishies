@@ -1,9 +1,15 @@
 package com.xyrth.fishies;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.oredict.ShapedOreRecipe;
 
+import com.xyrth.fishies.compat.BaublesCompat;
 import com.xyrth.fishies.compat.HungerOverhaulValues;
 import com.xyrth.fishies.entity.EntityFireproofItem;
 import com.xyrth.fishies.entity.EntityWaterSpit;
@@ -17,6 +23,7 @@ import com.xyrth.fishies.item.ItemFishiesDish;
 import com.xyrth.fishies.item.ItemFishiesFood;
 import com.xyrth.fishies.item.ItemFishiesSpawnEgg;
 import com.xyrth.fishies.item.ItemInsects;
+import com.xyrth.fishies.item.ItemPolarizedSunglasses;
 import com.xyrth.fishies.item.ItemTackleTray;
 import com.xyrth.fishies.item.ItemTacklebox;
 import com.xyrth.fishies.item.ItemWorms;
@@ -31,6 +38,7 @@ import com.xyrth.fishies.spawn.RiverTopUpSpawner;
 import com.xyrth.fishies.tackle.TackleRecipes;
 
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -53,6 +61,8 @@ public class CommonProxy {
     /** Tacklebox (tiers 0-4 as damage) and the Tackle Tray that upgrades it. */
     public static ItemTacklebox tacklebox;
     public static ItemTackleTray tackleTray;
+    /** Polarized Sunglasses: lava fish glow through the lava while they're worn. */
+    public static ItemPolarizedSunglasses sunglasses;
 
     public void preInit(FMLPreInitializationEvent event) {
         Config.synchronizeConfiguration(event.getSuggestedConfigurationFile());
@@ -85,6 +95,10 @@ public class CommonProxy {
         GameRegistry.registerItem(tacklebox, "tacklebox");
         tackleTray = new ItemTackleTray();
         GameRegistry.registerItem(tackleTray, "tackle_tray");
+        sunglasses = new ItemPolarizedSunglasses();
+        GameRegistry.registerItem(sunglasses, "polarized_sunglasses");
+        // With Baubles: make sure there's a head bauble slot for them.
+        BaublesCompat.assignHeadSlot();
         MinecraftForge.EVENT_BUS.register(new WormDrops());
 
         FreshwaterSpawning.createSpawnCategories();
@@ -130,6 +144,27 @@ public class CommonProxy {
         // single player only).
         NetworkRegistry.INSTANCE.registerGuiHandler(Fishies.instance, new FishiesGuiHandler());
         TackleRecipes.register();
+        registerSunglassesRecipe();
+    }
+
+    /**
+     * Polarized Sunglasses. Vanilla: iron, magma cream, iron over two glass panes. With GregTech: iron screw, ancient
+     * debris (Et Futurum Requiem), iron screw over iron rod, glass pane, iron rod (the vanilla one is used if no ancient
+     * debris is found).
+     */
+    private void registerSunglassesRecipe() {
+        ItemStack out = new ItemStack(sunglasses);
+        if (Loader.isModLoaded("gregtech")) {
+            Block debris = GameRegistry.findBlock("etfuturum", "ancient_debris");
+            if (debris != null && debris != Blocks.air) {
+                GameRegistry.addRecipe(
+                    new ShapedOreRecipe(out, "SDS", "RPR", 'S', "screwIron", 'D', debris, 'R', "stickIron", 'P', "paneGlass"));
+                return;
+            }
+            Fishies.LOG.warn("Polarized Sunglasses: no ancient debris found (Et Futurum Requiem); using the vanilla recipe");
+        }
+        GameRegistry.addRecipe(
+            new ShapedOreRecipe(out, "IMI", "P P", 'I', "ingotIron", 'M', Items.magma_cream, 'P', "paneGlass"));
     }
 
     /** Client only (see ClientProxy): the GUI for an item window. */

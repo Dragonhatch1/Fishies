@@ -479,3 +479,7 @@ fishies.tackle_tray.info=Craft with a Tacklebox: +2 slots, next tier
 fishies.tacklebox.slots=Slots: %s / %s
 fishies.tacklebox.upgrade=Craft with a Tackle Tray to upgrade
 container.fishies.tacklebox=Tacklebox
+item.fishies.polarized_sunglasses.name=Polarized Sunglasses
+item.fishies.polarized_sunglasses.tip=Wear to see lava fish glowing through the lava.
+item.fishies.polarized_sunglasses.bauble=Baubles: head slot
+item.fishies.polarized_sunglasses.helmet=Worn in the helmet slot

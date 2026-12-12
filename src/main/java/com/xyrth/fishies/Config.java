@@ -114,6 +114,10 @@ public class Config {
     /** Lava and blood fish only spawn in pools with at least this many connected surface blocks. */
     public static int lavaMinPoolSize = 24;
     public static int bloodMinPoolSize = 8;
+    /** Polarized Sunglasses: lava fish within this many blocks glow through the lava. */
+    public static int sunglassesRange = 24;
+    /** Client: the faint amber tint and corner icon while the sunglasses are worn. */
+    public static boolean sunglassesOverlay = true;
     /** Biomes O' Plenty's blood block (the Blood Pools fish live in it). */
     public static String bloodFluidBlock = "BiomesOPlenty:hell_blood";
     /** Obsidian rays now and then cool the lava source under them into obsidian. */
@@ -322,6 +326,19 @@ public class Config {
             1,
             256,
             "Nether blood pools: fish only spawn in pools with at least this many connected surface blocks.");
+        sunglassesRange = configuration.getInt(
+            "sunglassesRange",
+            CATEGORY_FISHING,
+            sunglassesRange,
+            4,
+            64,
+            "Polarized Sunglasses: lava fish within this many blocks show as a glowing outline through the lava.");
+        sunglassesOverlay = configuration.getBoolean(
+            "sunglassesOverlay",
+            CATEGORY_FISHING,
+            sunglassesOverlay,
+            "Client: while wearing the Polarized Sunglasses, tint the screen faintly amber and show them in the top "
+                + "right corner.");
         bloodFluidBlock = configuration.getString(
             "bloodFluidBlock",
             CATEGORY_SPAWNING,

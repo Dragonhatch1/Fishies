@@ -21,6 +21,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.InputEvent;
 
 import com.xyrth.fishies.client.BaitTooltip;
+import com.xyrth.fishies.client.SunglassesGlow;
 import com.xyrth.fishies.client.decor.RiverDecorations;
 import com.xyrth.fishies.client.gui.FightHud;
 import com.xyrth.fishies.client.gui.GuiFishingLog;
@@ -392,6 +393,9 @@ public class ClientProxy extends CommonProxy {
 
         // "Fishing Bait" line on bait items
         MinecraftForge.EVENT_BUS.register(new BaitTooltip());
+
+        // Polarized Sunglasses: lava fish glow through the lava while they're worn
+        MinecraftForge.EVENT_BUS.register(new SunglassesGlow());
 
         // Server Biggest / Smallest announcement: drawn over the game (Forge bus), its fish animated each tick (FML bus)
         ServerBestNotice notice = new ServerBestNotice();
