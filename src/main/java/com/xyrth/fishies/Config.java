@@ -105,8 +105,16 @@ public class Config {
      * Lakes: how many Fishies lake creatures can exist around each player (same scale as vanilla's caps: squid 5,
      * animals 10).
      */
-    public static int lakeSpawnCap = 20;
-    public static int caveSpawnCap = 8;
+    /** Lakes: fish kept in each lake chunk near players (see LakeCaveStocker). */
+    public static int lakeFishPerChunk = 6;
+    /** Small ponds (under 40 surface blocks): at most this many fish per chunk. */
+    public static int pondFishPerChunk = 2;
+    /** Lakes: the stocker stops adding fish while this many lake creatures are loaded in a world. */
+    public static int lakeFishLimit = 150;
+    /** Cave pools: fish kept in each chunk with cave water near players. */
+    public static int caveFishPerChunk = 4;
+    /** Caves: the stocker stops adding fish while this many cave creatures are loaded in a world. */
+    public static int caveFishLimit = 80;
     /** Lava: how many lava creatures to keep in each lava chunk near players (like riverFishPerChunk). */
     public static int lavaFishPerChunk = 4;
     /** Lava: the lava spawner stops adding fish while this many lava creatures are loaded in a world. */
@@ -278,21 +286,48 @@ public class Config {
             0,
             10000,
             "Rivers: stop adding river fish while this many are loaded in a world (a safety limit for busy servers).");
-        lakeSpawnCap = configuration.getInt(
-            "lakeSpawnCap",
+        // Lakes and caves used Minecraft's random spawner with these caps; they're stocked now, so drop the old keys.
+        configuration.getCategory(CATEGORY_SPAWNING)
+            .remove("lakeSpawnCap");
+        configuration.getCategory(CATEGORY_SPAWNING)
+            .remove("caveSpawnCap");
+        lakeFishPerChunk = configuration.getInt(
+            "lakeFishPerChunk",
             CATEGORY_SPAWNING,
-            lakeSpawnCap,
+            lakeFishPerChunk,
             0,
-            100,
-            "How many Fishies lake and pond creatures can exist around each player.");
-        caveSpawnCap = configuration.getInt(
-            "caveSpawnCap",
+            32,
+            "Lakes: how many Fishies creatures to keep in each lake chunk (16x16) near players. 0 turns lake spawning off.");
+        pondFishPerChunk = configuration.getInt(
+            "pondFishPerChunk",
             CATEGORY_SPAWNING,
-            caveSpawnCap,
+            pondFishPerChunk,
             0,
-            100,
-            "How many Fishies cave creatures can exist around each player. Cave water is a pool of at least 20 water "
-                + "blocks with no sky light at its surface (about 15 blocks from any opening).");
+            32,
+            "Ponds (lakes with under 40 surface blocks): at most this many Fishies creatures per chunk.");
+        lakeFishLimit = configuration.getInt(
+            "lakeFishLimit",
+            CATEGORY_SPAWNING,
+            lakeFishLimit,
+            0,
+            10000,
+            "Lakes: stop adding lake fish while this many are loaded in a world (a safety limit for busy servers).");
+        caveFishPerChunk = configuration.getInt(
+            "caveFishPerChunk",
+            CATEGORY_SPAWNING,
+            caveFishPerChunk,
+            0,
+            32,
+            "Caves: how many Fishies creatures to keep in each chunk with cave water near players (within 32 blocks above "
+                + "or below them). Cave water is a pool of at least 20 water blocks with no sky light at its surface "
+                + "(about 15 blocks from any opening). 0 turns cave spawning off.");
+        caveFishLimit = configuration.getInt(
+            "caveFishLimit",
+            CATEGORY_SPAWNING,
+            caveFishLimit,
+            0,
+            10000,
+            "Caves: stop adding cave fish while this many are loaded in a world (a safety limit for busy servers).");
         lavaFishPerChunk = configuration.getInt(
             "lavaFishPerChunk",
             CATEGORY_SPAWNING,

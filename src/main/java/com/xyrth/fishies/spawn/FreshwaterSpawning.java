@@ -3,18 +3,12 @@ package com.xyrth.fishies.spawn;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
-import net.minecraftforge.common.util.EnumHelper;
-import net.minecraftforge.event.world.WorldEvent;
-
-import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
@@ -94,10 +88,10 @@ import com.xyrth.fishies.entity.EntityYellowPerch;
  * {@link #getRiverSpawns} to pick species.
  *
  * <p>
- * <b>Lakes</b> (open-sky water in other land biomes, see {@link FreshwaterHabitat}) use Minecraft's normal random
- * spawning, in Fishies' own {@link #LAKE} category with its own cap. Vanilla biomes only keep spawn lists for the four
- * vanilla categories, so the lake list is built on the spot from Forge's biome dictionary, which covers biomes from
- * other mods as well. By climate (small ponds only get the fish marked "pond"):
+ * <b>Lakes</b> (open-sky water in other land biomes, see {@link FreshwaterHabitat}) and <b>cave pools</b> are kept
+ * stocked the same way by {@link LakeCaveStocker}, using {@link #getLakeSpawns} and {@link #getCaveSpawns}. Lake species
+ * come from Forge's biome dictionary, which covers biomes from other mods as well. By climate (small ponds only get the
+ * fish marked "pond"):
  * <ul>
  * <li>Cold: yellow perch (pond), signal crayfish (pond), walleye, northern pike, trout, lake trout, lake whitefish,
  * burbot, rainbow smelt; the rare Arctic char (about 1 in 20 spawns, not in ponds)</li>
@@ -115,28 +109,13 @@ import com.xyrth.fishies.entity.EntityYellowPerch;
  */
 public class FreshwaterSpawning {
 
-    public static EnumCreatureType LAKE;
-    /** Cave pools (see FreshwaterHabitat.isCaveWater), with their own cap. */
-    public static EnumCreatureType CAVE;
-
     /** About 1 in this many spawns in a deep jungle lake is an arapaima. Fixed on purpose: not in the config. */
     private static final int ARAPAIMA_ONE_IN = 20;
     /** The arapaima needs water at least this deep. */
     private static final int ARAPAIMA_MIN_DEPTH = 3;
 
-    public static void createSpawnCategories() {
-        // Same settings as vanilla's water creatures (peaceful, spawns all the time, in water), with its own cap.
-        // The class argument isn't used for counting: each creature decides whether it counts from the habitat it
-        // spawned in (see FreshwaterHabitat.countsAs).
-        LAKE = EnumHelper
-            .addCreatureType("FISHIES_LAKE", IFreshwaterLife.class, Config.lakeSpawnCap, Material.water, true, false);
-        CAVE = EnumHelper
-            .addCreatureType("FISHIES_CAVE", IFreshwaterLife.class, Config.caveSpawnCap, Material.water, true, false);
-        // Nether lava and blood pools aren't here: NetherStocker keeps them stocked instead.
-    }
-
     /**
-     * Whether Fishies' own stockers (rivers, lava and blood pools) may spawn in this world: the same switches as Minecraft's spawner,
+     * Whether Fishies' own stockers (rivers, lakes, caves, lava and blood pools) may spawn in this world: the same switches as Minecraft's spawner,
      * the doMobSpawning game rule and the server's animal spawning setting (spawn-animals), since Fishies creatures
      * count as peaceful animals.
      */
@@ -147,15 +126,6 @@ public class FreshwaterSpawning {
         }
         MinecraftServer server = MinecraftServer.getServer();
         return server == null || server.getCanSpawnAnimals();
-    }
-
-    @SubscribeEvent
-    public void onPotentialSpawns(WorldEvent.PotentialSpawns event) {
-        if (event.type != null && event.type == LAKE) {
-            addLakeSpawns(event);
-        } else if (event.type != null && event.type == CAVE) {
-            addCaveSpawns(event);
-        }
     }
 
     // ---------------------------------------------------------------- rivers
@@ -296,11 +266,8 @@ public class FreshwaterSpawning {
      * {@link FreshwaterHabitat#isCaveWater}). Blind cavefish (schools of 3-6), cave crayfish, Ozark cavefish and
      * glowfin; the rare blind cave eel and cave octopus (about 1 in 20 each) and the legendary olm (about 1 in 100).
      */
-    private static void addCaveSpawns(WorldEvent.PotentialSpawns event) {
-        if (!FreshwaterHabitat.isCaveWater(event.world, event.x, event.y, event.z)) {
-            return;
-        }
-        List<BiomeGenBase.SpawnListEntry> list = event.list;
+    public static List<BiomeGenBase.SpawnListEntry> getCaveSpawns() {
+        List<BiomeGenBase.SpawnListEntry> list = new ArrayList<BiomeGenBase.SpawnListEntry>();
         add(list, EntityBlindCavefish.class, Config.blindCavefishWeight, 3, 6);
         add(list, EntityCaveCrayfish.class, Config.caveCrayfishWeight, 1, 3);
         add(list, EntityOzarkCavefish.class, Config.ozarkCavefishWeight, 1, 2);
@@ -310,6 +277,7 @@ public class FreshwaterSpawning {
         add(list, EntityBlindCaveEel.class, rare, 1, 1);
         add(list, EntityCaveOctopus.class, rare, 1, 1);
         add(list, EntityOlm.class, olm, 1, 1);
+        return list;
     }
 
     // ---------------------------------------------------------------- lava and blood
@@ -354,13 +322,12 @@ public class FreshwaterSpawning {
 
     // ---------------------------------------------------------------- lakes
 
-    private static void addLakeSpawns(WorldEvent.PotentialSpawns event) {
-        FreshwaterHabitat.Lake lake = FreshwaterHabitat.surveyLake(event.world, event.x, event.y, event.z);
-        if (lake == null) {
-            return;
-        }
-
-        List<BiomeGenBase.SpawnListEntry> list = event.list;
+    /**
+     * The species for this lake (from {@link FreshwaterHabitat#surveyLake}), with their weights and group sizes. See
+     * the class description for what lives where.
+     */
+    public static List<BiomeGenBase.SpawnListEntry> getLakeSpawns(FreshwaterHabitat.Lake lake) {
+        List<BiomeGenBase.SpawnListEntry> list = new ArrayList<BiomeGenBase.SpawnListEntry>();
         switch (lake.climate) {
             case COLD:
                 add(list, EntityYellowPerch.class, Config.yellowPerchWeight, 2, 4);
@@ -437,6 +404,7 @@ public class FreshwaterSpawning {
                 }
                 break;
         }
+        return list;
     }
 
     private static void add(List<BiomeGenBase.SpawnListEntry> list, Class<? extends EntityLiving> entityClass,

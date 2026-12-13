@@ -4,7 +4,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
@@ -174,14 +173,23 @@ public final class FreshwaterHabitat {
         return new Lake(climate, jungle, surfaceWater < POND_MAX_SURFACE, depth);
     }
 
-    /** How far from a river to look at the land around it, to decide the river's climate. */
-    private static final int RIVER_CLIMATE_DISTANCE = 24;
+    /** How far out from a river to sample the land around it (blocks), to decide the river's climate. */
+    private static final int[] RIVER_CLIMATE_DISTANCES = { 16, 32, 48 };
+    /** Average land temperature below this: a cold river (taiga is 0.25, mega taiga 0.3, snowy biomes 0 or less). */
+    private static final float COLD_RIVER_BELOW = 0.35F;
+    /** Average land temperature from this up: a warm river (jungle is 0.95, savanna 1.2). */
+    private static final float WARM_RIVER_FROM = 0.9F;
 
     /**
-     * Climate of the river at this spot. Vanilla rivers are all just "River", so this looks at the land around the
-     * river (8 directions, {@link #RIVER_CLIMATE_DISTANCE} blocks out) and goes by the most common land climate: a river
-     * through jungle or savanna is warm, through taiga or snow is cold. Snowy rivers are always cold, swamps always warm,
-     * and rivers from biome mods that are already tagged hot or cold use that.
+     * Climate of the river at this spot. Vanilla rivers are all just "River", so this samples the land around the river
+     * (8 directions at {@link #RIVER_CLIMATE_DISTANCES}, skipping river, ocean and beach) and goes by the land's average
+     * biome temperature: a river through jungle or savanna is warm, through taiga or snow is cold, anything else
+     * temperate. Snowy rivers are always cold, swamps always warm, and rivers from biome mods that are already tagged hot
+     * or cold use that.
+     *
+     * <p>
+     * (It used to take a majority vote of 8 spots 24 blocks out by biome tag, and fell back to temperate on any tie or
+     * when those spots landed in the river itself, which happens easily on wide rivers.)
      */
     public static Climate getRiverClimate(World world, int x, int z) {
         BiomeGenBase here = world.getBiomeGenForCoords(x, z);
@@ -194,33 +202,27 @@ public final class FreshwaterHabitat {
             }
         }
 
-        int cold = 0;
-        int warm = 0;
-        int temperate = 0;
-        int d = RIVER_CLIMATE_DISTANCE;
-        int[][] offsets = { { d, 0 }, { -d, 0 }, { 0, d }, { 0, -d }, { d, d }, { d, -d }, { -d, d }, { -d, -d } };
-        for (int[] offset : offsets) {
-            BiomeGenBase biome = world.getBiomeGenForCoords(x + offset[0], z + offset[1]);
-            if (biome == null || isRiverBiome(biome)) {
-                continue;
-            }
-            Climate climate = getLakeClimate(biome);
-            if (climate == Climate.COLD) {
-                ++cold;
-            } else if (climate == Climate.WARM) {
-                ++warm;
-            } else if (climate == Climate.TEMPERATE) {
-                ++temperate;
+        float sum = 0.0F;
+        int samples = 0;
+        int[][] directions = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } };
+        for (int d : RIVER_CLIMATE_DISTANCES) {
+            for (int[] dir : directions) {
+                BiomeGenBase biome = world.getBiomeGenForCoords(x + dir[0] * d, z + dir[1] * d);
+                if (biome == null || isRiverBiome(biome) || is(biome, Type.OCEAN) || is(biome, Type.BEACH)) {
+                    continue;
+                }
+                sum += biome.temperature;
+                ++samples;
             }
         }
-
-        if (cold > warm && cold > temperate) {
+        if (samples == 0) {
+            return Climate.TEMPERATE;
+        }
+        float average = sum / samples;
+        if (average < COLD_RIVER_BELOW) {
             return Climate.COLD;
         }
-        if (warm > cold && warm > temperate) {
-            return Climate.WARM;
-        }
-        return Climate.TEMPERATE;
+        return average >= WARM_RIVER_FROM ? Climate.WARM : Climate.TEMPERATE;
     }
 
     /**
@@ -426,20 +428,6 @@ public final class FreshwaterHabitat {
             MathHelper.floor_double(entity.posX),
             MathHelper.floor_double(entity.posY),
             MathHelper.floor_double(entity.posZ));
-    }
-
-    /**
-     * Whether a creature with this habitat counts against the given spawn category's cap. Lake creatures count against
-     * the lake cap and cave creatures against the cave cap; river creatures are managed by RiverTopUpSpawner instead.
-     */
-    public static boolean countsAs(EnumCreatureType type, byte habitat) {
-        return type != null && (type == FreshwaterSpawning.LAKE && habitat == LAKE
-            || type == FreshwaterSpawning.CAVE && habitat == CAVE);
-    }
-
-    /** Whether this is one of Fishies' own spawn categories. */
-    public static boolean isFishiesCategory(EnumCreatureType type) {
-        return type != null && (type == FreshwaterSpawning.LAKE || type == FreshwaterSpawning.CAVE);
     }
 
     // ---------------------------------------------------------------- helpers

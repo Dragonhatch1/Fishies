@@ -34,8 +34,8 @@ import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageCatch;
 import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
-import com.xyrth.fishies.spawn.FreshwaterSpawning;
 import com.xyrth.fishies.spawn.NetherStocker;
+import com.xyrth.fishies.spawn.LakeCaveStocker;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
 import com.xyrth.fishies.tackle.TackleRecipes;
 import com.xyrth.fishies.tourney.TourneyManager;
@@ -108,11 +108,16 @@ public class CommonProxy {
         BaublesCompat.assignHeadSlot();
         MinecraftForge.EVENT_BUS.register(new WormDrops());
 
-        FreshwaterSpawning.createSpawnCategories();
-        MinecraftForge.EVENT_BUS.register(new FreshwaterSpawning());
+        // Stocking: rivers, lakes, caves (and the Nether, below) are each kept topped up near players.
         FMLCommonHandler.instance()
             .bus()
             .register(new RiverTopUpSpawner());
+        FMLCommonHandler.instance()
+            .bus()
+            .register(LakeCaveStocker.LAKE);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(LakeCaveStocker.CAVE);
         // Fishing Tourneys: ending on time, login sync, and players' requests (FML bus)
         FMLCommonHandler.instance()
             .bus()

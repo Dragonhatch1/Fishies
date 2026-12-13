@@ -2,7 +2,6 @@ package com.xyrth.fishies.entity;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCreature;
-import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.item.EntityItem;
@@ -627,15 +626,6 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     @Override
     public byte getHabitat() {
         return this.habitat;
-    }
-
-    /** Only counts against the lake cap, and only if it spawned in a lake. */
-    @Override
-    public boolean isCreatureType(EnumCreatureType type, boolean forSpawnCount) {
-        if (FreshwaterHabitat.isFishiesCategory(type)) {
-            return FreshwaterHabitat.countsAs(type, this.habitat);
-        }
-        return super.isCreatureType(type, forSpawnCount);
     }
 
     @Override
