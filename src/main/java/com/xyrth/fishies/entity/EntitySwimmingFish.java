@@ -733,6 +733,14 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
         }
     }
 
+    /**
+     * True while it lies dormant (a buried Motoro Ray): it won't flee, wander or seek cover until something wakes it.
+     * Bait still works.
+     */
+    public boolean isDormant() {
+        return false;
+    }
+
     public boolean hasSwimTarget() {
         return this.hasSwimTarget;
     }

@@ -38,6 +38,7 @@ public class AIFishSeekCover extends EntityAIBase {
         if (style == EntitySwimmingFish.COVER_NONE || now < this.nextTry
             || !this.fish.isInWater()
             || this.fish.hasSwimTarget()
+            || this.fish.isDormant()
             || !Cover.isDay(this.fish.worldObj)) {
             return false;
         }

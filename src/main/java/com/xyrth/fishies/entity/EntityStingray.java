@@ -3,6 +3,8 @@ package com.xyrth.fishies.entity;
 import java.util.List;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.MathHelper;
@@ -25,10 +27,16 @@ public abstract class EntityStingray extends EntitySwimmingFish {
     /** A rest lasts this long, plus up to REST_EXTRA more (ticks): 30 to 90 seconds. */
     private static final int REST_MIN = 600;
     private static final int REST_EXTRA = 1200;
+    /** A resting ray that buries itself counts as buried after this many ticks (when it has sunk into the sand). */
+    private static final int BURY_TICKS = 50;
 
     private int stingCooldown;
     /** Server: ticks left lying still. */
     private int restTimer;
+    /** Server: ticks it has been resting this time. */
+    private int restedFor;
+    /** Server: buried and staying that way (see staysBuried). */
+    private boolean buried;
     /** Client: ticks it has lain still. */
     private int restTicks;
     private int prevRestTicks;
@@ -45,6 +53,19 @@ public abstract class EntityStingray extends EntitySwimmingFish {
 
     /** Whether it settles half into the sand when it lies still. */
     public abstract boolean buriesItself();
+
+    /**
+     * Once fully buried, it stays buried (no time limit) until a player steps on it or comes within 1 block, it's
+     * hurt, a bait reaches it, or its water goes. False: it gets up again after its 30-90 second rest.
+     */
+    public boolean staysBuried() {
+        return false;
+    }
+
+    @Override
+    public boolean isDormant() {
+        return this.buried;
+    }
 
     /** How often it wanders off while awake (see {@link EntitySwimmingFish#getWanderChance()}). */
     protected abstract int getAwakeWanderChance();
@@ -100,6 +121,8 @@ public abstract class EntityStingray extends EntitySwimmingFish {
      */
     private void updateRest() {
         if (!isResting()) {
+            this.buried = false;
+            this.restedFor = 0;
             if (this.isEntityAlive() && this.isInWater() && !this.hasSwimTarget() && this.getBaitHook() == null
                 && this.rand.nextInt(REST_CHANCE) == 0) {
                 this.restTimer = REST_MIN + this.rand.nextInt(REST_EXTRA);
@@ -107,9 +130,21 @@ public abstract class EntityStingray extends EntitySwimmingFish {
             }
             return;
         }
-        if (--this.restTimer <= 0 || this.hasSwimTarget() || this.getBaitHook() != null || this.hurtTime > 0
-            || !this.isInWater()) {
+        ++this.restedFor;
+        if (!this.buried && staysBuried() && buriesItself() && this.restedFor >= BURY_TICKS) {
+            this.buried = true;
+        }
+        boolean wake;
+        if (this.buried) {
+            // Only a player right by it (or on it), being hurt, a bait, or losing its water gets it up.
+            wake = playerWithin(1.0D) || this.getBaitHook() != null || this.hurtTime > 0 || !this.isInWater();
+        } else {
+            wake = --this.restTimer <= 0 || this.hasSwimTarget() || this.getBaitHook() != null || this.hurtTime > 0
+                || !this.isInWater();
+        }
+        if (wake) {
             this.restTimer = 0;
+            this.buried = false;
             setResting(false);
             return;
         }
@@ -123,6 +158,29 @@ public abstract class EntityStingray extends EntitySwimmingFish {
             this.motionY = Math.max(this.motionY - 0.01D, -0.08D);
         } else {
             this.motionY = Math.min(this.motionY, 0.0D);
+        }
+    }
+
+    /** A player within this many blocks of its body (standing on it counts). */
+    private boolean playerWithin(double blocks) {
+        return !this.worldObj.getEntitiesWithinAABB(EntityPlayer.class, this.boundingBox.expand(blocks, blocks, blocks))
+            .isEmpty();
+    }
+
+    /** A buried ray is still buried after the chunk reloads. */
+    @Override
+    public void writeEntityToNBT(NBTTagCompound tag) {
+        super.writeEntityToNBT(tag);
+        tag.setBoolean("Buried", this.buried);
+    }
+
+    @Override
+    public void readEntityFromNBT(NBTTagCompound tag) {
+        super.readEntityFromNBT(tag);
+        if (tag.getBoolean("Buried")) {
+            this.buried = true;
+            this.restedFor = BURY_TICKS;
+            setResting(true);
         }
     }
 

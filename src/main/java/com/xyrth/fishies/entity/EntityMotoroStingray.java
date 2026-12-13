@@ -4,7 +4,8 @@ import net.minecraft.world.World;
 
 /**
  * Ocellate river stingray (motoro): a brown, orange-spotted stingray of warm rivers and lakes. It lies half-buried on
- * the bottom, and anything that steps or swims onto it gets stung: Poison I for 4 seconds. Takes worms and shrimp.
+ * the bottom (once buried, it stays put until a player comes within a block), and anything that steps or swims onto it
+ * gets stung: Poison I for 4 seconds. Takes worms and shrimp.
  */
 public class EntityMotoroStingray extends EntityStingray {
 
@@ -25,6 +26,12 @@ public class EntityMotoroStingray extends EntityStingray {
 
     @Override
     public boolean buriesItself() {
+        return true;
+    }
+
+    /** Once buried it stays buried until a player comes within 1 block (or it's hurt, or a bait reaches it). */
+    @Override
+    public boolean staysBuried() {
         return true;
     }
 

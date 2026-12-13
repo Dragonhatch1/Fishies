@@ -28,7 +28,7 @@ public class AIFishFlee extends EntityAIBase {
 
     @Override
     public boolean shouldExecute() {
-        if (!this.fish.isInWater()) {
+        if (!this.fish.isInWater() || this.fish.isDormant()) {
             return false;
         }
         this.threat = findThreat();
