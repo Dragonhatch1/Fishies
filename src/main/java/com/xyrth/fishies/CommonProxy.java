@@ -38,6 +38,7 @@ import com.xyrth.fishies.spawn.FreshwaterSpawning;
 import com.xyrth.fishies.spawn.NetherStocker;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
 import com.xyrth.fishies.tackle.TackleRecipes;
+import com.xyrth.fishies.tourney.TourneyManager;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
@@ -112,6 +113,10 @@ public class CommonProxy {
         FMLCommonHandler.instance()
             .bus()
             .register(new RiverTopUpSpawner());
+        // Fishing Tourneys: ending on time, login sync, and players' requests (FML bus)
+        FMLCommonHandler.instance()
+            .bus()
+            .register(new TourneyManager());
         FMLCommonHandler.instance()
             .bus()
             .register(NetherStocker.LAVA);
@@ -198,4 +203,13 @@ public class CommonProxy {
 
     /** Client only (see ClientProxy): someone set a new Server Biggest or Server Smallest. */
     public void receiveServerBest(MessageServerBest message) {}
+
+    /** Client only (see ClientProxy): this player's view of the Fishing Tourneys. */
+    public void receiveTourneys(NBTTagCompound data) {}
+
+    /** Client only (see ClientProxy): open the Start a Fishing Tourney window. */
+    public void openTourneyStart() {}
+
+    /** Client only (see ClientProxy): open the Stop a Tourney window. */
+    public void openTourneyStop() {}
 }

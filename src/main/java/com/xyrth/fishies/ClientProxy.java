@@ -16,6 +16,7 @@ import cpw.mods.fml.client.event.ConfigChangedEvent;
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.InputEvent;
@@ -26,35 +27,35 @@ import com.xyrth.fishies.client.decor.RiverDecorations;
 import com.xyrth.fishies.client.gui.FightHud;
 import com.xyrth.fishies.client.gui.GuiFishingLog;
 import com.xyrth.fishies.client.gui.GuiTacklebox;
+import com.xyrth.fishies.client.gui.GuiTourneyStart;
 import com.xyrth.fishies.client.gui.ServerBestNotice;
+import com.xyrth.fishies.client.gui.TourneyHud;
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.client.log.ClientServerRecords;
 import com.xyrth.fishies.client.model.ModelAlligatorGar;
 import com.xyrth.fishies.client.model.ModelArapaima;
+import com.xyrth.fishies.client.model.ModelBlazeEel;
 import com.xyrth.fishies.client.model.ModelBlindCavefish;
 import com.xyrth.fishies.client.model.ModelBullShark;
 import com.xyrth.fishies.client.model.ModelCarp;
 import com.xyrth.fishies.client.model.ModelCatfish;
 import com.xyrth.fishies.client.model.ModelCaveCrayfish;
 import com.xyrth.fishies.client.model.ModelCaveEel;
+import com.xyrth.fishies.client.model.ModelCinderCarp;
+import com.xyrth.fishies.client.model.ModelClotfish;
 import com.xyrth.fishies.client.model.ModelCrawfish;
+import com.xyrth.fishies.client.model.ModelGhastGar;
 import com.xyrth.fishies.client.model.ModelGiantRiverPrawn;
 import com.xyrth.fishies.client.model.ModelGlassShrimp;
 import com.xyrth.fishies.client.model.ModelGlowfin;
+import com.xyrth.fishies.client.model.ModelHeartfish;
+import com.xyrth.fishies.client.model.ModelLeechLamprey;
+import com.xyrth.fishies.client.model.ModelMagmaMinnow;
 import com.xyrth.fishies.client.model.ModelMittenCrab;
+import com.xyrth.fishies.client.model.ModelMoltenLeviathan;
+import com.xyrth.fishies.client.model.ModelObsidianRay;
 import com.xyrth.fishies.client.model.ModelOctopus;
 import com.xyrth.fishies.client.model.ModelOlm;
-import com.xyrth.fishies.client.model.ModelMagmaMinnow;
-import com.xyrth.fishies.client.model.ModelCinderCarp;
-import com.xyrth.fishies.client.model.ModelBlazeEel;
-import com.xyrth.fishies.client.model.ModelObsidianRay;
-import com.xyrth.fishies.client.model.ModelGhastGar;
-import com.xyrth.fishies.client.model.ModelMoltenLeviathan;
-import com.xyrth.fishies.client.model.ModelLeechLamprey;
-import com.xyrth.fishies.client.model.ModelClotfish;
-import com.xyrth.fishies.client.model.ModelVeinWorm;
-import com.xyrth.fishies.client.model.ModelHeartfish;
-import com.xyrth.fishies.client.model.ModelVisceralAngler;
 import com.xyrth.fishies.client.model.ModelOzarkCavefish;
 import com.xyrth.fishies.client.model.ModelPanfish;
 import com.xyrth.fishies.client.model.ModelPike;
@@ -64,6 +65,8 @@ import com.xyrth.fishies.client.model.ModelRiverFish;
 import com.xyrth.fishies.client.model.ModelSawfish;
 import com.xyrth.fishies.client.model.ModelSturgeon;
 import com.xyrth.fishies.client.model.ModelTadpoleShrimp;
+import com.xyrth.fishies.client.model.ModelVeinWorm;
+import com.xyrth.fishies.client.model.ModelVisceralAngler;
 import com.xyrth.fishies.client.render.RenderCrawfish;
 import com.xyrth.fishies.client.render.RenderCrustacean;
 import com.xyrth.fishies.client.render.RenderJellyfish;
@@ -71,6 +74,8 @@ import com.xyrth.fishies.client.render.RenderStingray;
 import com.xyrth.fishies.client.render.RenderSwimmingFish;
 import com.xyrth.fishies.client.render.RenderWaterSpit;
 import com.xyrth.fishies.client.sound.BlueCrawfishSounds;
+import com.xyrth.fishies.client.tourney.ClientTourneys;
+import com.xyrth.fishies.compat.NEICompat;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
@@ -81,6 +86,7 @@ import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBarbel;
 import com.xyrth.fishies.entity.EntityBlackCrappie;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
+import com.xyrth.fishies.entity.EntityBlazeEel;
 import com.xyrth.fishies.entity.EntityBlindCaveEel;
 import com.xyrth.fishies.entity.EntityBlindCavefish;
 import com.xyrth.fishies.entity.EntityBluegill;
@@ -93,35 +99,32 @@ import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCaveCrayfish;
 import com.xyrth.fishies.entity.EntityCaveOctopus;
 import com.xyrth.fishies.entity.EntityChub;
+import com.xyrth.fishies.entity.EntityCinderCarp;
+import com.xyrth.fishies.entity.EntityClotfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
+import com.xyrth.fishies.entity.EntityGhastGar;
 import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityGlowfin;
+import com.xyrth.fishies.entity.EntityHeartfish;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLakeTrout;
 import com.xyrth.fishies.entity.EntityLakeWhitefish;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
+import com.xyrth.fishies.entity.EntityLeechLamprey;
+import com.xyrth.fishies.entity.EntityMagmaMinnow;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
+import com.xyrth.fishies.entity.EntityMoltenLeviathan;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
-import com.xyrth.fishies.entity.EntityOlm;
-import com.xyrth.fishies.entity.EntityMagmaMinnow;
-import com.xyrth.fishies.entity.EntityCinderCarp;
-import com.xyrth.fishies.entity.EntityBlazeEel;
 import com.xyrth.fishies.entity.EntityObsidianRay;
-import com.xyrth.fishies.entity.EntityGhastGar;
-import com.xyrth.fishies.entity.EntityMoltenLeviathan;
-import com.xyrth.fishies.entity.EntityLeechLamprey;
-import com.xyrth.fishies.entity.EntityClotfish;
-import com.xyrth.fishies.entity.EntityVeinWorm;
-import com.xyrth.fishies.entity.EntityHeartfish;
-import com.xyrth.fishies.entity.EntityVisceralAngler;
+import com.xyrth.fishies.entity.EntityOlm;
 import com.xyrth.fishies.entity.EntityOzarkCavefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
@@ -136,6 +139,8 @@ import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTaimen;
 import com.xyrth.fishies.entity.EntityTench;
 import com.xyrth.fishies.entity.EntityTrout;
+import com.xyrth.fishies.entity.EntityVeinWorm;
+import com.xyrth.fishies.entity.EntityVisceralAngler;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityWaterSpit;
 import com.xyrth.fishies.entity.EntityWelsCatfish;
@@ -397,6 +402,13 @@ public class ClientProxy extends CommonProxy {
         // Polarized Sunglasses: lava fish glow through the lava while they're worn
         MinecraftForge.EVENT_BUS.register(new SunglassesGlow());
 
+        // Fishing Tourneys: the standings box while you're in one
+        MinecraftForge.EVENT_BUS.register(new TourneyHud());
+        // With NEI: drag items from its panel onto the Start a Fishing Tourney window's slots
+        if (Loader.isModLoaded("NotEnoughItems")) {
+            NEICompat.register();
+        }
+
         // Server Biggest / Smallest announcement: drawn over the game (Forge bus), its fish animated each tick (FML bus)
         ServerBestNotice notice = new ServerBestNotice();
         MinecraftForge.EVENT_BUS.register(notice);
@@ -453,6 +465,50 @@ public class ClientProxy extends CommonProxy {
             return new GuiTacklebox(player.inventory, new InventoryTacklebox(player, x));
         }
         return null;
+    }
+
+    /** This player's view of the Fishing Tourneys arrived. */
+    @Override
+    public void receiveTourneys(final NBTTagCompound data) {
+        Minecraft.getMinecraft()
+            .func_152344_a(new Runnable() {
+
+                @Override
+                public void run() {
+                    ClientTourneys.read(data);
+                }
+            });
+    }
+
+    /** /fishies tourney start: open the Start a Fishing Tourney window. */
+    @Override
+    public void openTourneyStart() {
+        Minecraft.getMinecraft()
+            .func_152344_a(new Runnable() {
+
+                @Override
+                public void run() {
+                    Minecraft mc = Minecraft.getMinecraft();
+                    if (mc.thePlayer != null) {
+                        mc.displayGuiScreen(new GuiTourneyStart(mc.thePlayer));
+                    }
+                }
+            });
+    }
+
+    @Override
+    public void openTourneyStop() {
+        Minecraft.getMinecraft()
+            .func_152344_a(new Runnable() {
+
+                @Override
+                public void run() {
+                    Minecraft mc = Minecraft.getMinecraft();
+                    if (mc.thePlayer != null) {
+                        mc.displayGuiScreen(GuiFishingLog.stopWindow());
+                    }
+                }
+            });
     }
 
     /** The server's records arrived (on login, or someone set a new one). */

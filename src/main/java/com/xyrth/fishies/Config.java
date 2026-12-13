@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
+import net.minecraftforge.common.config.ConfigCategory;
 
 /** Settings from config/fishies.cfg. */
 public class Config {
@@ -13,6 +15,8 @@ public class Config {
     private static final String CATEGORY_FISHING = "fishing";
     private static final String CATEGORY_LOG = "fishinglog";
     public static final String CATEGORY_DECORATIONS = "decorations";
+    /** Client screen overlays: the Tourney Tracker (on/off, size, where). */
+    public static final String CATEGORY_HUD = "hud";
 
     /** The loaded config file, kept so the in-game Mod Options screen can edit it. */
     public static Configuration configuration;
@@ -118,6 +122,15 @@ public class Config {
     public static int sunglassesRange = 24;
     /** Client: the faint amber tint and corner icon while the sunglasses are worn. */
     public static boolean sunglassesOverlay = true;
+    /** Client: the standings box at the top right while you're in a Fishing Tourney. */
+    public static boolean tourneyHud = true;
+    /** Tourney Tracker size, percent (50-200). */
+    public static int tourneyHudScale = 100;
+    /**
+     * Tourney Tracker position, as a fraction of the room left on screen (0 = left/top edge, 1 = right/bottom edge), so
+     * it stays in the same place when the window or GUI scale changes. Set by dragging it (Mod Options > hud).
+     */
+    public static double tourneyHudX = 1.0D, tourneyHudY = 0.0D;
     /** Biomes O' Plenty's blood block (the Blood Pools fish live in it). */
     public static String bloodFluidBlock = "BiomesOPlenty:hell_blood";
     /** Obsidian rays now and then cool the lava source under them into obsidian. */
@@ -339,6 +352,34 @@ public class Config {
             sunglassesOverlay,
             "Client: while wearing the Polarized Sunglasses, tint the screen faintly amber and show them in the top "
                 + "right corner.");
+        // tourneyHud used to live under "fishing": carry its value over to "hud" once.
+        ConfigCategory oldFishing = configuration.getCategory(CATEGORY_FISHING);
+        if (oldFishing.containsKey("tourneyHud")) {
+            tourneyHud = oldFishing.get("tourneyHud")
+                .getBoolean(tourneyHud);
+            oldFishing.remove("tourneyHud");
+        }
+        configuration.setCategoryComment(
+            CATEGORY_HUD,
+            "Client: things drawn over your game screen. Move the Tourney Tracker by dragging it: Mod Options > Fishies > "
+                + "hud > Move Tourney Tracker.");
+        tourneyHud = configuration.getBoolean(
+            "tourneyHud",
+            CATEGORY_HUD,
+            tourneyHud,
+            "Client: while you're in a Fishing Tourney, show the Tourney Tracker (its standings) on screen.");
+        tourneyHudScale = configuration.getInt(
+            "tourneyHudScale",
+            CATEGORY_HUD,
+            tourneyHudScale,
+            50,
+            200,
+            "Client: Tourney Tracker size, in percent.");
+        tourneyHudX = hudFraction("tourneyHudX", tourneyHudX, "left (0) to right (1)");
+        tourneyHudY = hudFraction("tourneyHudY", tourneyHudY, "top (0) to bottom (1)");
+        configuration.setCategoryPropertyOrder(
+            CATEGORY_HUD,
+            new ArrayList<String>(java.util.Arrays.asList("tourneyHud", "tourneyHudScale", "tourneyHudX", "tourneyHudY")));
         bloodFluidBlock = configuration.getString(
             "bloodFluidBlock",
             CATEGORY_SPAWNING,
@@ -527,6 +568,29 @@ public class Config {
         if (configuration.hasChanged()) {
             configuration.save();
         }
+    }
+
+    private static double hudFraction(String key, double value, String what) {
+        Property p = configuration.get(
+            CATEGORY_HUD,
+            key,
+            value,
+            "Client: Tourney Tracker position, " + what + ". Easier to set by dragging it in Mod Options.",
+            0.0D,
+            1.0D);
+        return Math.max(0.0D, Math.min(1.0D, p.getDouble(value)));
+    }
+
+    /** Saves a new Tourney Tracker position and size (from the drag screen). */
+    public static void saveTourneyHud(double x, double y, int scale) {
+        configuration.get(CATEGORY_HUD, "tourneyHudX", 1.0D)
+            .set(Math.max(0.0D, Math.min(1.0D, x)));
+        configuration.get(CATEGORY_HUD, "tourneyHudY", 0.0D)
+            .set(Math.max(0.0D, Math.min(1.0D, y)));
+        configuration.get(CATEGORY_HUD, "tourneyHudScale", 100)
+            .set(Math.max(50, Math.min(200, scale)));
+        configuration.save();
+        load();
     }
 
     private static int weight(Configuration configuration, String key, int defaultValue, String name) {

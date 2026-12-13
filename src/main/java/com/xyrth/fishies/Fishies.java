@@ -3,11 +3,14 @@ package com.xyrth.fishies;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.xyrth.fishies.tourney.CommandFishies;
+
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartingEvent;
 
 /** Fishies: more life in rivers and swamps. Salmon, trout, catfish and crawfish. */
 @Mod(
@@ -41,5 +44,11 @@ public class Fishies {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         proxy.postInit(event);
+    }
+
+    /** /fishies tourney start|stop (operators: start, end or cancel Fishing Tourneys). */
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new CommandFishies());
     }
 }

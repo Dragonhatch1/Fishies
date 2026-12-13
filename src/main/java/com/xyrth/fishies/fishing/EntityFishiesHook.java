@@ -40,6 +40,7 @@ import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
 import com.xyrth.fishies.size.FishSizes;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
+import com.xyrth.fishies.tourney.TourneyManager;
 
 /**
  * The Fishies bobber. When Fishies fishing is on, it replaces the vanilla bobber thrown by any fishing rod (see
@@ -730,6 +731,8 @@ public class EntityFishiesHook extends EntityFishHook {
                 this.rand.nextInt(6) + 1));
         angler.addStat(StatList.fishCaughtStat, 1);
         logCatch(angler, fish, food);
+        // Fishing Tourneys: score it, if the angler is in one.
+        TourneyManager.onCatch(angler, food, fish.getLengthCm());
 
         float size = MathHelper.clamp_float(fish.width, 0.3F, 1.0F);
         this.worldObj.playSoundAtEntity(fish, "random.splash", 0.3F + size * 0.5F, 1.4F - size * 0.6F);

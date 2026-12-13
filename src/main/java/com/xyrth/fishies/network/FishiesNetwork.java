@@ -27,6 +27,10 @@ public final class FishiesNetwork {
         CHANNEL.registerMessage(MessageServerBest.Handler.class, MessageServerBest.class, 3, Side.CLIENT);
         CHANNEL.registerMessage(MessageFight.Handler.class, MessageFight.class, 4, Side.CLIENT);
         CHANNEL.registerMessage(MessageReel.Handler.class, MessageReel.class, 5, Side.SERVER);
+        CHANNEL.registerMessage(MessageTourneys.Handler.class, MessageTourneys.class, 6, Side.CLIENT);
+        CHANNEL.registerMessage(MessageOpenTourneyStart.Handler.class, MessageOpenTourneyStart.class, 7, Side.CLIENT);
+        CHANNEL.registerMessage(MessageTourneyAction.Handler.class, MessageTourneyAction.class, 8, Side.SERVER);
+        CHANNEL.registerMessage(MessageOpenTourneyStop.Handler.class, MessageOpenTourneyStop.class, 9, Side.CLIENT);
     }
 
     /** Sends a player their whole Fishing Log. */
