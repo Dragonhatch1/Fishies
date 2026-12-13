@@ -105,7 +105,7 @@ public enum LogHabitat {
         MOLTEN_LEVIATHAN),
     /** Biomes O' Plenty's blood pools in the Nether. Only shown with Biomes O' Plenty installed. */
     BLOOD_POOLS("blood_pools", 0x6E1020, CLOTFISH, LEECH_LAMPREY, VEIN_WORM, HEARTFISH, VISCERAL_ANGLER),
-    /** Nothing here yet. */
+    /** Nothing here yet. Only shown with Galacticraft installed. */
     SPACE("space", 0x2E2A5E);
 
     /** Lang key part: gui.fishies.log.habitat.&lt;key&gt;. */
@@ -121,9 +121,19 @@ public enum LogHabitat {
         this.fish = Collections.unmodifiableList(Arrays.asList(fish));
     }
 
-    /** Whether this page is in the log: Blood Pools only with Biomes O' Plenty; every other page always. */
+    /**
+     * Whether this page is in the log: Blood Pools only with Biomes O' Plenty, Space only with Galacticraft; every other
+     * page always.
+     */
     public boolean isShown() {
-        return this != BLOOD_POOLS || Loader.isModLoaded("BiomesOPlenty");
+        switch (this) {
+            case BLOOD_POOLS:
+                return Loader.isModLoaded("BiomesOPlenty");
+            case SPACE:
+                return Loader.isModLoaded("GalacticraftCore");
+            default:
+                return true;
+        }
     }
 
     private static List<LogHabitat> shown;
