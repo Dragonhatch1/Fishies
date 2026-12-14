@@ -3,7 +3,7 @@
 	"modList": [{
 		"modid": "${modId}",
 		"name": "${modName}",
-		"description": "More life in rivers and swamps: salmon, trout, catfish and crawfish.",
+		"description": "Fresh water full of life: over 70 fish and other creatures living in their own habitats, from cold rivers to tropical lakes, caves, Nether lava and blood pools. Fish with bait and line tension, fill in your Fishing Log, and compete in server Fishing Tourneys.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
 		"url": "",

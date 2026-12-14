@@ -1303,17 +1303,6 @@ public class GuiFishingLog extends GuiScreen {
         drawRect(x + 7, y + 18, x + PAGE_W - 7, y + 19, HOVER);
     }
 
-    /**
-     * Text wrapped to a width, one drawString per line. (FontRenderer.drawSplitString draws the later lines as dark
-     * blocks here, so it isn't used on the tourney pages.)
-     */
-    private void wrapped(String s, int x, int y, int width, int colour) {
-        for (String line : this.fontRendererObj.listFormattedStringToWidth(s, width)) {
-            this.fontRendererObj.drawString(line, x, y, colour);
-            y += 9;
-        }
-    }
-
     /** Wraps to a width, keeping at most maxLines; a cut-off last line ends in "...". */
     @SuppressWarnings("unchecked")
     private List<String> fitLines(String s, int width, int maxLines) {

@@ -51,11 +51,6 @@ public class EntityLeechLamprey extends EntitySwimmingFish implements IWaterBite
         this.playSound("mob.slime.attack", 0.6F, 0.6F);
     }
 
-    /** True while it's latched onto something (server side). */
-    public boolean isLatched() {
-        return this.latched != null;
-    }
-
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();

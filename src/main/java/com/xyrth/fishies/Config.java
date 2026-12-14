@@ -4,7 +4,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
@@ -291,11 +290,6 @@ public class Config {
             0,
             10000,
             "Rivers: stop adding river fish while this many are loaded in a world (a safety limit for busy servers).");
-        // Lakes and caves used Minecraft's random spawner with these caps; they're stocked now, so drop the old keys.
-        configuration.getCategory(CATEGORY_SPAWNING)
-            .remove("lakeSpawnCap");
-        configuration.getCategory(CATEGORY_SPAWNING)
-            .remove("caveSpawnCap");
         lakeFishPerChunk = configuration.getInt(
             "lakeFishPerChunk",
             CATEGORY_SPAWNING,
@@ -392,13 +386,6 @@ public class Config {
             sunglassesOverlay,
             "Client: while wearing the Polarized Sunglasses, tint the screen faintly amber and show them in the top "
                 + "right corner.");
-        // tourneyHud used to live under "fishing": carry its value over to "hud" once.
-        ConfigCategory oldFishing = configuration.getCategory(CATEGORY_FISHING);
-        if (oldFishing.containsKey("tourneyHud")) {
-            tourneyHud = oldFishing.get("tourneyHud")
-                .getBoolean(tourneyHud);
-            oldFishing.remove("tourneyHud");
-        }
         configuration.setCategoryComment(
             CATEGORY_HUD,
             "Client: things drawn over your game screen. Move the Tourney Tracker by dragging it: Mod Options > Fishies > "

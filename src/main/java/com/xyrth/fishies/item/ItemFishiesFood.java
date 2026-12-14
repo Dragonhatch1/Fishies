@@ -39,10 +39,6 @@ public class ItemFishiesFood extends ItemFood {
         this.setCreativeTab(CreativeTabs.tabFood);
     }
 
-    public boolean isCooked() {
-        return this.cooked;
-    }
-
     public ItemStack stackOf(FishiesFood food, int count) {
         return new ItemStack(this, count, food.ordinal());
     }

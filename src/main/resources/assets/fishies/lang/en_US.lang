@@ -73,7 +73,6 @@ gui.fishies.log.hint=Pull a bookmark to turn to that habitat.
 gui.fishies.log.best=Personal Best
 gui.fishies.log.length=Length
 gui.fishies.log.weight=Weight
-gui.fishies.log.notcaught=Not caught yet
 gui.fishies.log.caught=Total caught
 gui.fishies.log.server.biggest=Server Biggest
 gui.fishies.log.server.smallest=Server Smallest

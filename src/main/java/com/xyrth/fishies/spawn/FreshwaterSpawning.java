@@ -11,6 +11,7 @@ import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 
 import com.xyrth.fishies.Config;
+import com.xyrth.fishies.entity.EntityAfricanLungfish;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
@@ -21,6 +22,7 @@ import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBarbel;
 import com.xyrth.fishies.entity.EntityBlackCrappie;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
+import com.xyrth.fishies.entity.EntityBlazeEel;
 import com.xyrth.fishies.entity.EntityBlindCaveEel;
 import com.xyrth.fishies.entity.EntityBlindCavefish;
 import com.xyrth.fishies.entity.EntityBluegill;
@@ -32,55 +34,50 @@ import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCaveCrayfish;
 import com.xyrth.fishies.entity.EntityCaveOctopus;
+import com.xyrth.fishies.entity.EntityChainPickerel;
 import com.xyrth.fishies.entity.EntityChub;
+import com.xyrth.fishies.entity.EntityCinderCarp;
+import com.xyrth.fishies.entity.EntityClotfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityElectricEel;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
+import com.xyrth.fishies.entity.EntityGhastGar;
 import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityGlowfin;
-import com.xyrth.fishies.entity.EntityMagmaMinnow;
-import com.xyrth.fishies.entity.EntityCinderCarp;
-import com.xyrth.fishies.entity.EntityBlazeEel;
-import com.xyrth.fishies.entity.EntityObsidianRay;
-import com.xyrth.fishies.entity.EntityGhastGar;
-import com.xyrth.fishies.entity.EntityMoltenLeviathan;
-import com.xyrth.fishies.entity.EntityLeechLamprey;
-import com.xyrth.fishies.entity.EntityClotfish;
-import com.xyrth.fishies.entity.EntityVeinWorm;
+import com.xyrth.fishies.entity.EntityGoliathTigerfish;
+import com.xyrth.fishies.entity.EntityGolomyanka;
 import com.xyrth.fishies.entity.EntityHeartfish;
-import com.xyrth.fishies.entity.EntityVisceralAngler;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLakeTrout;
 import com.xyrth.fishies.entity.EntityLakeWhitefish;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
+import com.xyrth.fishies.entity.EntityLeechLamprey;
+import com.xyrth.fishies.entity.EntityLenok;
+import com.xyrth.fishies.entity.EntityMagmaMinnow;
+import com.xyrth.fishies.entity.EntityMarrowEel;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
+import com.xyrth.fishies.entity.EntityMoltenLeviathan;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
+import com.xyrth.fishies.entity.EntityObsidianRay;
 import com.xyrth.fishies.entity.EntityOlm;
 import com.xyrth.fishies.entity.EntityOzarkCavefish;
+import com.xyrth.fishies.entity.EntityPaddlefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
+import com.xyrth.fishies.entity.EntityPumicePuffer;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
 import com.xyrth.fishies.entity.EntityRainbowSmelt;
+import com.xyrth.fishies.entity.EntityRedBelliedPacu;
 import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntitySheefish;
 import com.xyrth.fishies.entity.EntityShortheadRedhorse;
 import com.xyrth.fishies.entity.EntitySiberianSturgeon;
-import com.xyrth.fishies.entity.EntityLenok;
-import com.xyrth.fishies.entity.EntityGolomyanka;
-import com.xyrth.fishies.entity.EntityPaddlefish;
-import com.xyrth.fishies.entity.EntityZander;
-import com.xyrth.fishies.entity.EntityChainPickerel;
-import com.xyrth.fishies.entity.EntityElectricEel;
-import com.xyrth.fishies.entity.EntityAfricanLungfish;
-import com.xyrth.fishies.entity.EntityGoliathTigerfish;
-import com.xyrth.fishies.entity.EntityRedBelliedPacu;
-import com.xyrth.fishies.entity.EntityPumicePuffer;
-import com.xyrth.fishies.entity.EntityMarrowEel;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
 import com.xyrth.fishies.entity.EntitySlimySculpin;
 import com.xyrth.fishies.entity.EntitySmallmouthBass;
@@ -88,9 +85,12 @@ import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTaimen;
 import com.xyrth.fishies.entity.EntityTench;
 import com.xyrth.fishies.entity.EntityTrout;
+import com.xyrth.fishies.entity.EntityVeinWorm;
+import com.xyrth.fishies.entity.EntityVisceralAngler;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityWelsCatfish;
 import com.xyrth.fishies.entity.EntityYellowPerch;
+import com.xyrth.fishies.entity.EntityZander;
 
 /**
  * Spawn rules for Fishies creatures.
@@ -101,7 +101,8 @@ import com.xyrth.fishies.entity.EntityYellowPerch;
  *
  * <p>
  * <b>Lakes</b> (open-sky water in other land biomes, see {@link FreshwaterHabitat}) and <b>cave pools</b> are kept
- * stocked the same way by {@link LakeCaveStocker}, using {@link #getLakeSpawns} and {@link #getCaveSpawns}. Lake species
+ * stocked the same way by {@link LakeCaveStocker}, using {@link #getLakeSpawns} and {@link #getCaveSpawns}. Lake
+ * species
  * come from Forge's biome dictionary, which covers biomes from other mods as well. By climate (small ponds only get the
  * fish marked "pond"):
  * <ul>
@@ -127,7 +128,8 @@ public class FreshwaterSpawning {
     private static final int ARAPAIMA_MIN_DEPTH = 3;
 
     /**
-     * Whether Fishies' own stockers (rivers, lakes, caves, lava and blood pools) may spawn in this world: the same switches as Minecraft's spawner,
+     * Whether Fishies' own stockers (rivers, lakes, caves, lava and blood pools) may spawn in this world: the same
+     * switches as Minecraft's spawner,
      * the doMobSpawning game rule and the server's animal spawning setting (spawn-animals), since Fishies creatures
      * count as peaceful animals.
      */

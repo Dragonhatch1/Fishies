@@ -76,7 +76,8 @@ public class ModelPumicePuffer extends ModelBase {
         float headPitch, float scale) {
         this.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch, scale, entity);
         // Calm: the fish swells a little as it starts to puff. Puffed: the stone ball, growing to full size.
-        float puff = entity instanceof EntityPumicePuffer ? ((EntityPumicePuffer) entity).getPuff(ageInTicks - entity.ticksExisted)
+        float puff = entity instanceof EntityPumicePuffer
+            ? ((EntityPumicePuffer) entity).getPuff(ageInTicks - entity.ticksExisted)
             : 0.0F;
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, 21.0F * scale, 0.0F);

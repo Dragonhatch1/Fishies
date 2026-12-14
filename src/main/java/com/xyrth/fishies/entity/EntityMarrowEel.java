@@ -1,8 +1,8 @@
 package com.xyrth.fishies.entity;
 
-import com.xyrth.fishies.spawn.FishLiquid;
-
 import net.minecraft.world.World;
+
+import com.xyrth.fishies.spawn.FishLiquid;
 
 /**
  * Marrow eel: a pale, bony eel of the blood pools with a ridge of vertebrae down its back (made up). Rare; takes

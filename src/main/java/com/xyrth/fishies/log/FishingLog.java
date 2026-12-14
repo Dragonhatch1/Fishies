@@ -34,11 +34,6 @@ public class FishingLog {
         return this.entries.get(food);
     }
 
-    /** How many different species have been caught. */
-    public int speciesCaught() {
-        return this.entries.size();
-    }
-
     /** Adds a catch. Returns true if it's a new best (heaviest) for that species, including the first one. */
     public boolean record(FishiesFood food, float length, float weight, long date, boolean shiny) {
         Entry entry = this.entries.get(food);

@@ -5,10 +5,9 @@ import java.util.List;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.DamageSource;
+import net.minecraft.world.World;
 
 import com.xyrth.fishies.spawn.IFreshwaterLife;
-
-import net.minecraft.world.World;
 
 /**
  * Electric eel: a long, thick, dark swamp eel with an orange throat. Anything that touches it gets a jolt (a heart

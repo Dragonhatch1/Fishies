@@ -67,7 +67,8 @@ public class EntityPumicePuffer extends EntitySwimmingFish {
         }
 
         // Players can't swim in lava, so anyone this close counts, in it or not.
-        if (this.isEntityAlive() && this.isInWater() && this.worldObj.getClosestPlayerToEntity(this, PUFF_RANGE) != null) {
+        if (this.isEntityAlive() && this.isInWater()
+            && this.worldObj.getClosestPlayerToEntity(this, PUFF_RANGE) != null) {
             this.puffTimer = PUFF_TICKS;
         }
         if (this.puffTimer > 0) {
