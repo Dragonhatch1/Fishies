@@ -85,6 +85,30 @@ final class LogModelFit {
                 return new LogModelFit(0.890F, 0.415F, 0.208F, 0.029F);
             case ARCTIC_CHAR:
                 return new LogModelFit(0.656F, 0.306F, 0.153F, 0.021F);
+            case SIBERIAN_STURGEON:
+                return new LogModelFit(2.134F, 0.482F, 0.241F, 0.167F);
+            case LENOK:
+                return new LogModelFit(0.562F, 0.300F, 0.150F, 0.019F);
+            case GOLOMYANKA:
+                return new LogModelFit(0.416F, 0.131F, 0.066F, 0.077F);
+            case PADDLEFISH:
+                return new LogModelFit(1.630F, 0.362F, 0.181F, -0.016F);
+            case ZANDER:
+                return new LogModelFit(0.675F, 0.375F, 0.188F, 0.000F);
+            case CHAIN_PICKEREL:
+                return new LogModelFit(0.719F, 0.219F, 0.109F, -0.047F);
+            case ELECTRIC_EEL:
+                return new LogModelFit(1.450F, 0.250F, 0.125F, -0.025F);
+            case AFRICAN_LUNGFISH:
+                return new LogModelFit(0.938F, 0.169F, 0.084F, 0.019F);
+            case GOLIATH_TIGERFISH:
+                return new LogModelFit(1.453F, 0.469F, 0.234F, 0.000F);
+            case RED_BELLIED_PACU:
+                return new LogModelFit(0.600F, 0.487F, 0.244F, 0.000F);
+            case PUMICE_PUFFER:
+                return new LogModelFit(0.378F, 0.275F, 0.138F, 0.017F);
+            case MARROW_EEL:
+                return new LogModelFit(1.269F, 0.153F, 0.077F, 0.022F);
             case LAKE_WHITEFISH:
                 return new LogModelFit(0.609F, 0.284F, 0.142F, 0.020F);
             case BURBOT:

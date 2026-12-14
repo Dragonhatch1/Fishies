@@ -12,7 +12,6 @@ import com.xyrth.fishies.entity.EntityBalaShark;
 import com.xyrth.fishies.entity.EntityBarbel;
 import com.xyrth.fishies.entity.EntityBlackCrappie;
 import com.xyrth.fishies.entity.EntityBlackPiranha;
-import com.xyrth.fishies.entity.EntityBlazeEel;
 import com.xyrth.fishies.entity.EntityBlindCaveEel;
 import com.xyrth.fishies.entity.EntityBlindCavefish;
 import com.xyrth.fishies.entity.EntityBluegill;
@@ -25,32 +24,35 @@ import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCaveCrayfish;
 import com.xyrth.fishies.entity.EntityCaveOctopus;
 import com.xyrth.fishies.entity.EntityChub;
-import com.xyrth.fishies.entity.EntityCinderCarp;
-import com.xyrth.fishies.entity.EntityClotfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
-import com.xyrth.fishies.entity.EntityGhastGar;
 import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityGlowfin;
-import com.xyrth.fishies.entity.EntityHeartfish;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLakeTrout;
 import com.xyrth.fishies.entity.EntityLakeWhitefish;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
-import com.xyrth.fishies.entity.EntityLeechLamprey;
-import com.xyrth.fishies.entity.EntityMagmaMinnow;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
-import com.xyrth.fishies.entity.EntityMoltenLeviathan;
 import com.xyrth.fishies.entity.EntityMotoroStingray;
 import com.xyrth.fishies.entity.EntityMuskellunge;
 import com.xyrth.fishies.entity.EntityNorthernPike;
-import com.xyrth.fishies.entity.EntityObsidianRay;
 import com.xyrth.fishies.entity.EntityOlm;
+import com.xyrth.fishies.entity.EntityMagmaMinnow;
+import com.xyrth.fishies.entity.EntityCinderCarp;
+import com.xyrth.fishies.entity.EntityBlazeEel;
+import com.xyrth.fishies.entity.EntityObsidianRay;
+import com.xyrth.fishies.entity.EntityGhastGar;
+import com.xyrth.fishies.entity.EntityMoltenLeviathan;
+import com.xyrth.fishies.entity.EntityLeechLamprey;
+import com.xyrth.fishies.entity.EntityClotfish;
+import com.xyrth.fishies.entity.EntityVeinWorm;
+import com.xyrth.fishies.entity.EntityHeartfish;
+import com.xyrth.fishies.entity.EntityVisceralAngler;
 import com.xyrth.fishies.entity.EntityOzarkCavefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
@@ -58,6 +60,18 @@ import com.xyrth.fishies.entity.EntityRainbowSmelt;
 import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntitySheefish;
 import com.xyrth.fishies.entity.EntityShortheadRedhorse;
+import com.xyrth.fishies.entity.EntitySiberianSturgeon;
+import com.xyrth.fishies.entity.EntityLenok;
+import com.xyrth.fishies.entity.EntityGolomyanka;
+import com.xyrth.fishies.entity.EntityPaddlefish;
+import com.xyrth.fishies.entity.EntityZander;
+import com.xyrth.fishies.entity.EntityChainPickerel;
+import com.xyrth.fishies.entity.EntityElectricEel;
+import com.xyrth.fishies.entity.EntityAfricanLungfish;
+import com.xyrth.fishies.entity.EntityGoliathTigerfish;
+import com.xyrth.fishies.entity.EntityRedBelliedPacu;
+import com.xyrth.fishies.entity.EntityPumicePuffer;
+import com.xyrth.fishies.entity.EntityMarrowEel;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
 import com.xyrth.fishies.entity.EntitySlimySculpin;
 import com.xyrth.fishies.entity.EntitySmallmouthBass;
@@ -65,8 +79,6 @@ import com.xyrth.fishies.entity.EntityTadpoleShrimp;
 import com.xyrth.fishies.entity.EntityTaimen;
 import com.xyrth.fishies.entity.EntityTench;
 import com.xyrth.fishies.entity.EntityTrout;
-import com.xyrth.fishies.entity.EntityVeinWorm;
-import com.xyrth.fishies.entity.EntityVisceralAngler;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityWelsCatfish;
 import com.xyrth.fishies.entity.EntityYellowPerch;
@@ -150,7 +162,22 @@ public enum FishiesSpecies {
     CLOTFISH(EntityClotfish.class, "Clotfish", 0x6A1010, 0x3A0808),
     VEIN_WORM(EntityVeinWorm.class, "VeinWorm", 0xA03040, 0x5A1020),
     HEARTFISH(EntityHeartfish.class, "Heartfish", 0xC02030, 0xFF8090),
-    VISCERAL_ANGLER(EntityVisceralAngler.class, "VisceralAngler", 0xD8B4A8, 0x8A5A54);
+    VISCERAL_ANGLER(EntityVisceralAngler.class, "VisceralAngler", 0xD8B4A8, 0x8A5A54),
+    // Added later (kept at the end so existing entity ids don't move)
+    /** Cold lakes: legendary. */
+    SIBERIAN_STURGEON(EntitySiberianSturgeon.class, "SiberianSturgeon", 0x3A3630, 0xECE6D4),
+    /** Rare fish, two found only in each habitat. */
+    LENOK(EntityLenok.class, "Lenok", 0x4A5A3A, 0xB89A5A),
+    GOLOMYANKA(EntityGolomyanka.class, "Golomyanka", 0xF2D8D4, 0xD89AA0),
+    PADDLEFISH(EntityPaddlefish.class, "Paddlefish", 0x3A4A5A, 0xDCDFE2),
+    ZANDER(EntityZander.class, "Zander", 0x4A5240, 0xE8E4C0),
+    CHAIN_PICKEREL(EntityChainPickerel.class, "ChainPickerel", 0x3A5A2A, 0xA8B060),
+    ELECTRIC_EEL(EntityElectricEel.class, "ElectricEel", 0x2E2A24, 0xE89040),
+    AFRICAN_LUNGFISH(EntityAfricanLungfish.class, "AfricanLungfish", 0x5A5A3A, 0xCDC49E),
+    GOLIATH_TIGERFISH(EntityGoliathTigerfish.class, "GoliathTigerfish", 0x5A6458, 0xC04030),
+    PUMICE_PUFFER(EntityPumicePuffer.class, "PumicePuffer", 0x6A6460, 0xFF8A2A),
+    MARROW_EEL(EntityMarrowEel.class, "MarrowEel", 0xF2E8D6, 0xC03030),
+    RED_BELLIED_PACU(EntityRedBelliedPacu.class, "RedBelliedPacu", 0x4E5C5E, 0xD04030);
 
     public final Class<? extends EntityLiving> entityClass;
     /** Registered as "fishies.<entityName>". */

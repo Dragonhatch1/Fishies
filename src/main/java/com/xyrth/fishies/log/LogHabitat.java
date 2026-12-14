@@ -1,5 +1,7 @@
 package com.xyrth.fishies.log;
 
+import cpw.mods.fml.common.Loader;
+
 import static com.xyrth.fishies.item.FishiesFood.ALLIGATOR_GAR;
 import static com.xyrth.fishies.item.FishiesFood.AMERICAN_SHAD;
 import static com.xyrth.fishies.item.FishiesFood.ARAPAIMA;
@@ -50,6 +52,18 @@ import static com.xyrth.fishies.item.FishiesFood.RAINBOW_SMELT;
 import static com.xyrth.fishies.item.FishiesFood.SALMON;
 import static com.xyrth.fishies.item.FishiesFood.SHEEFISH;
 import static com.xyrth.fishies.item.FishiesFood.SHORTHEAD_REDHORSE;
+import static com.xyrth.fishies.item.FishiesFood.SIBERIAN_STURGEON;
+import static com.xyrth.fishies.item.FishiesFood.LENOK;
+import static com.xyrth.fishies.item.FishiesFood.GOLOMYANKA;
+import static com.xyrth.fishies.item.FishiesFood.PADDLEFISH;
+import static com.xyrth.fishies.item.FishiesFood.ZANDER;
+import static com.xyrth.fishies.item.FishiesFood.CHAIN_PICKEREL;
+import static com.xyrth.fishies.item.FishiesFood.ELECTRIC_EEL;
+import static com.xyrth.fishies.item.FishiesFood.AFRICAN_LUNGFISH;
+import static com.xyrth.fishies.item.FishiesFood.GOLIATH_TIGERFISH;
+import static com.xyrth.fishies.item.FishiesFood.RED_BELLIED_PACU;
+import static com.xyrth.fishies.item.FishiesFood.PUMICE_PUFFER;
+import static com.xyrth.fishies.item.FishiesFood.MARROW_EEL;
 import static com.xyrth.fishies.item.FishiesFood.SLIMY_SCULPIN;
 import static com.xyrth.fishies.item.FishiesFood.SMALLMOUTH_BASS;
 import static com.xyrth.fishies.item.FishiesFood.TAIMEN;
@@ -68,8 +82,6 @@ import java.util.List;
 
 import com.xyrth.fishies.item.FishiesFood;
 
-import cpw.mods.fml.common.Loader;
-
 /**
  * The habitat pages of the Fishing Log, one bookmark each, in bookmark order (top to bottom).
  *
@@ -85,25 +97,27 @@ import cpw.mods.fml.common.Loader;
  */
 public enum LogHabitat {
 
-    COLD_LAKES("cold_lakes", 0x3D6A80, LAKE_TROUT, ARCTIC_CHAR, LAKE_WHITEFISH, BURBOT, RAINBOW_SMELT, TROUT,
-        YELLOW_PERCH, WALLEYE, NORTHERN_PIKE),
-    COLD_RIVERS("cold_rivers", 0x4C7FA8, ARCTIC_GRAYLING, TAIMEN, BULL_TROUT, SHEEFISH, SLIMY_SCULPIN, SALMON, TROUT,
-        LAKE_STURGEON),
-    TEMPERATE_LAKES("temperate_lakes", 0x3F7A31, MUSKELLUNGE, BLACK_CRAPPIE, PUMPKINSEED, TENCH, BOWFIN, BLUEGILL,
-        YELLOW_PERCH, LARGEMOUTH_BASS, CARP, CATFISH),
-    TEMPERATE_RIVERS("temperate_rivers", 0x2F6F99, SMALLMOUTH_BASS, BARBEL, CHUB, SHORTHEAD_REDHORSE, WELS_CATFISH,
-        SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM, LAKE_STURGEON),
-    SWAMPS("swamps", 0x5A6B2E, CATFISH, FRESHWATER_DRUM, ARCHERFISH, MBU_PUFFERFISH, BLACK_PIRANHA, BALA_SHARK,
-        MOTORO_STINGRAY, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH, GIANT_FRESHWATER_STINGRAY),
+    COLD_LAKES("cold_lakes", 0x3D6A80, GOLOMYANKA, LAKE_TROUT, ARCTIC_CHAR, SIBERIAN_STURGEON, LAKE_WHITEFISH, BURBOT,
+        RAINBOW_SMELT, TROUT, YELLOW_PERCH, WALLEYE, NORTHERN_PIKE),
+    COLD_RIVERS("cold_rivers", 0x4C7FA8, LENOK, ARCTIC_GRAYLING, TAIMEN, BULL_TROUT, SHEEFISH, SLIMY_SCULPIN, SALMON,
+        TROUT, LAKE_STURGEON),
+    TEMPERATE_LAKES("temperate_lakes", 0x3F7A31, CHAIN_PICKEREL, MUSKELLUNGE, BLACK_CRAPPIE, PUMPKINSEED, TENCH,
+        BOWFIN, BLUEGILL, YELLOW_PERCH, LARGEMOUTH_BASS, CARP, CATFISH),
+    TEMPERATE_RIVERS("temperate_rivers", 0x2F6F99, ZANDER, PADDLEFISH, SMALLMOUTH_BASS, BARBEL, CHUB,
+        SHORTHEAD_REDHORSE, WELS_CATFISH, SALMON, TROUT, CATFISH, AMERICAN_SHAD, FRESHWATER_DRUM, LAKE_STURGEON),
+    SWAMPS("swamps", 0x5A6B2E, AFRICAN_LUNGFISH, ELECTRIC_EEL, CATFISH, FRESHWATER_DRUM, ARCHERFISH, MBU_PUFFERFISH,
+        BLACK_PIRANHA, BALA_SHARK, MOTORO_STINGRAY, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH,
+        GIANT_FRESHWATER_STINGRAY),
     /** Cave pools: dark water out of sight of the sky (see FreshwaterHabitat.isCaveWater). */
     CAVES("caves", 0x5A5560, BLIND_CAVEFISH, OZARK_CAVEFISH, GLOWFIN, BLIND_CAVE_EEL, CAVE_OCTOPUS, OLM),
-    TROPICAL("tropical", 0xA35A16, BLUEGILL, CATFISH, PEACOCK_BASS, ARCHERFISH, MBU_PUFFERFISH, BLACK_PIRANHA,
-        BALA_SHARK, MOTORO_STINGRAY, ARAPAIMA, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH,
+    TROPICAL("tropical", 0xA35A16, GOLIATH_TIGERFISH, RED_BELLIED_PACU, BLUEGILL, CATFISH, PEACOCK_BASS, ARCHERFISH,
+        MBU_PUFFERFISH, BLACK_PIRANHA, BALA_SHARK, MOTORO_STINGRAY, ARAPAIMA, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH,
         GIANT_FRESHWATER_STINGRAY),
     /** Lava in the Nether. */
-    LAVA_LAKES("lava_lakes", 0x8E2A20, MAGMA_MINNOW, CINDER_CARP, BLAZE_EEL, OBSIDIAN_RAY, GHAST_GAR, MOLTEN_LEVIATHAN),
+    LAVA_LAKES("lava_lakes", 0x8E2A20, PUMICE_PUFFER, MAGMA_MINNOW, CINDER_CARP, BLAZE_EEL, OBSIDIAN_RAY, GHAST_GAR,
+        MOLTEN_LEVIATHAN),
     /** Biomes O' Plenty's blood pools in the Nether. Only shown with Biomes O' Plenty installed. */
-    BLOOD_POOLS("blood_pools", 0x6E1020, CLOTFISH, LEECH_LAMPREY, VEIN_WORM, HEARTFISH, VISCERAL_ANGLER),
+    BLOOD_POOLS("blood_pools", 0x6E1020, MARROW_EEL, CLOTFISH, LEECH_LAMPREY, VEIN_WORM, HEARTFISH, VISCERAL_ANGLER),
     /** Nothing here yet. Only shown with Galacticraft installed. */
     SPACE("space", 0x2E2A5E);
 
@@ -121,8 +135,7 @@ public enum LogHabitat {
     }
 
     /**
-     * Whether this page is in the log: Blood Pools only with Biomes O' Plenty, Space only with Galacticraft; every
-     * other
+     * Whether this page is in the log: Blood Pools only with Biomes O' Plenty, Space only with Galacticraft; every other
      * page always.
      */
     public boolean isShown() {
