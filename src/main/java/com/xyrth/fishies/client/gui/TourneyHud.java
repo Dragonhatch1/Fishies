@@ -56,7 +56,8 @@ public class TourneyHud {
             Content c = new Content();
             c.name = "Spring Bass Classic";
             c.sub = "Largemouth Bass · 1:42:10";
-            String[][] rows = { { "1. ", "Steve", "52.3 cm" }, { "2. ", "You", "48.9 cm" }, { "3. ", "Alex", "44.1 cm" } };
+            String[][] rows = { { "1. ", "Steve", "52.3 cm" }, { "2. ", "You", "48.9 cm" },
+                { "3. ", "Alex", "44.1 cm" } };
             for (int i = 0; i < rows.length; ++i) {
                 c.rows.add(rows[i]);
                 c.me.add(i == 1);

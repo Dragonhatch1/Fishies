@@ -89,7 +89,9 @@ public class ModelVeinWorm extends ModelBase {
         this.seg4.rotateAngleY = MathHelper.sin(phase * 0.9F - 3.3F) * wave * 0.7F;
         this.head.rotateAngleY = -this.seg1.rotateAngleY * 0.8F;
         // The jaws hang open, working slowly, and snap shut when it strikes.
-        float snap = entity instanceof EntityVeinWorm ? ((EntityVeinWorm) entity).getSnap(ageInTicks - entity.ticksExisted) : 0.0F;
+        float snap = entity instanceof EntityVeinWorm
+            ? ((EntityVeinWorm) entity).getSnap(ageInTicks - entity.ticksExisted)
+            : 0.0F;
         float open = (0.4F + MathHelper.sin(ageInTicks * 0.2F) * 0.1F) * (1.0F - snap);
         this.leftJaw.rotateAngleY = -open;
         this.rightJaw.rotateAngleY = open;

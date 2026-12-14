@@ -4,9 +4,9 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
-import net.minecraftforge.common.config.ConfigCategory;
 
 /** Settings from config/fishies.cfg. */
 public class Config {
@@ -54,7 +54,10 @@ public class Config {
         "Pondweed. 2-4 deep fresh water in lakes and ponds (not rivers).");
     public static final Decor ALGAE = new Decor("algae", 32, "Algae tufts. 2+ deep water anywhere, oceans included.");
     // On the bottom
-    public static final Decor PEBBLES = new Decor("pebbles", 16, "River pebbles on underwater dirt, sand, gravel and clay.");
+    public static final Decor PEBBLES = new Decor(
+        "pebbles",
+        16,
+        "River pebbles on underwater dirt, sand, gravel and clay.");
     public static final Decor STONE_ALGAE = new Decor("stoneAlgae", 40, "Green algae patches on underwater stone.");
     public static final Decor DRIFTWOOD = new Decor("driftwood", 2, "Sunken driftwood on the bottom of water 2+ deep.");
     public static final Decor MEDIUM_ROCKS = new Decor(
@@ -212,7 +215,9 @@ public class Config {
     /** 1 in this many fish spawn as a shiny (0 = never). */
     public static int shinyChance = 512;
 
-    /** With GregTech: fish don't spawn in, or swim into, chunks with more pollution than this (0 = ignore pollution). */
+    /**
+     * With GregTech: fish don't spawn in, or swim into, chunks with more pollution than this (0 = ignore pollution).
+     */
     public static int pollutionLimit = 200000;
 
     /** Extra items (registry names) a tacklebox accepts, besides rods and bait. */
@@ -414,7 +419,8 @@ public class Config {
         tourneyHudY = hudFraction("tourneyHudY", tourneyHudY, "top (0) to bottom (1)");
         configuration.setCategoryPropertyOrder(
             CATEGORY_HUD,
-            new ArrayList<String>(java.util.Arrays.asList("tourneyHud", "tourneyHudScale", "tourneyHudX", "tourneyHudY")));
+            new ArrayList<String>(
+                java.util.Arrays.asList("tourneyHud", "tourneyHudScale", "tourneyHudX", "tourneyHudY")));
         bloodFluidBlock = configuration.getString(
             "bloodFluidBlock",
             CATEGORY_SPAWNING,
@@ -557,7 +563,11 @@ public class Config {
         americanShadWeight = weight(configuration, "americanShadWeight", americanShadWeight, "American Shad");
         freshwaterDrumWeight = weight(configuration, "freshwaterDrumWeight", freshwaterDrumWeight, "Freshwater Drum");
         mittenCrabWeight = weight(configuration, "mittenCrabWeight", mittenCrabWeight, "Chinese Mitten Crab");
-        giantRiverPrawnWeight = weight(configuration, "giantRiverPrawnWeight", giantRiverPrawnWeight, "Giant River Prawn");
+        giantRiverPrawnWeight = weight(
+            configuration,
+            "giantRiverPrawnWeight",
+            giantRiverPrawnWeight,
+            "Giant River Prawn");
         signalCrayfishWeight = weight(configuration, "signalCrayfishWeight", signalCrayfishWeight, "Signal Crayfish");
         glassShrimpWeight = weight(configuration, "glassShrimpWeight", glassShrimpWeight, "Glass Shrimp");
         archerfishWeight = weight(configuration, "archerfishWeight", archerfishWeight, "Archerfish");

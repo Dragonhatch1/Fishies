@@ -1,5 +1,9 @@
 package com.xyrth.fishies.spawn;
 
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
@@ -7,10 +11,6 @@ import net.minecraft.entity.EntityLiving;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
-import java.util.ArrayDeque;
-import java.util.HashSet;
-import java.util.Set;
-
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -22,7 +22,8 @@ import com.xyrth.fishies.compat.GTPollution;
 
 /**
  * Works out what kind of fresh water a spot is in: a cave pool (dark, covered water, see {@link #isCaveWater}), a river
- * (river and swamp biomes), a lake (open-sky water in any other land biome), or neither. Everything here uses Forge's biome dictionary, so it works with vanilla biomes and
+ * (river and swamp biomes), a lake (open-sky water in any other land biome), or neither. Everything here uses Forge's
+ * biome dictionary, so it works with vanilla biomes and
  * with biomes from other mods alike.
  *
  * <p>
@@ -182,9 +183,11 @@ public final class FreshwaterHabitat {
 
     /**
      * Climate of the river at this spot. Vanilla rivers are all just "River", so this samples the land around the river
-     * (8 directions at {@link #RIVER_CLIMATE_DISTANCES}, skipping river, ocean and beach) and goes by the land's average
+     * (8 directions at {@link #RIVER_CLIMATE_DISTANCES}, skipping river, ocean and beach) and goes by the land's
+     * average
      * biome temperature: a river through jungle or savanna is warm, through taiga or snow is cold, anything else
-     * temperate. Snowy rivers are always cold, swamps always warm, and rivers from biome mods that are already tagged hot
+     * temperate. Snowy rivers are always cold, swamps always warm, and rivers from biome mods that are already tagged
+     * hot
      * or cold use that.
      *
      * <p>
@@ -360,7 +363,8 @@ public final class FreshwaterHabitat {
 
     /**
      * Shared natural-spawn check for every Fishies creature: river water between y 40 and 64, lake water (any height,
-     * open sky), cave water, or Nether lava and blood between y 10 and 70, and not inside another mob. Which species can spawn where is decided in FreshwaterSpawning.
+     * open sky), cave water, or Nether lava and blood between y 10 and 70, and not inside another mob. Which species
+     * can spawn where is decided in FreshwaterSpawning.
      */
     public static boolean canNaturallySpawn(EntityLiving entity) {
         int x = MathHelper.floor_double(entity.posX);

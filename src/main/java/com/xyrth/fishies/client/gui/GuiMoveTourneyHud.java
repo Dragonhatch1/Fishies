@@ -43,13 +43,15 @@ public class GuiMoveTourneyHud extends GuiScreen {
         ClientTourneys.View mine = this.mc.theWorld == null ? null : ClientTourneys.mine();
         this.content = mine != null ? TourneyHud.Content.of(mine) : TourneyHud.Content.sample();
         // The fraction is what's kept, so the box lands in the same spot after a resize.
-        int[] at = TourneyHud.position(this.fracX, this.fracY, scaleF(), this.content.height(), this.width, this.height);
+        int[] at = TourneyHud
+            .position(this.fracX, this.fracY, scaleF(), this.content.height(), this.width, this.height);
         this.boxX = at[0];
         this.boxY = at[1];
         this.buttonList.clear();
         int y = this.height / 2 + 30;
         this.buttonList.add(new GuiButton(DONE, this.width / 2 - 154, y, 100, 20, I18n.format("gui.done")));
-        this.buttonList.add(new GuiButton(RESET, this.width / 2 - 50, y, 100, 20, I18n.format("fishies.config.hud.reset")));
+        this.buttonList
+            .add(new GuiButton(RESET, this.width / 2 - 50, y, 100, 20, I18n.format("fishies.config.hud.reset")));
         this.buttonList.add(new GuiButton(CANCEL, this.width / 2 + 54, y, 100, 20, I18n.format("gui.cancel")));
     }
 
@@ -73,7 +75,8 @@ public class GuiMoveTourneyHud extends GuiScreen {
     private void clampAndRemember() {
         this.boxX = Math.max(4, Math.min(this.width - 4 - boxW(), this.boxX));
         this.boxY = Math.max(4, Math.min(this.height - 4 - boxH(), this.boxY));
-        double[] f = TourneyHud.fraction(this.boxX, this.boxY, scaleF(), this.content.height(), this.width, this.height);
+        double[] f = TourneyHud
+            .fraction(this.boxX, this.boxY, scaleF(), this.content.height(), this.width, this.height);
         this.fracX = f[0];
         this.fracY = f[1];
     }
@@ -89,7 +92,8 @@ public class GuiMoveTourneyHud extends GuiScreen {
                 this.fracX = 1.0D;
                 this.fracY = 0.0D;
                 this.scale = 100;
-                int[] at = TourneyHud.position(this.fracX, this.fracY, scaleF(), this.content.height(), this.width, this.height);
+                int[] at = TourneyHud
+                    .position(this.fracX, this.fracY, scaleF(), this.content.height(), this.width, this.height);
                 this.boxX = at[0];
                 this.boxY = at[1];
                 break;
@@ -175,7 +179,11 @@ public class GuiMoveTourneyHud extends GuiScreen {
         String[] help = { I18n.format("fishies.config.hud.help.drag"), I18n.format("fishies.config.hud.help.scroll"),
             I18n.format("fishies.config.hud.size", this.scale) };
         for (int i = 0; i < help.length; ++i) {
-            drawCenteredString(this.fontRendererObj, help[i], this.width / 2, this.height / 2 - 20 + i * 11,
+            drawCenteredString(
+                this.fontRendererObj,
+                help[i],
+                this.width / 2,
+                this.height / 2 - 20 + i * 11,
                 i == 2 ? 0xFFFF55 : 0xFFFFFF);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);

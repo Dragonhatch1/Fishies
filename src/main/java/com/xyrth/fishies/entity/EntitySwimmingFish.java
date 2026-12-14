@@ -13,9 +13,6 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
 import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.Config;
 import com.xyrth.fishies.compat.GTPollution;
@@ -30,6 +27,9 @@ import com.xyrth.fishies.size.FishSizes;
 import com.xyrth.fishies.spawn.FishLiquid;
 import com.xyrth.fishies.spawn.FreshwaterHabitat;
 import com.xyrth.fishies.spawn.IFreshwaterLife;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 /**
  * Base class for fish that swim freely in water (every Fishies fish; the crawfish walks instead).
@@ -697,14 +697,14 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     }
 
     /**
-     * Water this fish can swim into. With GregTech, water in a badly polluted chunk next door doesn't count (so the fish
+     * Water this fish can swim into. With GregTech, water in a badly polluted chunk next door doesn't count (so the
+     * fish
      * steers away from it as from a bank), unless the fish is already in pollution itself.
      */
     public boolean isWaterAt(double x, double y, double z) {
         int bx = MathHelper.floor_double(x);
         int bz = MathHelper.floor_double(z);
-        return getLiquid().at(this.worldObj, bx, MathHelper.floor_double(y), bz)
-            && !GTPollution.avoids(this, bx, bz);
+        return getLiquid().at(this.worldObj, bx, MathHelper.floor_double(y), bz) && !GTPollution.avoids(this, bx, bz);
     }
 
     public void setSwimTarget(Object owner, double x, double y, double z, double acceleration) {

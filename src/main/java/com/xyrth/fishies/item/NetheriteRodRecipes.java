@@ -80,7 +80,8 @@ public final class NetheriteRodRecipes {
                 new ItemStack(Items.fishing_rod, 1, OreDictionary.WILDCARD_VALUE));
             return true;
         } catch (Exception e) {
-            Fishies.LOG.warn("Netherite Rod: couldn't add the Smithing Table recipe, using a crafting recipe instead", e);
+            Fishies.LOG
+                .warn("Netherite Rod: couldn't add the Smithing Table recipe, using a crafting recipe instead", e);
             return false;
         }
     }

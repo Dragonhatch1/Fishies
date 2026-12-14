@@ -121,7 +121,8 @@ public class GuiFishingLog extends GuiScreen {
 
     private final Map<FishiesFood, EntitySwimmingFish> models = new EnumMap<FishiesFood, EntitySwimmingFish>(
         FishiesFood.class);
-    private LogHabitat habitat = LogHabitat.shown().get(0);
+    private LogHabitat habitat = LogHabitat.shown()
+        .get(0);
     /** The right page's picture: showing the shiny side (for the species in shinyFood), and where it is. */
     private boolean showShiny;
     private FishiesFood shinyFood;
@@ -313,7 +314,8 @@ public class GuiFishingLog extends GuiScreen {
             }
             return;
         }
-        if (!this.tourneyTab && mouseX >= this.picX0 && mouseX < this.picX1
+        if (!this.tourneyTab && mouseX >= this.picX0
+            && mouseX < this.picX1
             && mouseY >= this.picY0
             && mouseY < this.picY1
             && ClientFishingLog.LOG.get(this.selected) != null) {
@@ -515,8 +517,9 @@ public class GuiFishingLog extends GuiScreen {
         // Nothing found here yet: a note instead of the grid.
         if (h.fish.isEmpty()) {
             int textY = gridTop() + 20;
-            for (String line : this.fontRendererObj
-                .listFormattedStringToWidth(StatCollector.translateToLocal("gui.fishies.log.habitat.empty"), GRID_W - 10)) {
+            for (String line : this.fontRendererObj.listFormattedStringToWidth(
+                StatCollector.translateToLocal("gui.fishies.log.habitat.empty"),
+                GRID_W - 10)) {
                 this.fontRendererObj
                     .drawString(line, x + (PAGE_W - this.fontRendererObj.getStringWidth(line)) / 2, textY, INK_SOFT);
                 textY += 10;
@@ -1114,7 +1117,8 @@ public class GuiFishingLog extends GuiScreen {
                     this.tourneyPick = h[5];
                     break;
                 case HIT_JOIN:
-                    FishiesNetwork.CHANNEL.sendToServer(new MessageTourneyAction(MessageTourneyAction.JOIN, h[5], null));
+                    FishiesNetwork.CHANNEL
+                        .sendToServer(new MessageTourneyAction(MessageTourneyAction.JOIN, h[5], null));
                     break;
                 case HIT_LEAVE:
                     this.confirmLeave = true;
@@ -1127,7 +1131,8 @@ public class GuiFishingLog extends GuiScreen {
                     FishiesNetwork.CHANNEL.sendToServer(new MessageTourneyAction(MessageTourneyAction.LEAVE, 0, null));
                     break;
                 case HIT_CLAIM:
-                    FishiesNetwork.CHANNEL.sendToServer(new MessageTourneyAction(MessageTourneyAction.CLAIM, h[5], null));
+                    FishiesNetwork.CHANNEL
+                        .sendToServer(new MessageTourneyAction(MessageTourneyAction.CLAIM, h[5], null));
                     break;
                 case HIT_STOP:
                     this.confirmStop = h[5];
@@ -1140,9 +1145,13 @@ public class GuiFishingLog extends GuiScreen {
                     boolean end = h[4] == HIT_END_NOW;
                     ClientTourneys.View t = runningById(h[5]);
                     this.confirmStop = -1;
-                    this.stopNote = t == null ? null : String.format(tt(end ? "stop.note.ended" : "stop.note.cancelled"), t.name);
+                    this.stopNote = t == null ? null
+                        : String.format(tt(end ? "stop.note.ended" : "stop.note.cancelled"), t.name);
                     FishiesNetwork.CHANNEL.sendToServer(
-                        new MessageTourneyAction(end ? MessageTourneyAction.END_NOW : MessageTourneyAction.CANCEL, h[5], null));
+                        new MessageTourneyAction(
+                            end ? MessageTourneyAction.END_NOW : MessageTourneyAction.CANCEL,
+                            h[5],
+                            null));
                     break;
                 }
                 default:
@@ -1152,7 +1161,8 @@ public class GuiFishingLog extends GuiScreen {
             return true;
         }
         // While asking a question, clicks elsewhere on the book do nothing.
-        return (this.confirmLeave || this.confirmStop >= 0) && mouseX >= this.left && mouseX < this.left + BOOK_W
+        return (this.confirmLeave || this.confirmStop >= 0) && mouseX >= this.left
+            && mouseX < this.left + BOOK_W
             && mouseY >= this.top
             && mouseY < this.top + BOOK_H;
     }
@@ -1243,9 +1253,39 @@ public class GuiFishingLog extends GuiScreen {
         }
         this.overlayHits = this.tourneyHits.size();
         int half = (w - 16) / 2;
-        bookButton(cx + 6, cy + h - 36, cx + 6 + half, cy + h - 22, fitButton(tt("stop.endnow"), half), GO, HIT_END_NOW, t.id, mouseX, mouseY);
-        bookButton(cx + w - 6 - half, cy + h - 36, cx + w - 6, cy + h - 22, fitButton(tt("stop.cancel"), half), STOP, HIT_CANCEL, t.id, mouseX, mouseY);
-        bookButton(cx + 6, cy + h - 19, cx + w - 6, cy + h - 6, tt("stop.back"), PLAIN, HIT_STOP_BACK, t.id, mouseX, mouseY);
+        bookButton(
+            cx + 6,
+            cy + h - 36,
+            cx + 6 + half,
+            cy + h - 22,
+            fitButton(tt("stop.endnow"), half),
+            GO,
+            HIT_END_NOW,
+            t.id,
+            mouseX,
+            mouseY);
+        bookButton(
+            cx + w - 6 - half,
+            cy + h - 36,
+            cx + w - 6,
+            cy + h - 22,
+            fitButton(tt("stop.cancel"), half),
+            STOP,
+            HIT_CANCEL,
+            t.id,
+            mouseX,
+            mouseY);
+        bookButton(
+            cx + 6,
+            cy + h - 19,
+            cx + w - 6,
+            cy + h - 6,
+            tt("stop.back"),
+            PLAIN,
+            HIT_STOP_BACK,
+            t.id,
+            mouseX,
+            mouseY);
         GL11.glPopMatrix();
     }
 
@@ -1257,7 +1297,8 @@ public class GuiFishingLog extends GuiScreen {
     private void pageHeader(int x, int y, String title, String right) {
         this.fontRendererObj.drawString(title, x + 7, y + 7, INK);
         if (right != null) {
-            this.fontRendererObj.drawString(right, x + PAGE_W - 7 - this.fontRendererObj.getStringWidth(right), y + 7, INK_SOFT);
+            this.fontRendererObj
+                .drawString(right, x + PAGE_W - 7 - this.fontRendererObj.getStringWidth(right), y + 7, INK_SOFT);
         }
         drawRect(x + 7, y + 18, x + PAGE_W - 7, y + 19, HOVER);
     }
@@ -1296,7 +1337,8 @@ public class GuiFishingLog extends GuiScreen {
             return s;
         }
         String dots = "...";
-        return this.fontRendererObj.trimStringToWidth(s, width - this.fontRendererObj.getStringWidth(dots)).trim() + dots;
+        return this.fontRendererObj.trimStringToWidth(s, width - this.fontRendererObj.getStringWidth(dots))
+            .trim() + dots;
     }
 
     /** Small (0.75x) text cut to a width in screen pixels. */
@@ -1367,7 +1409,8 @@ public class GuiFishingLog extends GuiScreen {
     }
 
     /**
-     * After drawing an item or a model: lighting, the lightmap and rescaling off, colour back to white. Without this the
+     * After drawing an item or a model: lighting, the lightmap and rescaling off, colour back to white. Without this
+     * the
      * next text comes out as dark blocks.
      */
     private static void restoreTextState() {
@@ -1400,7 +1443,10 @@ public class GuiFishingLog extends GuiScreen {
     /** Left page, not in a tourney: every running tourney (and any with prizes to claim), each with Join. */
     private void drawTourneyList(List<ClientTourneys.View> shown, ClientTourneys.View picked, int x, int y, int mouseX,
         int mouseY) {
-        pageHeader(x, y, this.stopMode ? tt("stop.title") : tt("tab"),
+        pageHeader(
+            x,
+            y,
+            this.stopMode ? tt("stop.title") : tt("tab"),
             this.stopMode ? String.format(tt("tab.running"), shown.size()) : null);
         int cy = y + 24;
         if (this.stopMode && this.stopNote != null) {
@@ -1415,12 +1461,16 @@ public class GuiFishingLog extends GuiScreen {
         }
         if (shown.isEmpty()) {
             int ty = y + 60;
-            for (String line : this.fontRendererObj.listFormattedStringToWidth(tt(this.stopMode ? "stop.none" : "none"), PAGE_W - 20)) {
-                this.fontRendererObj.drawString(line, x + (PAGE_W - this.fontRendererObj.getStringWidth(line)) / 2, ty, INK_SOFT);
+            for (String line : this.fontRendererObj
+                .listFormattedStringToWidth(tt(this.stopMode ? "stop.none" : "none"), PAGE_W - 20)) {
+                this.fontRendererObj
+                    .drawString(line, x + (PAGE_W - this.fontRendererObj.getStringWidth(line)) / 2, ty, INK_SOFT);
                 ty += 10;
             }
             ty += 8;
-            for (String line : this.fontRendererObj.listFormattedStringToWidth(tt(this.stopMode ? "stop.none.how" : "none.how"), (int) ((PAGE_W - 20) / 0.75F))) {
+            for (String line : this.fontRendererObj.listFormattedStringToWidth(
+                tt(this.stopMode ? "stop.none.how" : "none.how"),
+                (int) ((PAGE_W - 20) / 0.75F))) {
                 small(line, x + (PAGE_W - smallWidth(line)) / 2, ty, INK_LABEL);
                 ty += 8;
             }
@@ -1446,14 +1496,52 @@ public class GuiFishingLog extends GuiScreen {
                 small(smallFit(t.fishName(), textW), x + 29, cy + 20, INK_SOFT);
             }
             if (this.stopMode) {
-                small(String.format(tt("left.anglers"), ClientTourneys.shortLeft(t.millisLeft()), t.anglers), x + 10, cy + 28, INK_LABEL);
-                bookButton(x + PAGE_W - 44, cy + 25, x + PAGE_W - 11, cy + 36, tt("stop.short"), STOP, HIT_STOP, t.id, mouseX, mouseY);
+                small(
+                    String.format(tt("left.anglers"), ClientTourneys.shortLeft(t.millisLeft()), t.anglers),
+                    x + 10,
+                    cy + 28,
+                    INK_LABEL);
+                bookButton(
+                    x + PAGE_W - 44,
+                    cy + 25,
+                    x + PAGE_W - 11,
+                    cy + 36,
+                    tt("stop.short"),
+                    STOP,
+                    HIT_STOP,
+                    t.id,
+                    mouseX,
+                    mouseY);
             } else if (t.claimable) {
                 small(tt("won"), x + 10, cy + 28, INK_LABEL);
-                bookButton(x + PAGE_W - 44, cy + 25, x + PAGE_W - 11, cy + 36, tt("claim"), TOURNEY_TAB, HIT_CLAIM, t.id, mouseX, mouseY);
+                bookButton(
+                    x + PAGE_W - 44,
+                    cy + 25,
+                    x + PAGE_W - 11,
+                    cy + 36,
+                    tt("claim"),
+                    TOURNEY_TAB,
+                    HIT_CLAIM,
+                    t.id,
+                    mouseX,
+                    mouseY);
             } else {
-                small(String.format(tt("left.anglers"), ClientTourneys.shortLeft(t.millisLeft()), t.anglers), x + 10, cy + 28, INK_LABEL);
-                bookButton(x + PAGE_W - 44, cy + 25, x + PAGE_W - 11, cy + 36, tt("join"), GO, HIT_JOIN, t.id, mouseX, mouseY);
+                small(
+                    String.format(tt("left.anglers"), ClientTourneys.shortLeft(t.millisLeft()), t.anglers),
+                    x + 10,
+                    cy + 28,
+                    INK_LABEL);
+                bookButton(
+                    x + PAGE_W - 44,
+                    cy + 25,
+                    x + PAGE_W - 11,
+                    cy + 36,
+                    tt("join"),
+                    GO,
+                    HIT_JOIN,
+                    t.id,
+                    mouseX,
+                    mouseY);
             }
             cy += 44;
         }
@@ -1498,12 +1586,14 @@ public class GuiFishingLog extends GuiScreen {
         }
         drawRect(x + 8, y + 58, x + PAGE_W - 8, y + 59, PANEL_EDGE);
 
-        String[][] facts = { { t.finished ? tt("ended") : tt("ends"), t.finished ? "" : ClientTourneys.clock(t.millisLeft()) },
+        String[][] facts = {
+            { t.finished ? tt("ended") : tt("ends"), t.finished ? "" : ClientTourneys.clock(t.millisLeft()) },
             { tt("anglers"), String.valueOf(t.anglers) }, { tt("startedby"), t.startedBy } };
         for (int i = 0; i < facts.length; ++i) {
             int fy = y + 63 + i * 10;
             this.fontRendererObj.drawString(facts[i][0], x + 8, fy, INK_LABEL);
-            this.fontRendererObj.drawString(facts[i][1], x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(facts[i][1]), fy, INK);
+            this.fontRendererObj
+                .drawString(facts[i][1], x + PAGE_W - 8 - this.fontRendererObj.getStringWidth(facts[i][1]), fy, INK);
         }
         drawPrizeRows(t, x + 8, y + 97, mouseX, mouseY);
 
@@ -1529,7 +1619,17 @@ public class GuiFishingLog extends GuiScreen {
         if (this.stopMode) {
             bookButton(x + 8, by0, x + PAGE_W - 8, by1, tt("stop.big"), STOP, HIT_STOP, t.id, mouseX, mouseY);
         } else if (t.claimable) {
-            bookButton(x + 8, by0, x + PAGE_W - 8, by1, tt("claim.prizes"), TOURNEY_TAB, HIT_CLAIM, t.id, mouseX, mouseY);
+            bookButton(
+                x + 8,
+                by0,
+                x + PAGE_W - 8,
+                by1,
+                tt("claim.prizes"),
+                TOURNEY_TAB,
+                HIT_CLAIM,
+                t.id,
+                mouseX,
+                mouseY);
         } else if (!t.finished) {
             bookButton(x + 8, by0, x + PAGE_W - 8, by1, tt("join.big"), GO, HIT_JOIN, t.id, mouseX, mouseY);
         }
@@ -1557,10 +1657,16 @@ public class GuiFishingLog extends GuiScreen {
         this.fontRendererObj.drawString(tt("you"), x + 11, y + 72, INK_LABEL);
         String place = t.myPlace >= 0 ? String.format(tt("place.of"), ClientTourneys.placeName(t.myPlace), t.anglers)
             : tt("place.none");
-        this.fontRendererObj.drawString(place, x + PAGE_W - 11 - this.fontRendererObj.getStringWidth(place), y + 72, INK);
+        this.fontRendererObj
+            .drawString(place, x + PAGE_W - 11 - this.fontRendererObj.getStringWidth(place), y + 72, INK);
         drawTourneyFish(t, x + 10, y + 83, 28, 26);
         boolean most = t.type == com.xyrth.fishies.tourney.TourneyType.MOST_CAUGHT;
-        small(most ? tt("yourcount") : t.type == com.xyrth.fishies.tourney.TourneyType.SMALLEST ? tt("yoursmallest") : tt("yourbiggest"), x + 40, y + 84, INK_LABEL);
+        small(
+            most ? tt("yourcount")
+                : t.type == com.xyrth.fishies.tourney.TourneyType.SMALLEST ? tt("yoursmallest") : tt("yourbiggest"),
+            x + 40,
+            y + 84,
+            INK_LABEL);
         this.fontRendererObj.drawString(t.score(t.myBest, t.myCount), x + 40, y + 93, INK);
         if (t.myPlace > 0 && !t.standings.isEmpty()) {
             ClientTourneys.Row first = t.standings.get(0);
@@ -1573,12 +1679,22 @@ public class GuiFishingLog extends GuiScreen {
 
         drawPrizeRows(t, x + 7, y + 120, mouseX, mouseY);
         int cy = y + 166;
-        for (String line : this.fontRendererObj.listFormattedStringToWidth(tt("counting"), (int) ((PAGE_W - 14) / 0.75F))) {
+        for (String line : this.fontRendererObj
+            .listFormattedStringToWidth(tt("counting"), (int) ((PAGE_W - 14) / 0.75F))) {
             small(line, x + 7, cy, 0x6B5634);
             cy += 8;
         }
-        bookButton(x + 7, y + PAGE_H - 30, x + PAGE_W - 7, y + PAGE_H - 14, tt("leave"), STOP, this.confirmLeave ? -1 : HIT_LEAVE, 0,
-            mouseX, mouseY);
+        bookButton(
+            x + 7,
+            y + PAGE_H - 30,
+            x + PAGE_W - 7,
+            y + PAGE_H - 14,
+            tt("leave"),
+            STOP,
+            this.confirmLeave ? -1 : HIT_LEAVE,
+            0,
+            mouseX,
+            mouseY);
     }
 
     /** Right page, in a tourney: everyone's standing, you highlighted. */
@@ -1599,7 +1715,8 @@ public class GuiFishingLog extends GuiScreen {
             String who = r.me ? String.format(tt("you.name"), r.name) : r.name;
             this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(who, 64), x + 31, ry + 6, INK);
             String v = t.score(r.best, r.count);
-            this.fontRendererObj.drawString(v, x + PAGE_W - 11 - this.fontRendererObj.getStringWidth(v), ry + 6, INK_SOFT);
+            this.fontRendererObj
+                .drawString(v, x + PAGE_W - 11 - this.fontRendererObj.getStringWidth(v), ry + 6, INK_SOFT);
             ++k;
         }
         if (t.standings.isEmpty()) {
@@ -1622,13 +1739,24 @@ public class GuiFishingLog extends GuiScreen {
         drawRect(cx, cy, cx + w, cy + h, PAGE);
         marquee(String.format(tt("leave.ask"), t.name), cx + 6, cy + 6, w - 12, INK);
         int ty = cy + 20;
-        for (String line : this.fontRendererObj.listFormattedStringToWidth(tt("leave.warn"), (int) ((w - 12) / 0.75F))) {
+        for (String line : this.fontRendererObj
+            .listFormattedStringToWidth(tt("leave.warn"), (int) ((w - 12) / 0.75F))) {
             small(line, cx + 6, ty, INK_SOFT);
             ty += 8;
         }
         this.overlayHits = this.tourneyHits.size();
         bookButton(cx + 6, cy + h - 18, cx + 52, cy + h - 5, tt("stay"), PLAIN, HIT_STAY, 0, mouseX, mouseY);
-        bookButton(cx + w - 52, cy + h - 18, cx + w - 6, cy + h - 5, tt("leave.yes"), STOP, HIT_LEAVE_YES, 0, mouseX, mouseY);
+        bookButton(
+            cx + w - 52,
+            cy + h - 18,
+            cx + w - 6,
+            cy + h - 5,
+            tt("leave.yes"),
+            STOP,
+            HIT_LEAVE_YES,
+            0,
+            mouseX,
+            mouseY);
         GL11.glPopMatrix();
     }
 

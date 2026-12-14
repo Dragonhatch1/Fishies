@@ -52,7 +52,9 @@ public class AIPredatorHunt extends EntityAIBase {
      * a boat (or any vehicle), and not a creative player or a player on Peaceful.
      */
     public static boolean canAttack(EntitySwimmingFish fish, EntityLivingBase living) {
-        if (living == fish || !living.isEntityAlive() || !fish.isInMyLiquid(living) || living instanceof IFreshwaterLife) {
+        if (living == fish || !living.isEntityAlive()
+            || !fish.isInMyLiquid(living)
+            || living instanceof IFreshwaterLife) {
             return false;
         }
         // Safe in any boat, vanilla or modded, even one sitting low in the water: anything riding a vehicle rather

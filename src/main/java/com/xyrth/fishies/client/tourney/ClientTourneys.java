@@ -170,7 +170,8 @@ public final class ClientTourneys {
     public static String clock(long ms) {
         long s = ms / 1000L;
         long h = s / 3600, m = (s / 60) % 60, sec = s % 60;
-        return h > 0 ? String.format(Locale.ROOT, "%d:%02d:%02d", h, m, sec) : String.format(Locale.ROOT, "%d:%02d", m, sec);
+        return h > 0 ? String.format(Locale.ROOT, "%d:%02d:%02d", h, m, sec)
+            : String.format(Locale.ROOT, "%d:%02d", m, sec);
     }
 
     /** "1:42 left" style, hours and minutes. */

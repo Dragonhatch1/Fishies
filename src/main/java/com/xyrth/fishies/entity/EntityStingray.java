@@ -123,7 +123,9 @@ public abstract class EntityStingray extends EntitySwimmingFish {
         if (!isResting()) {
             this.buried = false;
             this.restedFor = 0;
-            if (this.isEntityAlive() && this.isInWater() && !this.hasSwimTarget() && this.getBaitHook() == null
+            if (this.isEntityAlive() && this.isInWater()
+                && !this.hasSwimTarget()
+                && this.getBaitHook() == null
                 && this.rand.nextInt(REST_CHANCE) == 0) {
                 this.restTimer = REST_MIN + this.rand.nextInt(REST_EXTRA);
                 setResting(true);
@@ -139,7 +141,9 @@ public abstract class EntityStingray extends EntitySwimmingFish {
             // Only a player right by it (or on it), being hurt, a bait, or losing its water gets it up.
             wake = playerWithin(1.0D) || this.getBaitHook() != null || this.hurtTime > 0 || !this.isInWater();
         } else {
-            wake = --this.restTimer <= 0 || this.hasSwimTarget() || this.getBaitHook() != null || this.hurtTime > 0
+            wake = --this.restTimer <= 0 || this.hasSwimTarget()
+                || this.getBaitHook() != null
+                || this.hurtTime > 0
                 || !this.isInWater();
         }
         if (wake) {

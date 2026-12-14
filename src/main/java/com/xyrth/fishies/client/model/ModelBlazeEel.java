@@ -85,7 +85,8 @@ public class ModelBlazeEel extends ModelBase {
         this.tail.rotateAngleY = MathHelper.sin(phase * 0.7F - 3.4F) * wave * 0.5F;
         this.head.rotateAngleY = -this.front.rotateAngleY * 0.8F;
         // The flames flicker: a quick, uneven sway.
-        this.frontFlame.rotateAngleZ = MathHelper.sin(ageInTicks * 0.9F) * 0.08F + MathHelper.sin(ageInTicks * 2.3F) * 0.05F;
+        this.frontFlame.rotateAngleZ = MathHelper.sin(ageInTicks * 0.9F) * 0.08F
+            + MathHelper.sin(ageInTicks * 2.3F) * 0.05F;
         this.middleFlame.rotateAngleZ = MathHelper.sin(ageInTicks * 1.1F + 1.0F) * 0.08F;
     }
 }

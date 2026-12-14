@@ -72,7 +72,9 @@ public class EntityObsidianRay extends EntityStingray {
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
-        if (!this.worldObj.isRemote && Config.obsidianRayCoolsLava && this.isEntityAlive() && isResting()
+        if (!this.worldObj.isRemote && Config.obsidianRayCoolsLava
+            && this.isEntityAlive()
+            && isResting()
             && this.rand.nextInt(COOL_CHANCE) == 0) {
             coolLavaBeside();
         }

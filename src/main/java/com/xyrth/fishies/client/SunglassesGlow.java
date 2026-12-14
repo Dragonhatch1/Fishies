@@ -45,7 +45,9 @@ public class SunglassesGlow {
     private static final ResourceLocation ICON = new ResourceLocation(
         Fishies.MODID,
         "textures/items/polarized_sunglasses.png");
-    /** The glow rims: how far each reaches out from the fish (blocks), and how strong it is. Widest and faintest last. */
+    /**
+     * The glow rims: how far each reaches out from the fish (blocks), and how strong it is. Widest and faintest last.
+     */
     private static final float[] RIM_REACH = { 0.03F, 0.06F, 0.1F };
     private static final float[] RIM_ALPHA = { 0.35F, 0.18F, 0.08F };
     /** Glow colour: a warm pale yellow. */
@@ -155,7 +157,8 @@ public class SunglassesGlow {
             .getEntitiesWithinAABB(EntitySwimmingFish.class, player.boundingBox.expand(range, range, range));
         for (Object o : nearby) {
             EntitySwimmingFish fish = (EntitySwimmingFish) o;
-            if (fish.getLiquid() != FishLiquid.LAVA || !fish.isInWater() || !fish.isEntityAlive()
+            if (fish.getLiquid() != FishLiquid.LAVA || !fish.isInWater()
+                || !fish.isEntityAlive()
                 || fish.getDistanceSqToEntity(player) > range * range) {
                 continue;
             }

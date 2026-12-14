@@ -1,7 +1,5 @@
 package com.xyrth.fishies.log;
 
-import cpw.mods.fml.common.Loader;
-
 import static com.xyrth.fishies.item.FishiesFood.ALLIGATOR_GAR;
 import static com.xyrth.fishies.item.FishiesFood.AMERICAN_SHAD;
 import static com.xyrth.fishies.item.FishiesFood.ARAPAIMA;
@@ -70,6 +68,8 @@ import java.util.List;
 
 import com.xyrth.fishies.item.FishiesFood;
 
+import cpw.mods.fml.common.Loader;
+
 /**
  * The habitat pages of the Fishing Log, one bookmark each, in bookmark order (top to bottom).
  *
@@ -101,8 +101,7 @@ public enum LogHabitat {
         BALA_SHARK, MOTORO_STINGRAY, ARAPAIMA, ALLIGATOR_GAR, BULL_SHARK, LARGETOOTH_SAWFISH,
         GIANT_FRESHWATER_STINGRAY),
     /** Lava in the Nether. */
-    LAVA_LAKES("lava_lakes", 0x8E2A20, MAGMA_MINNOW, CINDER_CARP, BLAZE_EEL, OBSIDIAN_RAY, GHAST_GAR,
-        MOLTEN_LEVIATHAN),
+    LAVA_LAKES("lava_lakes", 0x8E2A20, MAGMA_MINNOW, CINDER_CARP, BLAZE_EEL, OBSIDIAN_RAY, GHAST_GAR, MOLTEN_LEVIATHAN),
     /** Biomes O' Plenty's blood pools in the Nether. Only shown with Biomes O' Plenty installed. */
     BLOOD_POOLS("blood_pools", 0x6E1020, CLOTFISH, LEECH_LAMPREY, VEIN_WORM, HEARTFISH, VISCERAL_ANGLER),
     /** Nothing here yet. Only shown with Galacticraft installed. */
@@ -122,7 +121,8 @@ public enum LogHabitat {
     }
 
     /**
-     * Whether this page is in the log: Blood Pools only with Biomes O' Plenty, Space only with Galacticraft; every other
+     * Whether this page is in the log: Blood Pools only with Biomes O' Plenty, Space only with Galacticraft; every
+     * other
      * page always.
      */
     public boolean isShown() {

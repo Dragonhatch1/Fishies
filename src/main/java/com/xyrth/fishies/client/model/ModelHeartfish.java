@@ -70,7 +70,9 @@ public class ModelHeartfish extends ModelBase {
         float headPitch, float scale) {
         this.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch, scale, entity);
         // The whole fish swells with each heartbeat, about its middle.
-        float beat = entity instanceof EntityHeartfish ? ((EntityHeartfish) entity).getHeartbeat(ageInTicks - entity.ticksExisted) : 0.0F;
+        float beat = entity instanceof EntityHeartfish
+            ? ((EntityHeartfish) entity).getHeartbeat(ageInTicks - entity.ticksExisted)
+            : 0.0F;
         float swell = 1.0F + beat * 0.1F;
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, 20.0F * scale, 0.0F);

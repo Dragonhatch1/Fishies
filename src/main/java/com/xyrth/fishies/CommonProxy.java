@@ -34,8 +34,8 @@ import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageCatch;
 import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageServerBest;
-import com.xyrth.fishies.spawn.NetherStocker;
 import com.xyrth.fishies.spawn.LakeCaveStocker;
+import com.xyrth.fishies.spawn.NetherStocker;
 import com.xyrth.fishies.spawn.RiverTopUpSpawner;
 import com.xyrth.fishies.tackle.TackleRecipes;
 import com.xyrth.fishies.tourney.TourneyManager;
@@ -166,7 +166,8 @@ public class CommonProxy {
 
     /**
      * Polarized Sunglasses. Vanilla: iron, magma cream, iron over two glass panes. With GregTech: iron screw, ancient
-     * debris (Et Futurum Requiem), iron screw over iron rod, glass pane, iron rod (the vanilla one is used if no ancient
+     * debris (Et Futurum Requiem), iron screw over iron rod, glass pane, iron rod (the vanilla one is used if no
+     * ancient
      * debris is found).
      */
     private void registerSunglassesRecipe() {
@@ -175,10 +176,22 @@ public class CommonProxy {
             Block debris = GameRegistry.findBlock("etfuturum", "ancient_debris");
             if (debris != null && debris != Blocks.air) {
                 GameRegistry.addRecipe(
-                    new ShapedOreRecipe(out, "SDS", "RPR", 'S', "screwIron", 'D', debris, 'R', "stickIron", 'P', "paneGlass"));
+                    new ShapedOreRecipe(
+                        out,
+                        "SDS",
+                        "RPR",
+                        'S',
+                        "screwIron",
+                        'D',
+                        debris,
+                        'R',
+                        "stickIron",
+                        'P',
+                        "paneGlass"));
                 return;
             }
-            Fishies.LOG.warn("Polarized Sunglasses: no ancient debris found (Et Futurum Requiem); using the vanilla recipe");
+            Fishies.LOG
+                .warn("Polarized Sunglasses: no ancient debris found (Et Futurum Requiem); using the vanilla recipe");
         }
         GameRegistry.addRecipe(
             new ShapedOreRecipe(out, "IMI", "P P", 'I', "ingotIron", 'M', Items.magma_cream, 'P', "paneGlass"));

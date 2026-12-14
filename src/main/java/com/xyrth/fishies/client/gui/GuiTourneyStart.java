@@ -5,9 +5,9 @@ import java.util.List;
 
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
-import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -27,7 +27,8 @@ import com.xyrth.fishies.tourney.TourneyManager;
 import com.xyrth.fishies.tourney.TourneyType;
 
 /**
- * Start a Fishing Tourney (operators, from /fishies tourney start): a name, the type (Biggest, Smallest, Most Caught), the
+ * Start a Fishing Tourney (operators, from /fishies tourney start): a name, the type (Biggest, Smallest, Most Caught),
+ * the
  * fish, how many hours, and prizes for 1st, 2nd and 3rd place.
  *
  * <p>
@@ -123,7 +124,9 @@ public class GuiTourneyStart extends GuiContainer {
 
     // ---------------------------------------------------------------- layout
 
-    /** Type buttons share the row after the "Type" label, each sized to its text plus an equal share of the spare room. */
+    /**
+     * Type buttons share the row after the "Type" label, each sized to its text plus an equal share of the spare room.
+     */
     private int[] typeButton(int i) {
         TourneyType[] types = TourneyType.values();
         int x0 = this.left + 12 + this.fontRendererObj.getStringWidth(t("type"));
@@ -243,7 +246,8 @@ public class GuiTourneyStart extends GuiContainer {
         this.fontRendererObj.drawString(t("hours"), this.left + 112, this.top + 79, LABEL);
 
         for (int place = 0; place < Tourney.PLACES; ++place) {
-            this.fontRendererObj.drawString(t("place.label." + (place + 1)), this.left + 6, this.top + 101 + place * 20, LABEL);
+            this.fontRendererObj
+                .drawString(t("place.label." + (place + 1)), this.left + 6, this.top + 101 + place * 20, LABEL);
         }
         for (int i = 0; i < this.prizes.length; ++i) {
             int[] r = prizeSlot(i);
@@ -325,11 +329,8 @@ public class GuiTourneyStart extends GuiContainer {
         drawRect(r[0], r[1], r[2], r[3], fill);
         drawRect(r[0], r[3] - 1, r[2], r[3], 0x55000000);
         int tw = this.fontRendererObj.getStringWidth(label);
-        this.fontRendererObj.drawStringWithShadow(
-            label,
-            (r[0] + r[2] - tw) / 2,
-            (r[1] + r[3] - 8) / 2,
-            on ? 0xFFFFA0 : 0xFFFFFF);
+        this.fontRendererObj
+            .drawStringWithShadow(label, (r[0] + r[2] - tw) / 2, (r[1] + r[3] - 8) / 2, on ? 0xFFFFA0 : 0xFFFFFF);
     }
 
     private void drawSlotBox(int x, int y, int size) {
@@ -527,8 +528,9 @@ public class GuiTourneyStart extends GuiContainer {
 
     private int hoursValue() {
         try {
-            return Integer.parseInt(this.hours.getText()
-                .trim());
+            return Integer.parseInt(
+                this.hours.getText()
+                    .trim());
         } catch (NumberFormatException e) {
             return 1;
         }

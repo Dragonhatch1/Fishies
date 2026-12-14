@@ -72,11 +72,13 @@ public abstract class LakeCaveStocker {
             }
             // The height map stops just above the water surface (or above ice / lily pads on top of it).
             int surface = world.getHeightValue(x, z) - 1;
-            if (!FreshwaterHabitat.isWater(world, x, surface, z) && FreshwaterHabitat.isWater(world, x, surface - 1, z)) {
+            if (!FreshwaterHabitat.isWater(world, x, surface, z)
+                && FreshwaterHabitat.isWater(world, x, surface - 1, z)) {
                 --surface;
             }
             int y = surface - 1;
-            if (y < 1 || !FreshwaterHabitat.isWater(world, x, surface, z) || !FreshwaterHabitat.isWater(world, x, y, z)) {
+            if (y < 1 || !FreshwaterHabitat.isWater(world, x, surface, z)
+                || !FreshwaterHabitat.isWater(world, x, y, z)) {
                 return null;
             }
             FreshwaterHabitat.Lake lake = FreshwaterHabitat.surveyLake(world, x, y, z);
@@ -102,7 +104,8 @@ public abstract class LakeCaveStocker {
         }
 
         /**
-         * Going down the column from CAVE_Y_RANGE above the player to CAVE_Y_RANGE below, the first cave pool at least 2
+         * Going down the column from CAVE_Y_RANGE above the player to CAVE_Y_RANGE below, the first cave pool at least
+         * 2
          * deep. Skips water that isn't cave water (and up to a few pools per column).
          */
         @Override

@@ -25,7 +25,8 @@ public class AIFishWander extends EntityAIBase {
         // Minecraft only asks idle tasks whether to start every 3 ticks, so the per-tick chance is divided by 3.
         // By default that's about once every 3 seconds on average; some species (like the pike) wait much longer.
         int chancePerCheck = Math.max(1, this.fish.getWanderChance() / 3);
-        return this.fish.isInWater() && !this.fish.hasSwimTarget() && !this.fish.isDormant()
+        return this.fish.isInWater() && !this.fish.hasSwimTarget()
+            && !this.fish.isDormant()
             && this.fish.getRNG()
                 .nextInt(chancePerCheck) == 0;
     }

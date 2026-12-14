@@ -3,10 +3,10 @@ package com.xyrth.fishies.compat;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.item.ItemStack;
 
+import com.xyrth.fishies.client.gui.GuiTourneyStart;
+
 import codechicken.nei.api.API;
 import codechicken.nei.api.INEIGuiAdapter;
-
-import com.xyrth.fishies.client.gui.GuiTourneyStart;
 
 /**
  * NEI support (client): drag an item from NEI's item panel onto the Start a Fishing Tourney window's Fish slot or prize

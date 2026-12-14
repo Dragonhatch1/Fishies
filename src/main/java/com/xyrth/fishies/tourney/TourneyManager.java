@@ -53,7 +53,8 @@ public class TourneyManager {
     private static final int STANDINGS_SENT = 10;
 
     /**
-     * Clock steps are about a second apart. A gap longer than this (ms) means the server was frozen, the computer slept,
+     * Clock steps are about a second apart. A gap longer than this (ms) means the server was frozen, the computer
+     * slept,
      * or a single-player world was closed and opened again: that time doesn't count.
      */
     private static final long MAX_STEP_MS = 5000L;
@@ -261,10 +262,11 @@ public class TourneyManager {
         }
         data.markDirty();
         if (player.getUniqueID()
-            .equals(t.leader()) && !player.getUniqueID()
+            .equals(t.leader())
+            && !player.getUniqueID()
                 .equals(before)) {
-            IChatComponent msg = prefix()
-                .appendSibling(new ChatComponentTranslation("gui.fishies.tourney.msg.lead", a.name, t.name, score(t, a)));
+            IChatComponent msg = prefix().appendSibling(
+                new ChatComponentTranslation("gui.fishies.tourney.msg.lead", a.name, t.name, score(t, a)));
             msg.getChatStyle()
                 .setColor(EnumChatFormatting.GREEN);
             broadcast(msg);
@@ -366,14 +368,12 @@ public class TourneyManager {
     }
 
     private static IChatComponent prefix() {
-        return new ChatComponentText("[")
-            .appendSibling(new ChatComponentTranslation("gui.fishies.tourney.prefix"))
+        return new ChatComponentText("[").appendSibling(new ChatComponentTranslation("gui.fishies.tourney.prefix"))
             .appendText("] ");
     }
 
     private static void tell(EntityPlayer player, EnumChatFormatting colour, String key, Object... args) {
-        player.addChatMessage(
-            new ChatComponentTranslation(key, args).setChatStyle(new ChatStyle().setColor(colour)));
+        player.addChatMessage(new ChatComponentTranslation(key, args).setChatStyle(new ChatStyle().setColor(colour)));
     }
 
     private static void broadcast(IChatComponent msg) {

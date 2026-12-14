@@ -100,7 +100,9 @@ public class ItemFishiesSpawnEgg extends Item {
         }
 
         // Any liquid: water, lava, or a mod's fluid (Biomes O' Plenty blood is a Forge fluid, not a BlockLiquid).
-        if (world.getBlock(x, y, z).getMaterial().isLiquid()) {
+        if (world.getBlock(x, y, z)
+            .getMaterial()
+            .isLiquid()) {
             spawnAndUse(stack, player, world, x + 0.5D, y + 0.1D, z + 0.5D);
         }
         return stack;

@@ -13,7 +13,8 @@ import io.netty.buffer.ByteBuf;
 
 /**
  * Client to server: a Fishing Tourney request. Start (operators, with the settings from the Tourney window), join,
- * leave, claim prizes, or (operators) end a tourney now or cancel it. Handled on the server's next tick (see TourneyManager.queue).
+ * leave, claim prizes, or (operators) end a tourney now or cancel it. Handled on the server's next tick (see
+ * TourneyManager.queue).
  */
 public class MessageTourneyAction implements IMessage {
 

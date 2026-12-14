@@ -13,7 +13,8 @@ import com.xyrth.fishies.network.MessageOpenTourneyStart;
 import com.xyrth.fishies.network.MessageOpenTourneyStop;
 
 /**
- * /fishies tourney start: opens the window for starting a Fishing Tourney. /fishies tourney stop: the window for ending or
+ * /fishies tourney start: opens the window for starting a Fishing Tourney. /fishies tourney stop: the window for ending
+ * or
  * cancelling running ones. Server operators only (single player: with cheats
  * on). Players join tourneys from their Fishing Log instead.
  */
@@ -56,7 +57,9 @@ public class CommandFishies extends CommandBase {
         if (args.length == 1) {
             return getListOfStringsMatchingLastWord(args, "tourney");
         }
-        return args.length == 2 && "tourney".equalsIgnoreCase(args[0]) ? getListOfStringsMatchingLastWord(args, "start", "stop") : null;
+        return args.length == 2 && "tourney".equalsIgnoreCase(args[0])
+            ? getListOfStringsMatchingLastWord(args, "start", "stop")
+            : null;
     }
 
     @Override

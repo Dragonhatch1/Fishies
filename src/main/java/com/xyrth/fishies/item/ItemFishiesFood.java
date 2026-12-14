@@ -65,7 +65,8 @@ public class ItemFishiesFood extends ItemFood {
     @Override
     protected void onFoodEaten(ItemStack stack, World world, EntityPlayer player) {
         super.onFoodEaten(stack, world, player);
-        if (!world.isRemote && !this.cooked && FishiesFood.byDamage(stack.getItemDamage()) == FishiesFood.MBU_PUFFERFISH) {
+        if (!world.isRemote && !this.cooked
+            && FishiesFood.byDamage(stack.getItemDamage()) == FishiesFood.MBU_PUFFERFISH) {
             player.addPotionEffect(new PotionEffect(Potion.poison.id, 1200, 3));
             player.addPotionEffect(new PotionEffect(Potion.hunger.id, 300, 2));
             player.addPotionEffect(new PotionEffect(Potion.confusion.id, 300, 1));
@@ -82,15 +83,16 @@ public class ItemFishiesFood extends ItemFood {
             player.addPotionEffect(new PotionEffect(Potion.regeneration.id, 100, this.cooked ? 1 : 0));
         } else if ((food == FishiesFood.LEECH_LAMPREY || food == FishiesFood.VEIN_WORM) && !this.cooked
             && world.rand.nextFloat() < 0.3F) {
-            // Raw lamprey or vein worm: a 30% chance of Hunger for 30 seconds, like rotten flesh.
-            player.addPotionEffect(new PotionEffect(Potion.hunger.id, 600, 0));
-        }
+                // Raw lamprey or vein worm: a 30% chance of Hunger for 30 seconds, like rotten flesh.
+                player.addPotionEffect(new PotionEffect(Potion.hunger.id, 600, 0));
+            }
     }
 
     /** Lava and blood fish don't burn when dropped: they're dropped as a fireproof item. */
     @Override
     public boolean hasCustomEntity(ItemStack stack) {
-        return FishiesFood.byDamage(stack.getItemDamage()).isFireproof();
+        return FishiesFood.byDamage(stack.getItemDamage())
+            .isFireproof();
     }
 
     @Override
@@ -108,8 +110,7 @@ public class ItemFishiesFood extends ItemFood {
     /** item.fishies.raw.largemouth_bass, item.fishies.cooked.largemouth_bass, ... */
     @Override
     public String getUnlocalizedName(ItemStack stack) {
-        return this.getUnlocalizedName() + "."
-            + FishiesFood.byDamage(stack.getItemDamage()).name;
+        return this.getUnlocalizedName() + "." + FishiesFood.byDamage(stack.getItemDamage()).name;
     }
 
     @Override
