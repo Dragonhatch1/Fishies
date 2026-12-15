@@ -97,7 +97,20 @@ public enum FishiesFood {
     VEIN_WORM("vein_worm", FishiesSpecies.VEIN_WORM, true, 1, 0.1F, 3, 0.4F),
     /** Gives Regeneration, raw or cooked (see ItemFishiesFood). */
     HEARTFISH("heartfish", FishiesSpecies.HEARTFISH, true, 2, 0.2F, 6, 0.8F),
-    VISCERAL_ANGLER("visceral_angler", FishiesSpecies.VISCERAL_ANGLER, true, 3, 0.2F, 8, 0.9F);
+    VISCERAL_ANGLER("visceral_angler", FishiesSpecies.VISCERAL_ANGLER, true, 3, 0.2F, 8, 0.9F),
+    // Added later (kept at the end so existing item damage values don't move)
+    SIBERIAN_STURGEON("siberian_sturgeon", FishiesSpecies.SIBERIAN_STURGEON, true, 3, 0.2F, 8, 0.9F),
+    LENOK("lenok", FishiesSpecies.LENOK, true, 2, 0.1F, 6, 0.7F),
+    GOLOMYANKA("golomyanka", FishiesSpecies.GOLOMYANKA, true, 1, 0.1F, 3, 0.4F),
+    PADDLEFISH("paddlefish", FishiesSpecies.PADDLEFISH, true, 3, 0.2F, 8, 0.9F),
+    ZANDER("zander", FishiesSpecies.ZANDER, true, 2, 0.1F, 6, 0.7F),
+    CHAIN_PICKEREL("chain_pickerel", FishiesSpecies.CHAIN_PICKEREL, true, 2, 0.1F, 6, 0.7F),
+    ELECTRIC_EEL("electric_eel", FishiesSpecies.ELECTRIC_EEL, true, 2, 0.1F, 7, 0.8F),
+    AFRICAN_LUNGFISH("african_lungfish", FishiesSpecies.AFRICAN_LUNGFISH, true, 2, 0.1F, 6, 0.7F),
+    GOLIATH_TIGERFISH("goliath_tigerfish", FishiesSpecies.GOLIATH_TIGERFISH, true, 2, 0.1F, 7, 0.8F),
+    PUMICE_PUFFER("pumice_puffer", FishiesSpecies.PUMICE_PUFFER, true, 1, 0.1F, 5, 0.6F),
+    MARROW_EEL("marrow_eel", FishiesSpecies.MARROW_EEL, true, 2, 0.1F, 6, 0.7F),
+    RED_BELLIED_PACU("red_bellied_pacu", FishiesSpecies.RED_BELLIED_PACU, true, 2, 0.1F, 6, 0.7F);
     // The freshwater jellyfish has no food: it can't be caught.
 
     /** Used for the item names (item.fishies.raw.&lt;name&gt;) and icons (fishies:raw_&lt;name&gt;). */
@@ -136,11 +149,13 @@ public enum FishiesFood {
             case OBSIDIAN_RAY:
             case GHAST_GAR:
             case MOLTEN_LEVIATHAN:
+            case PUMICE_PUFFER:
             case LEECH_LAMPREY:
             case CLOTFISH:
             case VEIN_WORM:
             case HEARTFISH:
             case VISCERAL_ANGLER:
+            case MARROW_EEL:
                 return true;
             default:
                 return false;

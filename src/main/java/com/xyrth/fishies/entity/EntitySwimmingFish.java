@@ -601,6 +601,14 @@ public abstract class EntitySwimmingFish extends EntityCreature implements IFres
     public void onHooked() {}
 
     /**
+     * Called once when this fish is hooked, with the angler holding the rod (may be null). By default just
+     * {@link #onHooked()}; the electric eel shocks the angler.
+     */
+    public void onHooked(net.minecraft.entity.player.EntityPlayer angler) {
+        onHooked();
+    }
+
+    /**
      * Natural spawns: in river water between y 40 and 64, or in lake water (any height, open sky), and not inside
      * another mob. Which species can spawn where is decided in FreshwaterSpawning.
      */

@@ -11,6 +11,7 @@ import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.BiomeDictionary.Type;
 
 import com.xyrth.fishies.Config;
+import com.xyrth.fishies.entity.EntityAfricanLungfish;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
@@ -33,10 +34,12 @@ import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCaveCrayfish;
 import com.xyrth.fishies.entity.EntityCaveOctopus;
+import com.xyrth.fishies.entity.EntityChainPickerel;
 import com.xyrth.fishies.entity.EntityChub;
 import com.xyrth.fishies.entity.EntityCinderCarp;
 import com.xyrth.fishies.entity.EntityClotfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityElectricEel;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
 import com.xyrth.fishies.entity.EntityGhastGar;
@@ -44,6 +47,8 @@ import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityGlowfin;
+import com.xyrth.fishies.entity.EntityGoliathTigerfish;
+import com.xyrth.fishies.entity.EntityGolomyanka;
 import com.xyrth.fishies.entity.EntityHeartfish;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLakeTrout;
@@ -51,7 +56,9 @@ import com.xyrth.fishies.entity.EntityLakeWhitefish;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityLeechLamprey;
+import com.xyrth.fishies.entity.EntityLenok;
 import com.xyrth.fishies.entity.EntityMagmaMinnow;
+import com.xyrth.fishies.entity.EntityMarrowEel;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMoltenLeviathan;
@@ -61,12 +68,16 @@ import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityObsidianRay;
 import com.xyrth.fishies.entity.EntityOlm;
 import com.xyrth.fishies.entity.EntityOzarkCavefish;
+import com.xyrth.fishies.entity.EntityPaddlefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
+import com.xyrth.fishies.entity.EntityPumicePuffer;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
 import com.xyrth.fishies.entity.EntityRainbowSmelt;
+import com.xyrth.fishies.entity.EntityRedBelliedPacu;
 import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntitySheefish;
 import com.xyrth.fishies.entity.EntityShortheadRedhorse;
+import com.xyrth.fishies.entity.EntitySiberianSturgeon;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
 import com.xyrth.fishies.entity.EntitySlimySculpin;
 import com.xyrth.fishies.entity.EntitySmallmouthBass;
@@ -79,6 +90,7 @@ import com.xyrth.fishies.entity.EntityVisceralAngler;
 import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityWelsCatfish;
 import com.xyrth.fishies.entity.EntityYellowPerch;
+import com.xyrth.fishies.entity.EntityZander;
 
 /**
  * Spawn rules for Fishies creatures.
@@ -183,7 +195,12 @@ public class FreshwaterSpawning {
             add(list, EntityBarbel.class, Config.barbelWeight, 1, 2);
             add(list, EntityChub.class, Config.chubWeight, 2, 4);
             add(list, EntityShortheadRedhorse.class, Config.shortheadRedhorseWeight, 2, 3);
-            add(list, EntityWelsCatfish.class, rareWeight(list, LEGENDARY_ONE_IN), 1, 1);
+            // Rare, and found only here; weights from the same list so they don't thin each other out.
+            int rare = rareWeight(list);
+            int wels = rareWeight(list, LEGENDARY_ONE_IN);
+            add(list, EntityPaddlefish.class, rare, 1, 1);
+            add(list, EntityZander.class, rare, 1, 1);
+            add(list, EntityWelsCatfish.class, wels, 1, 1);
         }
         if ((river || swamp) && climate == FreshwaterHabitat.Climate.WARM) {
             add(list, EntityGiantRiverPrawn.class, Config.giantRiverPrawnWeight, 1, 2);
@@ -202,6 +219,7 @@ public class FreshwaterSpawning {
             int sheefish = rareWeight(list, RARE_RIVER_FISH_ONE_IN);
             int taimen = rareWeight(list, TAIMEN_ONE_IN);
             add(list, EntitySheefish.class, sheefish, 1, 1);
+            add(list, EntityLenok.class, sheefish, 1, 1);
             add(list, EntityTaimen.class, taimen, 1, 1);
         }
 
@@ -215,6 +233,8 @@ public class FreshwaterSpawning {
             int bull = rareWeight(list, BULL_SHARK_ONE_IN);
             int sawfish = rareWeight(list, SAWFISH_ONE_IN);
             add(list, EntityAlligatorGar.class, gar, 1, 1);
+            add(list, EntityElectricEel.class, gar, 1, 1);
+            add(list, EntityAfricanLungfish.class, gar, 1, 1);
             add(list, EntityBullShark.class, bull, 1, 1);
             add(list, EntityLargetoothSawfish.class, sawfish, 1, 1);
             add(list, EntityGiantFreshwaterStingray.class, sawfish, 1, 1);
@@ -302,6 +322,7 @@ public class FreshwaterSpawning {
         int rare = rareWeight(list, NETHER_RARE_ONE_IN);
         int legendary = rareWeight(list, NETHER_LEGENDARY_ONE_IN);
         add(list, EntityGhastGar.class, rare, 1, 1);
+        add(list, EntityPumicePuffer.class, rare, 1, 1);
         add(list, EntityMoltenLeviathan.class, legendary, 1, 1);
         return list;
     }
@@ -318,6 +339,7 @@ public class FreshwaterSpawning {
         int rare = rareWeight(list, NETHER_RARE_ONE_IN);
         int legendary = rareWeight(list, NETHER_LEGENDARY_ONE_IN);
         add(list, EntityHeartfish.class, rare, 1, 1);
+        add(list, EntityMarrowEel.class, rare, 1, 1);
         add(list, EntityVisceralAngler.class, legendary, 1, 1);
         return list;
     }
@@ -343,7 +365,13 @@ public class FreshwaterSpawning {
                     add(list, EntityLakeWhitefish.class, Config.lakeWhitefishWeight, 3, 5);
                     add(list, EntityBurbot.class, Config.burbotWeight, 1, 2);
                     add(list, EntityRainbowSmelt.class, Config.rainbowSmeltWeight, 4, 8);
-                    add(list, EntityArcticChar.class, rareWeight(list), 1, 1);
+                    int coldRare = rareWeight(list);
+                    add(list, EntityArcticChar.class, coldRare, 1, 1);
+                    add(list, EntityGolomyanka.class, coldRare, 1, 1);
+                    // Legendary, and only in lakes deep enough for it.
+                    if (lake.depth >= 3) {
+                        add(list, EntitySiberianSturgeon.class, rareWeight(list, LEGENDARY_ONE_IN), 1, 1);
+                    }
                 }
                 break;
 
@@ -365,6 +393,7 @@ public class FreshwaterSpawning {
                     int bowfin = rareWeight(list);
                     int muskie = rareWeight(list, LEGENDARY_ONE_IN);
                     add(list, EntityBowfin.class, bowfin, 1, 1);
+                    add(list, EntityChainPickerel.class, bowfin, 1, 1);
                     add(list, EntityMuskellunge.class, muskie, 1, 1);
                 } else {
                     add(list, EntityTadpoleShrimp.class, rareWeight(list), 1, 2);
@@ -386,6 +415,9 @@ public class FreshwaterSpawning {
                     add(list, EntityMotoroStingray.class, Config.motoroStingrayWeight, 1, 2);
                     add(list, EntityCatfish.class, Config.catfishWeight, 1, 2);
                     add(list, EntityGiantRiverPrawn.class, Config.giantRiverPrawnWeight, 1, 2);
+                    int tropicalRare = rareWeight(list);
+                    add(list, EntityGoliathTigerfish.class, tropicalRare, 1, 1);
+                    add(list, EntityRedBelliedPacu.class, tropicalRare, 1, 1);
 
                     if (lake.jungle && lake.depth >= ARAPAIMA_MIN_DEPTH) {
                         // Weighted so it's about 1 in ARAPAIMA_ONE_IN of the spawns here, whatever the other weights.

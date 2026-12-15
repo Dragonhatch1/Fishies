@@ -51,6 +51,8 @@ public final class FightProfile {
     private static final FightProfile ARAPAIMA = new FightProfile(1.6F, 20.0F, 0.02F, 25, 50, 0.18F);
     /** Sturgeon: slow, heavy and tireless. */
     private static final FightProfile STURGEON = new FightProfile(1.5F, 20.0F, 0.015F, 30, 60, 0.2F);
+    /** Siberian sturgeon: legendary. Like the lake sturgeon, but heavier and longer: slow, grinding runs. */
+    private static final FightProfile SIBERIAN_STURGEON = new FightProfile(2.0F, 28.0F, 0.012F, 40, 80, 0.16F);
     /** Mbu pufferfish: a slow, stubborn plod, no real runs. */
     private static final FightProfile PUFFER = new FightProfile(0.8F, 5.0F, 0.01F, 6, 12, 0.3F);
     /** Black piranha: small, but thrashes in quick bursts. */
@@ -126,6 +128,30 @@ public final class FightProfile {
             case BULL_TROUT:
             case ARCTIC_CHAR:
                 return SALMON;
+            case SIBERIAN_STURGEON:
+                return SIBERIAN_STURGEON;
+            case LENOK:
+                return SALMON;
+            case GOLOMYANKA:
+                return PANFISH;
+            case PADDLEFISH:
+                return STURGEON;
+            case ZANDER:
+                return PIKE;
+            case CHAIN_PICKEREL:
+                return PIKE;
+            case ELECTRIC_EEL:
+                return GAR;
+            case AFRICAN_LUNGFISH:
+                return HEAVY;
+            case GOLIATH_TIGERFISH:
+                return GAR;
+            case RED_BELLIED_PACU:
+                return HEAVY;
+            case PUMICE_PUFFER:
+                return PUFFER;
+            case MARROW_EEL:
+                return PIKE;
             case LAKE_TROUT:
             case BURBOT:
                 return HEAVY;

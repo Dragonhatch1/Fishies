@@ -6,7 +6,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
-import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.ai.AIPredatorHunt;
 
 import cpw.mods.fml.relauncher.Side;
@@ -25,6 +24,8 @@ public class EntityLargetoothSawfish extends EntitySwimmingFish {
     public static final int SWIPE_ANIM_TICKS = 10;
     /** How close (blocks, beyond its own hitbox) something has to be to get slashed. */
     private static final double SWIPE_REACH = 1.2D;
+    /** Damage (half-hearts) of each slash of the saw. */
+    private static final float SWIPE_DAMAGE = 3.0F;
     /** Ticks between swipes. */
     private static final int SWIPE_COOLDOWN = 30;
 
@@ -64,7 +65,7 @@ public class EntityLargetoothSawfish extends EntitySwimmingFish {
             if (!AIPredatorHunt.canAttack(this, living)) {
                 continue;
             }
-            if (living.attackEntityFrom(DamageSource.causeMobDamage(this), Config.sawfishSwipeDamage)) {
+            if (living.attackEntityFrom(DamageSource.causeMobDamage(this), SWIPE_DAMAGE)) {
                 // Knocked aside, away from the saw.
                 double dx = living.posX - this.posX;
                 double dz = living.posZ - this.posZ;

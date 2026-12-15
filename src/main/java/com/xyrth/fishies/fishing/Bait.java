@@ -85,7 +85,8 @@ public final class Bait {
             FishiesFood.BLIND_CAVEFISH,
             FishiesFood.OZARK_CAVEFISH,
             FishiesFood.BLIND_CAVE_EEL,
-            FishiesFood.OLM);
+            FishiesFood.OLM,
+            FishiesFood.AFRICAN_LUNGFISH);
 
         add(
             "insects",
@@ -100,7 +101,8 @@ public final class Bait {
             FishiesFood.CHUB,
             FishiesFood.PUMPKINSEED,
             FishiesFood.OZARK_CAVEFISH,
-            FishiesFood.GLOWFIN);
+            FishiesFood.GLOWFIN,
+            FishiesFood.LENOK);
 
         add(
             "crawfish",
@@ -115,7 +117,10 @@ public final class Bait {
             FishiesFood.GIANT_FRESHWATER_STINGRAY,
             FishiesFood.SMALLMOUTH_BASS,
             FishiesFood.BOWFIN,
-            FishiesFood.CAVE_OCTOPUS);
+            FishiesFood.CAVE_OCTOPUS,
+            FishiesFood.GOLOMYANKA,
+            FishiesFood.ELECTRIC_EEL,
+            FishiesFood.AFRICAN_LUNGFISH);
 
         add(
             "live",
@@ -133,7 +138,10 @@ public final class Bait {
             FishiesFood.LAKE_TROUT,
             FishiesFood.WELS_CATFISH,
             FishiesFood.MUSKELLUNGE,
-            FishiesFood.BOWFIN);
+            FishiesFood.BOWFIN,
+            FishiesFood.ZANDER,
+            FishiesFood.CHAIN_PICKEREL,
+            FishiesFood.GOLIATH_TIGERFISH);
 
         // Cold live bait: the small cold-water fish, for the cold predators.
         add(
@@ -141,12 +149,15 @@ public final class Bait {
             raw(FishiesFood.SLIMY_SCULPIN, FishiesFood.RAINBOW_SMELT),
             rawIcons(FishiesFood.SLIMY_SCULPIN, FishiesFood.RAINBOW_SMELT),
             FishiesFood.TAIMEN,
+            FishiesFood.SIBERIAN_STURGEON,
+            FishiesFood.ARCTIC_CHAR,
             FishiesFood.BULL_TROUT,
             FishiesFood.SHEEFISH,
             FishiesFood.LAKE_TROUT,
             FishiesFood.BURBOT,
             FishiesFood.NORTHERN_PIKE,
-            FishiesFood.WALLEYE);
+            FishiesFood.WALLEYE,
+            FishiesFood.LENOK);
 
         // Cave live bait: the small cave creatures, for the cave hunters.
         add(
@@ -154,7 +165,46 @@ public final class Bait {
             raw(FishiesFood.BLIND_CAVEFISH, FishiesFood.CAVE_CRAYFISH),
             rawIcons(FishiesFood.BLIND_CAVEFISH, FishiesFood.CAVE_CRAYFISH),
             FishiesFood.BLIND_CAVE_EEL,
-            FishiesFood.CAVE_OCTOPUS);
+            FishiesFood.CAVE_OCTOPUS,
+            FishiesFood.OLM);
+
+        // River live bait: chub, the small schooling fish of temperate rivers, for the wels catfish.
+        add(
+            "river_live",
+            raw(FishiesFood.CHUB),
+            rawIcons(FishiesFood.CHUB),
+            FishiesFood.WELS_CATFISH,
+            FishiesFood.ZANDER);
+
+        // Warm live bait: bala sharks, the small schooling fish of warm rivers and swamps, for the giant rays.
+        add(
+            "warm_live",
+            raw(FishiesFood.BALA_SHARK),
+            rawIcons(FishiesFood.BALA_SHARK),
+            FishiesFood.LARGETOOTH_SAWFISH,
+            FishiesFood.GIANT_FRESHWATER_STINGRAY,
+            FishiesFood.ALLIGATOR_GAR,
+            FishiesFood.BULL_SHARK,
+            FishiesFood.ELECTRIC_EEL,
+            FishiesFood.GOLIATH_TIGERFISH);
+
+        // Shad live bait: a whole American shad, for the big river hunters.
+        add(
+            "shad_live",
+            raw(FishiesFood.AMERICAN_SHAD),
+            rawIcons(FishiesFood.AMERICAN_SHAD),
+            FishiesFood.ALLIGATOR_GAR,
+            FishiesFood.BULL_SHARK);
+
+        // Crab bait: mitten crabs, the crustacean of temperate rivers, for the bottom feeders there.
+        add(
+            "crab",
+            raw(FishiesFood.MITTEN_CRAB),
+            rawIcons(FishiesFood.MITTEN_CRAB),
+            FishiesFood.LAKE_STURGEON,
+            FishiesFood.BARBEL,
+            FishiesFood.SHORTHEAD_REDHORSE,
+            FishiesFood.PADDLEFISH);
 
         // Nether wart: the small lava and blood fish nibble at it.
         add(
@@ -183,7 +233,8 @@ public final class Bait {
             FishiesFood.BLAZE_EEL,
             FishiesFood.OBSIDIAN_RAY,
             FishiesFood.GHAST_GAR,
-            FishiesFood.MOLTEN_LEVIATHAN);
+            FishiesFood.MOLTEN_LEVIATHAN,
+            FishiesFood.PUMICE_PUFFER);
 
         // Blood live bait: clotfish, for the blood pool hunters.
         add(
@@ -191,7 +242,9 @@ public final class Bait {
             raw(FishiesFood.CLOTFISH),
             rawIcons(FishiesFood.CLOTFISH),
             FishiesFood.LEECH_LAMPREY,
-            FishiesFood.VISCERAL_ANGLER);
+            FishiesFood.HEARTFISH,
+            FishiesFood.VISCERAL_ANGLER,
+            FishiesFood.MARROW_EEL);
 
         List<ItemStack> breadIcons = icons(new ItemStack(Items.bread));
         List<ItemStack> corn = OreDictionary.getOres("cropCorn");
@@ -211,7 +264,8 @@ public final class Bait {
             FishiesFood.BALA_SHARK,
             FishiesFood.BARBEL,
             FishiesFood.CHUB,
-            FishiesFood.TENCH);
+            FishiesFood.TENCH,
+            FishiesFood.RED_BELLIED_PACU);
 
         add(
             "flesh",
@@ -225,7 +279,8 @@ public final class Bait {
             FishiesFood.CLOTFISH,
             FishiesFood.LEECH_LAMPREY,
             FishiesFood.VEIN_WORM,
-            FishiesFood.VISCERAL_ANGLER);
+            FishiesFood.VISCERAL_ANGLER,
+            FishiesFood.MARROW_EEL);
 
         add(
             "shrimp",
@@ -245,7 +300,8 @@ public final class Bait {
             FishiesFood.SHORTHEAD_REDHORSE,
             FishiesFood.BLACK_CRAPPIE,
             FishiesFood.GLOWFIN,
-            FishiesFood.OLM);
+            FishiesFood.OLM,
+            FishiesFood.RED_BELLIED_PACU);
 
         // Roe: sturgeon caviar, a HarvestCraft dish (only there with HarvestCraft).
         if (CommonProxy.dish != null) {

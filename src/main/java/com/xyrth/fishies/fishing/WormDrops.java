@@ -6,7 +6,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.world.BlockEvent;
 
 import com.xyrth.fishies.CommonProxy;
-import com.xyrth.fishies.Config;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
@@ -16,13 +15,18 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
  */
 public class WormDrops {
 
+    /** Chance that digging up dirt or grass also drops Worms. */
+    private static final float WORM_CHANCE = 0.08F;
+    /** Chance that breaking leaves also drops Insects. */
+    private static final float INSECT_CHANCE = 0.05F;
+
     @SubscribeEvent
     public void onHarvestDrops(BlockEvent.HarvestDropsEvent event) {
         if (event.harvester == null || event.isSilkTouching || event.world.isRemote) {
             return;
         }
         if (event.block == Blocks.dirt || event.block == Blocks.grass) {
-            if (event.world.rand.nextFloat() < Config.wormDropChance) {
+            if (event.world.rand.nextFloat() < WORM_CHANCE) {
                 event.drops.add(new ItemStack(CommonProxy.worms));
             }
         } else if (event.block.isLeaves(event.world, event.x, event.y, event.z)) {
@@ -30,7 +34,7 @@ public class WormDrops {
             boolean shears = event.harvester.getCurrentEquippedItem() != null
                 && event.harvester.getCurrentEquippedItem()
                     .getItem() instanceof ItemShears;
-            if (!shears && event.world.rand.nextFloat() < Config.insectDropChance) {
+            if (!shears && event.world.rand.nextFloat() < INSECT_CHANCE) {
                 event.drops.add(new ItemStack(CommonProxy.insects));
             }
         }

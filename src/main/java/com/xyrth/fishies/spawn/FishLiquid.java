@@ -9,8 +9,6 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import com.xyrth.fishies.Config;
-
 import cpw.mods.fml.common.Loader;
 
 /**
@@ -91,21 +89,21 @@ public enum FishLiquid {
         return block == Blocks.lava || block == Blocks.flowing_lava;
     }
 
-    /** True for Biomes O' Plenty's blood (the block named in the config). Always false without Biomes O' Plenty. */
+    /** True for Biomes O' Plenty's blood (BiomesOPlenty:hell_blood). Always false without Biomes O' Plenty. */
     public static boolean isBlood(Block block) {
         Block blood = getBloodBlock();
         return blood != null && block == blood;
     }
 
     /**
-     * Biomes O' Plenty's blood block, looked up by the name in the config the first time it's needed. Null without
+     * Biomes O' Plenty's blood block (BiomesOPlenty:hell_blood), looked up the first time it's needed. Null without
      * Biomes O' Plenty, or if no block has that name.
      */
     public static Block getBloodBlock() {
         if (!bloodLooked) {
             bloodLooked = true;
             if (Loader.isModLoaded("BiomesOPlenty")) {
-                Block block = Block.getBlockFromName(Config.bloodFluidBlock);
+                Block block = Block.getBlockFromName("BiomesOPlenty:hell_blood");
                 bloodBlock = block == null || block == Blocks.air ? null : block;
             }
         }

@@ -30,11 +30,11 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * Keeps rivers stocked with fish, instead of Minecraft's random spawning.
  *
  * <p>
- * Every 2 seconds, in each world, it looks at the chunks between {@link #MIN_DISTANCE} and {@link #MAX_DISTANCE}
- * blocks from each player. Any chunk with river water that has fewer than {@link Config#riverFishPerChunk} river
- * creatures gets a group of river fish spawned straight into its river water (species chosen by
- * {@link FreshwaterSpawning#getRiverSpawns}). So every stretch of river ahead of you fills up evenly, while fish you've
- * left behind despawn as usual and make room.
+ * Every {@link Config#stockingInterval} seconds (2 by default), in each world, it looks at the chunks between {@link
+ * #MIN_DISTANCE} and {@link #MAX_DISTANCE} blocks from each player. Any chunk with river water that has fewer than
+ * {@link Config#riverFishPerChunk} river creatures gets a group of river fish spawned straight into its river water
+ * (species chosen by {@link FreshwaterSpawning#getRiverSpawns}). So every stretch of river ahead of you fills up
+ * evenly, while fish you've left behind despawn as usual and make room.
  *
  * <p>
  * It never loads or generates chunks, never spawns within {@link #MIN_DISTANCE} blocks of a player, does a limited
@@ -42,8 +42,6 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  */
 public class RiverTopUpSpawner {
 
-    /** Run every this many ticks (2 seconds). */
-    private static final int INTERVAL_TICKS = 40;
     /** Never spawn closer than this to a player, so fish don't pop in right next to you. */
     private static final double MIN_DISTANCE = 24.0D;
     /** Only fill chunks within this distance of a player. */
@@ -63,7 +61,7 @@ public class RiverTopUpSpawner {
         if (Config.riverFishPerChunk <= 0 || event.world.playerEntities.isEmpty()) {
             return;
         }
-        if (event.world.getTotalWorldTime() % INTERVAL_TICKS != 0) {
+        if (event.world.getTotalWorldTime() % (Config.stockingInterval * 20L) != 0) {
             return;
         }
         // Off with doMobSpawning or spawn-animals, like Minecraft's own spawner.

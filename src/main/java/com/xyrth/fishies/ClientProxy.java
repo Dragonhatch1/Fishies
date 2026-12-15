@@ -23,6 +23,7 @@ import com.xyrth.fishies.client.gui.ServerBestNotice;
 import com.xyrth.fishies.client.gui.TourneyHud;
 import com.xyrth.fishies.client.log.ClientFishingLog;
 import com.xyrth.fishies.client.log.ClientServerRecords;
+import com.xyrth.fishies.client.model.ModelAfricanLungfish;
 import com.xyrth.fishies.client.model.ModelAlligatorGar;
 import com.xyrth.fishies.client.model.ModelArapaima;
 import com.xyrth.fishies.client.model.ModelBlazeEel;
@@ -32,32 +33,43 @@ import com.xyrth.fishies.client.model.ModelCarp;
 import com.xyrth.fishies.client.model.ModelCatfish;
 import com.xyrth.fishies.client.model.ModelCaveCrayfish;
 import com.xyrth.fishies.client.model.ModelCaveEel;
+import com.xyrth.fishies.client.model.ModelChainPickerel;
 import com.xyrth.fishies.client.model.ModelCinderCarp;
 import com.xyrth.fishies.client.model.ModelClotfish;
 import com.xyrth.fishies.client.model.ModelCrawfish;
+import com.xyrth.fishies.client.model.ModelElectricEel;
 import com.xyrth.fishies.client.model.ModelGhastGar;
 import com.xyrth.fishies.client.model.ModelGiantRiverPrawn;
 import com.xyrth.fishies.client.model.ModelGlassShrimp;
 import com.xyrth.fishies.client.model.ModelGlowfin;
+import com.xyrth.fishies.client.model.ModelGoliathTigerfish;
+import com.xyrth.fishies.client.model.ModelGolomyanka;
 import com.xyrth.fishies.client.model.ModelHeartfish;
 import com.xyrth.fishies.client.model.ModelLeechLamprey;
+import com.xyrth.fishies.client.model.ModelLenok;
 import com.xyrth.fishies.client.model.ModelMagmaMinnow;
+import com.xyrth.fishies.client.model.ModelMarrowEel;
 import com.xyrth.fishies.client.model.ModelMittenCrab;
 import com.xyrth.fishies.client.model.ModelMoltenLeviathan;
 import com.xyrth.fishies.client.model.ModelObsidianRay;
 import com.xyrth.fishies.client.model.ModelOctopus;
 import com.xyrth.fishies.client.model.ModelOlm;
 import com.xyrth.fishies.client.model.ModelOzarkCavefish;
+import com.xyrth.fishies.client.model.ModelPaddlefish;
 import com.xyrth.fishies.client.model.ModelPanfish;
 import com.xyrth.fishies.client.model.ModelPike;
 import com.xyrth.fishies.client.model.ModelPiranha;
 import com.xyrth.fishies.client.model.ModelPufferfish;
+import com.xyrth.fishies.client.model.ModelPumicePuffer;
+import com.xyrth.fishies.client.model.ModelRedBelliedPacu;
 import com.xyrth.fishies.client.model.ModelRiverFish;
 import com.xyrth.fishies.client.model.ModelSawfish;
+import com.xyrth.fishies.client.model.ModelSiberianSturgeon;
 import com.xyrth.fishies.client.model.ModelSturgeon;
 import com.xyrth.fishies.client.model.ModelTadpoleShrimp;
 import com.xyrth.fishies.client.model.ModelVeinWorm;
 import com.xyrth.fishies.client.model.ModelVisceralAngler;
+import com.xyrth.fishies.client.model.ModelZander;
 import com.xyrth.fishies.client.render.RenderCrawfish;
 import com.xyrth.fishies.client.render.RenderCrustacean;
 import com.xyrth.fishies.client.render.RenderJellyfish;
@@ -67,6 +79,7 @@ import com.xyrth.fishies.client.render.RenderWaterSpit;
 import com.xyrth.fishies.client.sound.BlueCrawfishSounds;
 import com.xyrth.fishies.client.tourney.ClientTourneys;
 import com.xyrth.fishies.compat.NEICompat;
+import com.xyrth.fishies.entity.EntityAfricanLungfish;
 import com.xyrth.fishies.entity.EntityAlligatorGar;
 import com.xyrth.fishies.entity.EntityAmericanShad;
 import com.xyrth.fishies.entity.EntityArapaima;
@@ -89,10 +102,12 @@ import com.xyrth.fishies.entity.EntityCarp;
 import com.xyrth.fishies.entity.EntityCatfish;
 import com.xyrth.fishies.entity.EntityCaveCrayfish;
 import com.xyrth.fishies.entity.EntityCaveOctopus;
+import com.xyrth.fishies.entity.EntityChainPickerel;
 import com.xyrth.fishies.entity.EntityChub;
 import com.xyrth.fishies.entity.EntityCinderCarp;
 import com.xyrth.fishies.entity.EntityClotfish;
 import com.xyrth.fishies.entity.EntityCrawfish;
+import com.xyrth.fishies.entity.EntityElectricEel;
 import com.xyrth.fishies.entity.EntityFreshwaterDrum;
 import com.xyrth.fishies.entity.EntityFreshwaterJellyfish;
 import com.xyrth.fishies.entity.EntityGhastGar;
@@ -100,6 +115,8 @@ import com.xyrth.fishies.entity.EntityGiantFreshwaterStingray;
 import com.xyrth.fishies.entity.EntityGiantRiverPrawn;
 import com.xyrth.fishies.entity.EntityGlassShrimp;
 import com.xyrth.fishies.entity.EntityGlowfin;
+import com.xyrth.fishies.entity.EntityGoliathTigerfish;
+import com.xyrth.fishies.entity.EntityGolomyanka;
 import com.xyrth.fishies.entity.EntityHeartfish;
 import com.xyrth.fishies.entity.EntityLakeSturgeon;
 import com.xyrth.fishies.entity.EntityLakeTrout;
@@ -107,7 +124,9 @@ import com.xyrth.fishies.entity.EntityLakeWhitefish;
 import com.xyrth.fishies.entity.EntityLargemouthBass;
 import com.xyrth.fishies.entity.EntityLargetoothSawfish;
 import com.xyrth.fishies.entity.EntityLeechLamprey;
+import com.xyrth.fishies.entity.EntityLenok;
 import com.xyrth.fishies.entity.EntityMagmaMinnow;
+import com.xyrth.fishies.entity.EntityMarrowEel;
 import com.xyrth.fishies.entity.EntityMbuPufferfish;
 import com.xyrth.fishies.entity.EntityMittenCrab;
 import com.xyrth.fishies.entity.EntityMoltenLeviathan;
@@ -117,12 +136,16 @@ import com.xyrth.fishies.entity.EntityNorthernPike;
 import com.xyrth.fishies.entity.EntityObsidianRay;
 import com.xyrth.fishies.entity.EntityOlm;
 import com.xyrth.fishies.entity.EntityOzarkCavefish;
+import com.xyrth.fishies.entity.EntityPaddlefish;
 import com.xyrth.fishies.entity.EntityPeacockBass;
+import com.xyrth.fishies.entity.EntityPumicePuffer;
 import com.xyrth.fishies.entity.EntityPumpkinseed;
 import com.xyrth.fishies.entity.EntityRainbowSmelt;
+import com.xyrth.fishies.entity.EntityRedBelliedPacu;
 import com.xyrth.fishies.entity.EntitySalmon;
 import com.xyrth.fishies.entity.EntitySheefish;
 import com.xyrth.fishies.entity.EntityShortheadRedhorse;
+import com.xyrth.fishies.entity.EntitySiberianSturgeon;
 import com.xyrth.fishies.entity.EntitySignalCrayfish;
 import com.xyrth.fishies.entity.EntitySlimySculpin;
 import com.xyrth.fishies.entity.EntitySmallmouthBass;
@@ -136,6 +159,7 @@ import com.xyrth.fishies.entity.EntityWalleye;
 import com.xyrth.fishies.entity.EntityWaterSpit;
 import com.xyrth.fishies.entity.EntityWelsCatfish;
 import com.xyrth.fishies.entity.EntityYellowPerch;
+import com.xyrth.fishies.entity.EntityZander;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.log.ServerRecords;
 import com.xyrth.fishies.network.MessageCatch;
@@ -223,6 +247,42 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(
             EntityTaimen.class,
             new RenderSwimmingFish(new ModelRiverFish(), "taimen", 1.3F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntitySiberianSturgeon.class,
+            new RenderSwimmingFish(new ModelSiberianSturgeon(), "siberian_sturgeon", 0.8F));
+        // Rare fish, two found only in each habitat
+        RenderingRegistry
+            .registerEntityRenderingHandler(EntityLenok.class, new RenderSwimmingFish(new ModelLenok(), "lenok", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityGolomyanka.class,
+            new RenderSwimmingFish(new ModelGolomyanka(), "golomyanka", 0.35F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityPaddlefish.class,
+            new RenderSwimmingFish(new ModelPaddlefish(), "paddlefish", 0.7F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityZander.class,
+            new RenderSwimmingFish(new ModelZander(), "zander", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityChainPickerel.class,
+            new RenderSwimmingFish(new ModelChainPickerel(), "chain_pickerel", 0.5F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityElectricEel.class,
+            new RenderSwimmingFish(new ModelElectricEel(), "electric_eel", 0.8F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityAfricanLungfish.class,
+            new RenderSwimmingFish(new ModelAfricanLungfish(), "african_lungfish", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityGoliathTigerfish.class,
+            new RenderSwimmingFish(new ModelGoliathTigerfish(), "goliath_tigerfish", 0.75F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityRedBelliedPacu.class,
+            new RenderSwimmingFish(new ModelRedBelliedPacu(), "red_bellied_pacu", 0.6F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityPumicePuffer.class,
+            new RenderSwimmingFish(new ModelPumicePuffer(), "pumice_puffer", 0.55F));
+        RenderingRegistry.registerEntityRenderingHandler(
+            EntityMarrowEel.class,
+            new RenderSwimmingFish(new ModelMarrowEel(), "marrow_eel", 0.7F));
         RenderingRegistry.registerEntityRenderingHandler(
             EntityBullTrout.class,
             new RenderSwimmingFish(new ModelRiverFish(), "bull_trout", 0.75F));

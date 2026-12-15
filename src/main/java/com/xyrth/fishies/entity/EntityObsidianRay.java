@@ -4,7 +4,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
-import com.xyrth.fishies.Config;
 import com.xyrth.fishies.spawn.FishLiquid;
 
 /**
@@ -72,10 +71,7 @@ public class EntityObsidianRay extends EntityStingray {
     @Override
     public void onLivingUpdate() {
         super.onLivingUpdate();
-        if (!this.worldObj.isRemote && Config.obsidianRayCoolsLava
-            && this.isEntityAlive()
-            && isResting()
-            && this.rand.nextInt(COOL_CHANCE) == 0) {
+        if (!this.worldObj.isRemote && this.isEntityAlive() && isResting() && this.rand.nextInt(COOL_CHANCE) == 0) {
             coolLavaBeside();
         }
     }

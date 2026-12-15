@@ -30,7 +30,7 @@ import com.xyrth.fishies.spawn.FishLiquid;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 /**
- * Polarized Sunglasses, client side. While worn, every lava fish within {@link Config#sunglassesRange} blocks that's
+ * Polarized Sunglasses, client side. While worn, every lava fish within RANGE (24) blocks that's
  * swimming in lava, with nothing solid between it and your eyes, shows as a soft glowing outline through the lava. The
  * fish itself stays hidden. Also a faint amber tint over the screen and the glasses in the top right corner.
  *
@@ -41,6 +41,9 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
  * clears the depth buffer, so nothing else is affected.
  */
 public class SunglassesGlow {
+
+    /** Lava fish within this many blocks glow through the lava. */
+    private static final double RANGE = 24.0D;
 
     private static final ResourceLocation ICON = new ResourceLocation(
         Fishies.MODID,
@@ -147,7 +150,7 @@ public class SunglassesGlow {
     private List<EntitySwimmingFish> findGlowingFish(Minecraft mc, float pt) {
         List<EntitySwimmingFish> out = new ArrayList<EntitySwimmingFish>();
         EntityPlayer player = mc.thePlayer;
-        double range = Config.sunglassesRange;
+        double range = RANGE;
         long tick = mc.theWorld.getTotalWorldTime();
         Vec3 eye = Vec3.createVectorHelper(
             player.lastTickPosX + (player.posX - player.lastTickPosX) * pt,

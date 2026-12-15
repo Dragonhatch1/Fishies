@@ -11,8 +11,8 @@ import cpw.mods.fml.client.config.GuiUtils;
 import cpw.mods.fml.client.config.IConfigElement;
 
 /**
- * Mod Options entries for the Decorations tab that grey out while the "all decorations" switch at the top is off.
- * They follow the switch as it's clicked, before anything is saved.
+ * Mod Options entries for the Decorations tab that grey out while the "all decorations" switch at the top is off:
+ * Shader Sway and the per-decoration buttons. They follow the switch as it's clicked, before anything is saved.
  */
 public final class DecorConfigEntries {
 
@@ -30,7 +30,7 @@ public final class DecorConfigEntries {
     }
 
     /**
-     * A decoration's on/off (and shader sway). Forge's own BooleanEntry can't be extended (its constructor is
+     * Shader Sway. Forge's own BooleanEntry can't be extended (its constructor is
      * private), so this is the same true/false button built on ButtonEntry.
      */
     @SuppressWarnings("rawtypes")
@@ -121,11 +121,11 @@ public final class DecorConfigEntries {
         }
     }
 
-    /** A decoration's population. */
-    @SuppressWarnings({ "rawtypes", "unchecked" })
-    public static class DecorIntegerEntry extends GuiConfigEntries.IntegerEntry {
+    /** A decoration's button: opens its on/off and population. */
+    @SuppressWarnings("rawtypes")
+    public static class DecorCategoryEntry extends GuiConfigEntries.CategoryEntry {
 
-        public DecorIntegerEntry(GuiConfig owningScreen, GuiConfigEntries owningEntryList,
+        public DecorCategoryEntry(GuiConfig owningScreen, GuiConfigEntries owningEntryList,
             IConfigElement configElement) {
             super(owningScreen, owningEntryList, configElement);
         }

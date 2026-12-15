@@ -189,10 +189,6 @@ public final class FreshwaterHabitat {
      * temperate. Snowy rivers are always cold, swamps always warm, and rivers from biome mods that are already tagged
      * hot
      * or cold use that.
-     *
-     * <p>
-     * (It used to take a majority vote of 8 spots 24 blocks out by biome tag, and fell back to temperate on any tie or
-     * when those spots landed in the river itself, which happens easily on wide rivers.)
      */
     public static Climate getRiverClimate(World world, int x, int z) {
         BiomeGenBase here = world.getBiomeGenForCoords(x, z);

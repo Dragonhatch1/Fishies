@@ -113,6 +113,30 @@ public final class FishSizes {
                 return new Range(40.0F, 65.0F, 120.0F, 4F);
             case ARCTIC_CHAR:
                 return new Range(30.0F, 50.0F, 90.0F, 1.8F);
+            case SIBERIAN_STURGEON:
+                return new Range(100.0F, 150.0F, 200.0F, 28.0F);
+            case LENOK:
+                return new Range(30.0F, 45.0F, 70.0F, 1.2F);
+            case GOLOMYANKA:
+                return new Range(12.0F, 16.0F, 22.0F, 0.05F);
+            case PADDLEFISH:
+                return new Range(90.0F, 140.0F, 220.0F, 25.0F);
+            case ZANDER:
+                return new Range(40.0F, 60.0F, 100.0F, 3.5F);
+            case CHAIN_PICKEREL:
+                return new Range(30.0F, 45.0F, 75.0F, 1.0F);
+            case ELECTRIC_EEL:
+                return new Range(100.0F, 160.0F, 250.0F, 12.0F);
+            case AFRICAN_LUNGFISH:
+                return new Range(50.0F, 80.0F, 130.0F, 4.0F);
+            case GOLIATH_TIGERFISH:
+                return new Range(50.0F, 90.0F, 150.0F, 15.0F);
+            case RED_BELLIED_PACU:
+                return new Range(30.0F, 50.0F, 90.0F, 5.0F);
+            case PUMICE_PUFFER:
+                return new Range(20.0F, 30.0F, 45.0F, 1.5F);
+            case MARROW_EEL:
+                return new Range(60.0F, 90.0F, 140.0F, 3.0F);
             case LAKE_WHITEFISH:
                 return new Range(30.0F, 45.0F, 75.0F, 1.2F);
             case BURBOT:

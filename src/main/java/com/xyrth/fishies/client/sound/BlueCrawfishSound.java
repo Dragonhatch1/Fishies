@@ -34,10 +34,6 @@ public class BlueCrawfishSound extends MovingSound {
         updatePosition();
     }
 
-    public EntityCrawfish getCrawfish() {
-        return this.crawfish;
-    }
-
     @Override
     public void update() {
         if (this.crawfish.isDead || !this.crawfish.isBlue()) {
