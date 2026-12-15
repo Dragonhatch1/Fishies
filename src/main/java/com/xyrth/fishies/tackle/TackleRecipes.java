@@ -93,10 +93,21 @@ public final class TackleRecipes {
         return new ItemStack(item != null ? item : Items.leather);
     }
 
-    /** True in single player: the game's own (integrated) server, not opened to LAN. */
+    /**
+     * True in single player: the game's own (integrated) server, not opened to LAN. Always false on a dedicated
+     * server, which doesn't have the IntegratedServer class at all, so it's only touched in {@link Integrated}.
+     */
     public static boolean singlePlayer() {
         MinecraftServer server = MinecraftServer.getServer();
-        return server instanceof IntegratedServer && !((IntegratedServer) server).getPublic();
+        return server != null && !server.isDedicatedServer() && Integrated.notOnLan(server);
+    }
+
+    /** Kept apart so a dedicated server never loads IntegratedServer (a client-only class). */
+    private static final class Integrated {
+
+        static boolean notOnLan(MinecraftServer server) {
+            return server instanceof IntegratedServer && !((IntegratedServer) server).getPublic();
+        }
     }
 
     /** A shaped recipe that only works in single player (see TackleRecipes). */
