@@ -73,7 +73,6 @@ gui.fishies.log.hint=点击书签切换栖息地。
 gui.fishies.log.best=个人最佳纪录
 gui.fishies.log.length=长度
 gui.fishies.log.weight=重量
-gui.fishies.log.notcaught=尚未捕获
 gui.fishies.log.caught=总捕获数
 gui.fishies.log.server.biggest=全服最大纪录
 gui.fishies.log.server.smallest=全服最小纪录
@@ -134,7 +133,7 @@ gui.fishies.log.habitat.blood_pools=血池
 gui.fishies.log.habitat.space=太空
 gui.fishies.log.habitat.empty=目前还没有发现生活在这里的生物。
 
-# HarvestCraft 菜肴
+# HarvestCraft dishes
 item.fishies.dish.blackened_catfish.name=黑椒煎鲶鱼
 item.fishies.dish.crawfish_boil.name=香料煮小龙虾
 item.fishies.dish.panfish_fry.name=香煎小型淡水鱼
@@ -152,7 +151,7 @@ item.fishies.dish.drum_chowder.name=淡水鼓鱼浓汤
 item.fishies.dish.prawn_scampi.name=蒜香罗氏沼虾
 item.fishies.dish.steamed_mitten_crab.name=清蒸中华绒螯蟹
 
-# 鱼饵
+# Bait
 item.fishies.worms.name=蚯蚓
 fishies.bait.tooltip=钓鱼鱼饵
 gui.fishies.log.rumour=传闻
@@ -169,10 +168,10 @@ gui.fishies.log.peacock_bass.rumour=以小龙虾和小鱼为食。
 gui.fishies.log.arapaima.rumour=只有活鱼才能引起它的兴趣。
 gui.fishies.log.american_shad.rumour=会吃蚯蚓和面包屑。
 gui.fishies.log.freshwater_drum.rumour=喜欢咬碎小龙虾和虾。
-gui.fishies.log.lake_sturgeon.rumour=会在水底翻找虾和鱼卵。
+gui.fishies.log.lake_sturgeon.rumour=会在水底搜寻螃蟹、虾和鱼卵。
 gui.fishies.log.alligator_gar.rumour=只吃肉：小鱼，甚至更大的猎物。
 
-# 射水鱼
+# Archerfish
 entity.fishies.Archerfish.name=射水鱼
 entity.fishies.WaterSpit.name=水柱
 item.fishies.raw.archerfish.name=生射水鱼
@@ -182,7 +181,7 @@ gui.fishies.log.archerfish.where=温暖的湖泊、河流和沼泽。
 gui.fishies.log.archerfish.habit=会向岸边的人喷射水柱。
 gui.fishies.log.archerfish.rumour=会射落上方树叶上的虫子。
 
-# 姆布河豚、黑食人鱼和淡水水母
+# Mbu pufferfish, black piranha, freshwater jellyfish
 entity.fishies.MbuPufferfish.name=姆布河豚
 item.fishies.raw.mbu_pufferfish.name=生姆布河豚
 item.fishies.cooked.mbu_pufferfish.name=熟姆布河豚
@@ -197,7 +196,7 @@ gui.fishies.log.black_piranha.habit=会攻击所有与它同游的生物。鱼�
 gui.fishies.log.black_piranha.rumour=它出没时，小鱼会消失，腐肉也一样。
 entity.fishies.FreshwaterJellyfish.name=淡水水母
 
-# 牛鲨、大齿锯鳐和银鲨
+# Bull shark, largetooth sawfish, bala shark
 entity.fishies.BullShark.name=牛鲨
 item.fishies.raw.bull_shark.name=生牛鲨
 item.fishies.cooked.bull_shark.name=熟牛鲨
@@ -217,7 +216,7 @@ gui.fishies.log.bala_shark.where=温暖的河流、湖泊和沼泽，通常成�
 gui.fishies.log.bala_shark.habit=它其实根本不是鲨鱼。生性胆小，咬钩前会先试探。
 gui.fishies.log.bala_shark.rumour=会浮到水面捕食虫子和面包屑。
 
-# 淡水魟鱼
+# Freshwater stingrays
 entity.fishies.MotoroStingray.name=珍珠魟
 item.fishies.raw.motoro_stingray.name=生珍珠魟
 item.fishies.cooked.motoro_stingray.name=熟珍珠魟
@@ -229,9 +228,9 @@ item.fishies.raw.giant_freshwater_stingray.name=生巨型淡水魟
 item.fishies.cooked.giant_freshwater_stingray.name=熟巨型淡水魟
 gui.fishies.log.giant_freshwater_stingray.where=温暖河流的河床和深水温暖湖泊的湖底。传说级。
 gui.fishies.log.giant_freshwater_stingray.habit=触碰它会遭到猛烈蜇击。上钩后，它会紧贴河床不肯松开。
-gui.fishies.log.giant_freshwater_stingray.rumour=会在水底翻找蚯蚓、虾和小龙虾。
+gui.fishies.log.giant_freshwater_stingray.rumour=会在水底翻找蠕虫、虾、小龙虾，偶尔也捕食小鱼。
 
-# 寒冷水域
+# Cold waters
 entity.fishies.ArcticGrayling.name=北极茴鱼
 item.fishies.raw.arctic_grayling.name=生北极茴鱼
 item.fishies.cooked.arctic_grayling.name=熟北极茴鱼
@@ -244,6 +243,78 @@ item.fishies.cooked.taimen.name=熟哲罗鲑
 gui.fishies.log.taimen.where=寒冷的河流。传说级。
 gui.fishies.log.taimen.habit=体型巨大的警觉型鲑鱼。只发动一次攻击，但力道惊人。
 gui.fishies.log.taimen.rumour=会猎食其他鱼类：鲈鱼、蓝鳃太阳鱼、杜父鱼和胡瓜鱼。
+entity.fishies.SiberianSturgeon.name=西伯利亚鲟
+item.fishies.raw.siberian_sturgeon.name=生西伯利亚鲟
+item.fishies.cooked.siberian_sturgeon.name=熟西伯利亚鲟
+gui.fishies.log.siberian_sturgeon.where=深水寒冷湖泊。传说级鱼类。
+gui.fishies.log.siberian_sturgeon.habit=一种古老的披甲巨鱼，常在湖底巡游。
+gui.fishies.log.siberian_sturgeon.rumour=会跟随胡瓜鱼群潜入深水区。
+entity.fishies.Lenok.name=细鳞鱼
+item.fishies.raw.lenok.name=生细鳞鱼
+item.fishies.cooked.lenok.name=熟细鳞鱼
+gui.fishies.log.lenok.where=寒冷河流。稀有。
+gui.fishies.log.lenok.habit=一种身上带有斑点的河鳟，会跃出水面捕食昆虫。
+gui.fishies.log.lenok.rumour=捕食杜父鱼，也会迅速吞食昆虫。
+entity.fishies.Golomyanka.name=高白鱼
+item.fishies.raw.golomyanka.name=生高白鱼
+item.fishies.cooked.golomyanka.name=熟高白鱼
+gui.fishies.log.golomyanka.where=深水寒冷湖泊。稀有。
+gui.fishies.log.golomyanka.habit=身体半透明，呈粉红色，常年栖息在深水区。
+gui.fishies.log.golomyanka.rumour=会在深水区啄食螯虾。
+entity.fishies.Paddlefish.name=匙吻鲟
+item.fishies.raw.paddlefish.name=生匙吻鲟
+item.fishies.cooked.paddlefish.name=熟匙吻鲟
+gui.fishies.log.paddlefish.where=温带河流。稀有。
+gui.fishies.log.paddlefish.habit=用长长的桨状吻部在开阔水域中巡游。
+gui.fishies.log.paddlefish.rumour=沿着河底探寻螃蟹。
+entity.fishies.Zander.name=梭鲈
+item.fishies.raw.zander.name=生梭鲈
+item.fishies.cooked.zander.name=熟梭鲈
+gui.fishies.log.zander.where=温带河流。稀有。
+gui.fishies.log.zander.habit=一种眼神呆滞的猎手，常在黄昏时捕食。
+gui.fishies.log.zander.rumour=追捕欧鲌等其他小型鱼类。
+entity.fishies.ChainPickerel.name=链狗鱼
+item.fishies.raw.chain_pickerel.name=生链狗鱼
+item.fishies.cooked.chain_pickerel.name=熟链狗鱼
+gui.fishies.log.chain_pickerel.where=温带湖泊。稀有。
+gui.fishies.log.chain_pickerel.habit=一种小型狗鱼，会藏在水草间伏击猎物。
+gui.fishies.log.chain_pickerel.rumour=会袭击蓝鳃太阳鱼、黄鲈鱼等小型鱼类。
+entity.fishies.ElectricEel.name=电鳗
+item.fishies.raw.electric_eel.name=生电鳗
+item.fishies.cooked.electric_eel.name=熟电鳗
+gui.fishies.log.electric_eel.where=沼泽和温暖的河流。稀有。
+gui.fishies.log.electric_eel.habit=碰到它会遭到电击，就连把它钓上来也不例外。
+gui.fishies.log.electric_eel.rumour=会电晕小鱼和小龙虾。
+entity.fishies.AfricanLungfish.name=非洲肺鱼
+item.fishies.raw.african_lungfish.name=生非洲肺鱼
+item.fishies.cooked.african_lungfish.name=熟非洲肺鱼
+gui.fishies.log.african_lungfish.where=沼泽和温暖的河流。稀有。
+gui.fishies.log.african_lungfish.habit=能够呼吸空气，即使离开水中也能存活很长时间。
+gui.fishies.log.african_lungfish.rumour=会在泥中翻找蠕虫和小龙虾。
+entity.fishies.GoliathTigerfish.name=巨型虎鱼
+item.fishies.raw.goliath_tigerfish.name=生巨型虎鱼
+item.fishies.cooked.goliath_tigerfish.name=熟巨型虎鱼
+gui.fishies.log.goliath_tigerfish.where=温暖的湖泊。稀有。
+gui.fishies.log.goliath_tigerfish.habit=满口利齿，浑身肌肉，搏斗起来异常凶猛。
+gui.fishies.log.goliath_tigerfish.rumour=会捕食银鲨、蓝鳃太阳鱼等小型鱼类。
+entity.fishies.RedBelliedPacu.name=红腹巨脂鲤
+item.fishies.raw.red_bellied_pacu.name=生红腹巨脂鲤
+item.fishies.cooked.red_bellied_pacu.name=熟红腹巨脂鲤
+gui.fishies.log.red_bellied_pacu.where=温暖的湖泊。稀有。
+gui.fishies.log.red_bellied_pacu.habit=食人鱼的近亲，长着令人不安的、酷似人类的牙齿。
+gui.fishies.log.red_bellied_pacu.rumour=以水果和坚果为食，也喜欢面包和虾。
+entity.fishies.PumicePuffer.name=浮石河豚
+item.fishies.raw.pumice_puffer.name=生浮石河豚
+item.fishies.cooked.pumice_puffer.name=熟浮石河豚
+gui.fishies.log.pumice_puffer.where=熔岩湖。稀有。
+gui.fishies.log.pumice_puffer.habit=漂浮在熔岩表面。靠近时会鼓起身体并灼伤你。
+gui.fishies.log.pumice_puffer.rumour=会吞食岩浆小鱼。
+entity.fishies.MarrowEel.name=骨髓鳗
+item.fishies.raw.marrow_eel.name=生骨髓鳗
+item.fishies.cooked.marrow_eel.name=熟骨髓鳗
+gui.fishies.log.marrow_eel.where=血池。稀有。
+gui.fishies.log.marrow_eel.habit=一种苍白而多骨的鳗鱼，潜伏在血池中。
+gui.fishies.log.marrow_eel.rumour=凝血鱼或任何腐烂的食物。
 entity.fishies.BullTrout.name=公牛鳟
 item.fishies.raw.bull_trout.name=生公牛鳟
 item.fishies.cooked.bull_trout.name=熟公牛鳟
@@ -273,7 +344,7 @@ item.fishies.raw.arctic_char.name=生北极红点鲑
 item.fishies.cooked.arctic_char.name=熟北极红点鲑
 gui.fishies.log.arctic_char.where=寒冷的湖泊。十分罕见。
 gui.fishies.log.arctic_char.habit=十分谨慎。以它的体型来说，挣扎得相当猛烈。
-gui.fishies.log.arctic_char.rumour=会从水底捡食虾和蚯蚓。
+gui.fishies.log.arctic_char.rumour=会在水底啄食虾和蠕虫，也会追捕胡瓜鱼。
 entity.fishies.LakeWhitefish.name=湖白鲑
 item.fishies.raw.lake_whitefish.name=生湖白鲑
 item.fishies.cooked.lake_whitefish.name=熟湖白鲑
@@ -293,7 +364,7 @@ gui.fishies.log.rainbow_smelt.where=寒冷的湖泊，通常大群活动。
 gui.fishies.log.rainbow_smelt.habit=体型细小，食欲旺盛。
 gui.fishies.log.rainbow_smelt.rumour=会啄食细小的虾。
 
-# 温带水域
+# Temperate waters
 entity.fishies.SmallmouthBass.name=小口黑鲈
 item.fishies.raw.smallmouth_bass.name=生小口黑鲈
 item.fishies.cooked.smallmouth_bass.name=熟小口黑鲈
@@ -305,7 +376,7 @@ item.fishies.raw.barbel.name=生拟鲤
 item.fishies.cooked.barbel.name=熟拟鲤
 gui.fishies.log.barbel.where=温带河流的河床。
 gui.fishies.log.barbel.habit=会长时间含着鱼饵试探。
-gui.fishies.log.barbel.rumour=会在水底翻找蚯蚓，也喜欢面包。
+gui.fishies.log.barbel.rumour=会翻找蠕虫和螃蟹，也喜欢面包。
 entity.fishies.Chub.name=欧鲌
 item.fishies.raw.chub.name=生欧鲌
 item.fishies.cooked.chub.name=熟欧鲌
@@ -317,7 +388,7 @@ item.fishies.raw.shorthead_redhorse.name=生短头亚口鱼
 item.fishies.cooked.shorthead_redhorse.name=熟短头亚口鱼
 gui.fishies.log.shorthead_redhorse.where=温带河流的河床。
 gui.fishies.log.shorthead_redhorse.habit=会慢慢地将鱼饵吸入口中。
-gui.fishies.log.shorthead_redhorse.rumour=会在水底翻找蚯蚓和虾。
+gui.fishies.log.shorthead_redhorse.rumour=会在水底寻找蠕虫、虾和螃蟹。
 entity.fishies.WelsCatfish.name=欧洲六须鲶
 item.fishies.raw.wels_catfish.name=生欧洲六须鲶
 item.fishies.cooked.wels_catfish.name=熟欧洲六须鲶
@@ -355,7 +426,7 @@ gui.fishies.log.bowfin.where=温带湖泊。十分罕见。
 gui.fishies.log.bowfin.habit=会浮到水面吞咽空气。攻击毫无预兆。
 gui.fishies.log.bowfin.rumour=活鱼、小龙虾，甚至腐肉都可以。
 
-# 洞穴
+# Caves
 entity.fishies.CaveOctopus.name=洞穴章鱼
 item.fishies.raw.cave_octopus.name=生洞穴章鱼
 item.fishies.cooked.cave_octopus.name=熟洞穴章鱼
@@ -391,7 +462,7 @@ item.fishies.raw.olm.name=生洞螈
 item.fishies.cooked.olm.name=熟洞螈
 gui.fishies.log.olm.where=黑暗洞穴水池的底部。传说级。
 gui.fishies.log.olm.habit=它根本不是鱼。行动缓慢、胆小，而且非常古老。
-gui.fishies.log.olm.rumour=蚯蚓和小虾。
+gui.fishies.log.olm.rumour=蠕虫、小虾以及小型洞穴生物。
 entity.fishies.MagmaMinnow.name=岩浆小鱼
 item.fishies.raw.magma_minnow.name=生岩浆小鱼
 item.fishies.cooked.magma_minnow.name=熟岩浆小鱼
@@ -451,7 +522,7 @@ item.fishies.raw.heartfish.name=生心脏鱼
 item.fishies.cooked.heartfish.name=熟心脏鱼
 gui.fishies.log.heartfish.where=血池。十分罕见。
 gui.fishies.log.heartfish.habit=会像心跳一样搏动。食用后可以恢复伤势。
-gui.fishies.log.heartfish.rumour=下界疣。
+gui.fishies.log.heartfish.rumour=下界疣，或少量凝血鱼。
 entity.fishies.VisceralAngler.name=内脏鮟鱇
 item.fishies.raw.visceral_angler.name=生内脏鮟鱇
 item.fishies.cooked.visceral_angler.name=熟内脏鮟鱇
@@ -463,12 +534,12 @@ entity.fishies.CaveCrayfish.name=洞穴螯虾
 item.fishies.raw.cave_crayfish.name=生洞穴螯虾
 item.fishies.cooked.cave_crayfish.name=熟洞穴螯虾
 
-# 闪光变种
+# Shiny variants
 gui.fishies.log.shiny.show=点击查看闪光形态
 gui.fishies.log.shiny.back=点击恢复普通颜色
 gui.fishies.log.shiny.none=尚未捕获闪光个体
 
-# 钓具箱
+# Tacklebox
 item.fishies.tacklebox.plain.name=钓具箱
 item.fishies.tacklebox.wood.name=木制钓具箱
 item.fishies.tacklebox.iron.name=铁制钓具箱
@@ -486,8 +557,6 @@ item.fishies.polarized_sunglasses.helmet=装备于头盔栏位
 item.fishies.netherite_rod.name=下界合金钓竿
 item.fishies.netherite_rod.tip=防火浮漂：可在熔岩中钓鱼
 fishies.bobber.burned=你的浮漂被熔岩烧毁了！
-
-# 钓鱼比赛
 gui.fishies.tourney.title=创建钓鱼比赛
 gui.fishies.tourney.name=名称
 gui.fishies.tourney.type=比赛类型
@@ -564,7 +633,7 @@ gui.fishies.tourney.leave.warn=退出后，你的捕获记录将从排行榜中�
 gui.fishies.tourney.stay=留下
 gui.fishies.tourney.leave.yes=退出
 
-# 停止钓鱼比赛（/fishies tourney stop）
+# Stop a Tourney (/fishies tourney stop)
 gui.fishies.tourney.stop.title=停止比赛
 gui.fishies.tourney.stop.none=当前没有正在进行的比赛。
 gui.fishies.tourney.stop.none.how=使用 /fishies tourney start 开始比赛。
@@ -582,7 +651,7 @@ gui.fishies.tourney.stop.back=返回
 gui.fishies.tourney.stop.note.ended=%s 已结束，获胜者可以领取奖励。
 gui.fishies.tourney.stop.note.cancelled=%s 已取消，已通知所有玩家。
 
-# 模组设置：HUD
+# Mod Options: hud
 fishies.config.hud=HUD
 fishies.config.hud.tooltip=显示在游戏画面上的内容：钓鱼比赛追踪器。
 fishies.config.hud.move=移动钓鱼比赛追踪器……
@@ -592,4 +661,35 @@ fishies.config.hud.help.drag=拖动钓鱼比赛追踪器以调整其位置。
 fishies.config.hud.help.scroll=在追踪器上滚动鼠标滚轮以放大或缩小。
 fishies.config.hud.size=大小：%d%%
 
+# Mod Options: decorations
+fishies.config.decorations=环境装饰
+fishies.config.decorations.tooltip=仅在屏幕上显示的河岸植物和物体，不会实际添加到游戏世界中。
+fishies.config.decor.enabled=启用
+fishies.config.decor.population=生成密度
+fishies.config.decor.reeds=香蒲
+fishies.config.decor.reeds.tooltip=生成于温带水岸。
+fishies.config.decor.bulrushes=藨草
+fishies.config.decor.bulrushes.tooltip=生成于温带水岸。
+fishies.config.decor.sedge=莎草
+fishies.config.decor.sedge.tooltip=生成于寒冷和温带水岸。
+fishies.config.decor.pickerelweed=梭鱼草
+fishies.config.decor.pickerelweed.tooltip=开紫色穗状花序，生成于温带和热带水岸。
+fishies.config.decor.horsetails=木贼
+fishies.config.decor.horsetails.tooltip=生成于寒冷水岸。
+fishies.config.decor.papyrus=纸莎草
+fishies.config.decor.papyrus.tooltip=生成于热带水岸。
+fishies.config.decor.eelgrass=鳗草
+fishies.config.decor.eelgrass.tooltip=生成于水深 2 至 4 格的淡水区域。
+fishies.config.decor.pondweed=眼子菜
+fishies.config.decor.pondweed.tooltip=生成于湖泊和池塘中水深 2 至 4 格的淡水区域，不会生成在河流中。
+fishies.config.decor.algae=藻丛
+fishies.config.decor.algae.tooltip=生成于任何水深至少为 2 格的水域，包括海洋。
+fishies.config.decor.pebbles=河卵石
+fishies.config.decor.pebbles.tooltip=生成于水下的泥土、沙子、沙砾和黏土上。
+fishies.config.decor.stoneAlgae=石面藻类
+fishies.config.decor.stoneAlgae.tooltip=在水下石块表面生成绿色藻类。
+fishies.config.decor.driftwood=沉水枯木
+fishies.config.decor.driftwood.tooltip=生成于水深至少为 2 格的水底。
+fishies.config.decor.mediumRocks=中型岩石
+fishies.config.decor.mediumRocks.tooltip=高度约为三分之一格，生成于水下的泥土、沙子、沙砾和黏土上。
 
