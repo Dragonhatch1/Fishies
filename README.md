@@ -1,9 +1,17 @@
 # Fishies
 
-A Minecraft 1.7.10 Forge mod by Xyrth that fills the world's fresh water with life: over 70 fish and other creatures
-that live in their own habitats, a reworked fishing game with bait and line tension, a Fishing Log to fill in, river
-plants, and server Fishing Tourneys. Built on the
-[GTNH ExampleMod 1.7.10](https://github.com/GTNewHorizons/ExampleMod1.7.10) template.
+Made with Claude.
+
+A Minecraft 1.7.10 mod that fills the world's fresh water with life: over 70 fish and other creatures that
+live in their own habitats, a reworked fishing game with bait and line tension, a Fishing Log to fill in, river plants,
+and server Fishing Tourneys.
+
+## Installation
+
+- Minecraft 1.7.10 with Forge 10.13.4.1614.
+- Java 8, or Java 17 and newer (up to 25) with lwjgl3ify.
+- UniMixins 0.3.1
+- Put the Fishies jar in your `mods` folder. Install it on both the client and the server.
 
 ## Habitats
 
@@ -29,8 +37,8 @@ and are used as bait. Any fish can rarely spawn as a shiny with alternate colour
 ## Spawning
 
 Fish aren't spawned by Minecraft's random spawner. Instead, each kind of water near players (rivers, lakes, caves, lava
-and blood pools) is kept stocked: every few seconds (`stockingInterval`), chunks 24 to 64 blocks from a player that are short of fish
-get a group spawned straight into them. Stocking follows the `doMobSpawning` game rule and the server's
+and blood pools) is kept stocked: every few seconds (`stockingInterval`), chunks 24 to 64 blocks from a player that are
+short of fish get a group spawned straight into them. Stocking follows the `doMobSpawning` game rule and the server's
 `spawn-animals` setting. With GregTech, heavily polluted chunks stay empty.
 
 ## Fishing
@@ -72,30 +80,14 @@ None are required. When installed, Fishies works with:
 
 - **Biomes O' Plenty:** blood pool fish in the Nether.
 - **Galacticraft:** a Space page in the Fishing Log (empty for now).
-- **Et Futurum Requiem:** Netherite Rod upgrade in the Smithing Table.
 - **Baubles (Expanded):** Polarized Sunglasses in a head slot.
-- **NotEnoughItems:** drag prizes into the tourney window.
 - **Pam's HarvestCraft:** fish dishes.
 - **GregTech 5:** recipes use GregTech parts, and pollution keeps fish away.
-
-## Config (`config/fishies.cfg`)
-
-Also editable in game under Mod Options. Sections:
-
-- `fishing`: Fishies fishing on/off, tension fishing, the sunglasses overlay. Extra tacklebox
-  items (`tackleboxExtraItems`) are set in the file only.
-- `fishinglog`: imperial units, server-record notices.
-- `decorations`: turn each river plant on or off, and how many there are.
-- `hud`: the Tourney Tracker on/off; drag it into place and scroll to resize from Mod Options.
-- `spawninglimits`: how often stocking runs (`stockingInterval`), fish per chunk and world limits for each kind of
-  water, shiny chance.
-- `spawnweights`: how common each creature is within its habitat.
 
 ## Commands
 
 - `/fishies tourney start`: open the window for starting a tourney (operators).
 - `/fishies tourney stop`: end or cancel a running tourney (operators).
-- `/summon fishies.<Name>`: for example `fishies.Salmon`, `fishies.GoliathTigerfish`.
 
 ## Building
 
@@ -108,18 +100,3 @@ The first run needs internet access. Gradle downloads a JDK, Minecraft and Forge
 
 The mod jar ends up in `build/libs/`. Use the one without `-dev` or `-sources` in its name. If the build stops at a
 Spotless formatting check, run `./gradlew spotlessApply` once, then build again.
-
-Fishies uses one small mixin (to draw the river plants), so UniMixins is needed at runtime.
-
-## Code layout (`com.xyrth.fishies`)
-
-- `FishiesSpecies`, `item/FishiesFood`: the list of creatures and their fish items. The order sets entity IDs and item
-  damage values, so new species go at the end.
-- `entity/`: the creatures. `EntitySwimmingFish` holds the shared swimming, fleeing, jumping and shiny code.
-- `spawn/`: habitats (`FreshwaterHabitat`), which species live where (`FreshwaterSpawning`) and the stockers.
-- `fishing/`: the hook, bait, bite and fight rules.
-- `log/`: the Fishing Log and server records. `tourney/`: tourneys and the `/fishies` command.
-- `client/`: models, renderers, GUIs, the river plants and the sunglasses glow.
-- `compat/`: optional mod support.
-
-Entity textures are in `src/main/resources/assets/fishies/textures/entity/`, laid out to fit each model's boxes.
