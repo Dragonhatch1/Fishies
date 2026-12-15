@@ -18,7 +18,7 @@ import cpw.mods.fml.client.config.IConfigElement;
 
 /**
  * The Fishies settings screen in Mod Options: one button per config section (decorations first). In Decorations, the
- * "all decorations" switch sits at the top and greys out every other setting there while it's off.
+ * "all decorations" switch sits at the top and greys out Shader Sway and the per-decoration buttons while it's off.
  */
 public class FishiesConfigGui extends GuiConfig {
 
@@ -28,21 +28,8 @@ public class FishiesConfigGui extends GuiConfig {
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     private static List<IConfigElement> elements() {
-        ConfigCategory decorations = Config.configuration.getCategory(Config.CATEGORY_DECORATIONS);
-        for (Property property : decorations.getOrderedValues()) {
-            if (property.getName()
-                .equals(Config.DECORATIONS_MASTER_KEY)) {
-                continue;
-            }
-            if (property.isBooleanValue()) {
-                property.setConfigEntryClass(DecorConfigEntries.DecorBooleanEntry.class);
-            } else if (property.isIntValue()) {
-                property.setConfigEntryClass(DecorConfigEntries.DecorIntegerEntry.class);
-            }
-        }
-
         List<IConfigElement> list = new ArrayList<IConfigElement>();
-        list.add(new ConfigElement(decorations));
+        list.add(decorations());
         for (String name : Config.configuration.getCategoryNames()) {
             if (name.equals(Config.CATEGORY_HUD)) {
                 list.add(hud());
@@ -54,8 +41,47 @@ public class FishiesConfigGui extends GuiConfig {
     }
 
     /**
-     * The hud tab: the Tourney Tracker's on/off and size (a slider), and a Move Tourney Tracker button that opens the
-     * drag screen. Its X/Y numbers stay in the file only; dragging sets them.
+     * The decorations tab: the All Decorations switch and Shader Sway at the top, then one button per decoration that
+     * opens its on/off and population. Shader Sway and the buttons grey out while All Decorations is off.
+     */
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    private static IConfigElement decorations() {
+        ConfigCategory decor = Config.configuration.getCategory(Config.CATEGORY_DECORATIONS);
+        List<IConfigElement> children = new ArrayList<IConfigElement>();
+        if (decor.containsKey(Config.DECORATIONS_MASTER_KEY)) {
+            children.add(new ConfigElement(decor.get(Config.DECORATIONS_MASTER_KEY)));
+        }
+        if (decor.containsKey("shaderSway")) {
+            Property sway = decor.get("shaderSway");
+            sway.setConfigEntryClass(DecorConfigEntries.DecorBooleanEntry.class);
+            children.add(new ConfigElement(sway));
+        }
+        for (Config.Decor d : Config.DECORATIONS) {
+            List<IConfigElement> settings = new ArrayList<IConfigElement>();
+            for (String key : new String[] { d.key + "Enabled", d.key + "Population" }) {
+                if (decor.containsKey(key)) {
+                    Property property = decor.get(key);
+                    property.setLanguageKey(
+                        key.endsWith("Enabled") ? "fishies.config.decor.enabled" : "fishies.config.decor.population");
+                    settings.add(new ConfigElement(property));
+                }
+            }
+            children.add(
+                new DummyConfigElement.DummyCategoryElement(
+                    d.key,
+                    "fishies.config.decor." + d.key,
+                    settings,
+                    DecorConfigEntries.DecorCategoryEntry.class));
+        }
+        return new DummyConfigElement.DummyCategoryElement(
+            Config.CATEGORY_DECORATIONS,
+            "fishies.config.decorations",
+            children);
+    }
+
+    /**
+     * The hud tab: the Tourney Tracker's on/off and a Move Tourney Tracker button that opens the drag screen. Its
+     * position and size stay in the file only; dragging and scrolling on that screen set them.
      */
     @SuppressWarnings({ "rawtypes", "unchecked" })
     private static IConfigElement hud() {
@@ -63,11 +89,6 @@ public class FishiesConfigGui extends GuiConfig {
         List<IConfigElement> children = new ArrayList<IConfigElement>();
         if (hud.containsKey("tourneyHud")) {
             children.add(new ConfigElement(hud.get("tourneyHud")));
-        }
-        if (hud.containsKey("tourneyHudScale")) {
-            Property scale = hud.get("tourneyHudScale");
-            scale.setConfigEntryClass(GuiConfigEntries.NumberSliderEntry.class);
-            children.add(new ConfigElement(scale));
         }
         children.add(
             new DummyConfigElement.DummyCategoryElement(

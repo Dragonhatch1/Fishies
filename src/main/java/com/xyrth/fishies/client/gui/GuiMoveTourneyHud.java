@@ -11,7 +11,7 @@ import com.xyrth.fishies.client.tourney.ClientTourneys;
 
 /**
  * Mod Options > Fishies > hud > Move Tourney Tracker: drag the box where you want it, scroll over it to resize. Done
- * saves, Reset puts it back in the top right at 100%, Cancel leaves it as it was. Shows your tourney if you're in one,
+ * saves, Reset puts it back in the top right at 115%, Cancel leaves it as it was. Shows your tourney if you're in one,
  * else made-up standings.
  */
 public class GuiMoveTourneyHud extends GuiScreen {
@@ -91,7 +91,7 @@ public class GuiMoveTourneyHud extends GuiScreen {
             case RESET:
                 this.fracX = 1.0D;
                 this.fracY = 0.0D;
-                this.scale = 100;
+                this.scale = 115;
                 int[] at = TourneyHud
                     .position(this.fracX, this.fracY, scaleF(), this.content.height(), this.width, this.height);
                 this.boxX = at[0];

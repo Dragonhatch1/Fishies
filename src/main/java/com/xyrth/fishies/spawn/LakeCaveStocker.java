@@ -31,10 +31,11 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * {@link NetherStocker} the Nether. One instance each: {@link #LAKE} and {@link #CAVE}.
  *
  * <p>
- * Every 2 seconds, in each world with a sky, it looks at the chunks between {@link #MIN_DISTANCE} and
- * {@link #MAX_DISTANCE} blocks from each player. Any chunk with that kind of water that has fewer fish than its
- * per-chunk setting gets a group spawned straight into it (species from {@link FreshwaterSpawning#getLakeSpawns} or
- * {@link FreshwaterSpawning#getCaveSpawns}). A group spawns together, around the first fish.
+ * Every {@link Config#stockingInterval} seconds (2 by default), in each world with a sky, it looks at the chunks
+ * between {@link #MIN_DISTANCE} and {@link #MAX_DISTANCE} blocks from each player. Any chunk with that kind of water
+ * that has fewer fish than its per-chunk setting gets a group spawned straight into it (species from {@link
+ * FreshwaterSpawning#getLakeSpawns} or {@link FreshwaterSpawning#getCaveSpawns}). A group spawns together, around the
+ * first fish.
  *
  * <ul>
  * <li>Lakes: open-sky water in a land biome with lake fish ({@link FreshwaterHabitat#surveyLake}), at least 2 deep.
@@ -132,8 +133,6 @@ public abstract class LakeCaveStocker {
         }
     };
 
-    /** Run every this many ticks (2 seconds). */
-    private static final int INTERVAL_TICKS = 40;
     /** Never spawn closer than this to a player, so fish don't pop in right next to you. */
     private static final double MIN_DISTANCE = 24.0D;
     /** Only fill chunks within this distance of a player. */
@@ -189,7 +188,7 @@ public abstract class LakeCaveStocker {
         if (perChunk() <= 0 || event.world.provider.hasNoSky || event.world.playerEntities.isEmpty()) {
             return;
         }
-        if (event.world.getTotalWorldTime() % INTERVAL_TICKS != 0) {
+        if (event.world.getTotalWorldTime() % (Config.stockingInterval * 20L) != 0) {
             return;
         }
         // Off with doMobSpawning or spawn-animals, like Minecraft's own spawner.

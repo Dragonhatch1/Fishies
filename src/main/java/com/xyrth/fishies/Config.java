@@ -10,7 +10,10 @@ import net.minecraftforge.common.config.Property;
 /** Settings from config/fishies.cfg. */
 public class Config {
 
-    private static final String CATEGORY_SPAWNING = "spawning";
+    /** Stocking: how often, how many fish per chunk and per world in each kind of water, and the shiny chance. */
+    private static final String CATEGORY_LIMITS = "spawninglimits";
+    /** How common each creature is. */
+    private static final String CATEGORY_WEIGHTS = "spawnweights";
     private static final String CATEGORY_FISHING = "fishing";
     private static final String CATEGORY_LOG = "fishinglog";
     public static final String CATEGORY_DECORATIONS = "decorations";
@@ -94,61 +97,43 @@ public class Config {
      */
     public static boolean tensionFishing = true;
 
-    /** Chance (0-1) that digging dirt or grass turns up worms. */
-    public static float wormDropChance = 0.08F;
-
+    /** How often (seconds) the stockers top up rivers, lakes, caves, lava and blood pools near players. */
+    public static int stockingInterval = 5;
     /** Rivers: how many Fishies creatures the top-up spawner keeps in each river chunk near players. */
     public static int riverFishPerChunk = 10;
 
     /** Rivers: the top-up spawner stops adding fish while this many river creatures are loaded in a world. */
     public static int riverFishLimit = 200;
 
-    /**
-     * Lakes: how many Fishies lake creatures can exist around each player (same scale as vanilla's caps: squid 5,
-     * animals 10).
-     */
     /** Lakes: fish kept in each lake chunk near players (see LakeCaveStocker). */
     public static int lakeFishPerChunk = 6;
     /** Small ponds (under 40 surface blocks): at most this many fish per chunk. */
     public static int pondFishPerChunk = 2;
     /** Lakes: the stocker stops adding fish while this many lake creatures are loaded in a world. */
-    public static int lakeFishLimit = 150;
+    public static int lakeFishLimit = 200;
     /** Cave pools: fish kept in each chunk with cave water near players. */
     public static int caveFishPerChunk = 4;
     /** Caves: the stocker stops adding fish while this many cave creatures are loaded in a world. */
-    public static int caveFishLimit = 80;
+    public static int caveFishLimit = 120;
     /** Lava: how many lava creatures to keep in each lava chunk near players (like riverFishPerChunk). */
     public static int lavaFishPerChunk = 4;
     /** Lava: the lava spawner stops adding fish while this many lava creatures are loaded in a world. */
-    public static int lavaFishLimit = 150;
+    public static int lavaFishLimit = 200;
     /** Blood pools: how many blood creatures to keep in each blood chunk near players (like riverFishPerChunk). */
     public static int bloodFishPerChunk = 4;
     /** Blood pools: the stocker stops adding fish while this many blood creatures are loaded in a world. */
     public static int bloodFishLimit = 100;
-    /** Lava and blood fish only spawn in pools with at least this many connected surface blocks. */
-    public static int lavaMinPoolSize = 24;
-    public static int bloodMinPoolSize = 8;
-    /** Polarized Sunglasses: lava fish within this many blocks glow through the lava. */
-    public static int sunglassesRange = 24;
     /** Client: the faint amber tint and corner icon while the sunglasses are worn. */
     public static boolean sunglassesOverlay = true;
     /** Client: the standings box at the top right while you're in a Fishing Tourney. */
     public static boolean tourneyHud = true;
-    /** Tourney Tracker size, percent (50-200). */
-    public static int tourneyHudScale = 100;
+    /** Tourney Tracker size, percent (50-200). Set by scrolling over it on the drag screen (Mod Options > hud). */
+    public static int tourneyHudScale = 115;
     /**
      * Tourney Tracker position, as a fraction of the room left on screen (0 = left/top edge, 1 = right/bottom edge), so
      * it stays in the same place when the window or GUI scale changes. Set by dragging it (Mod Options > hud).
      */
     public static double tourneyHudX = 1.0D, tourneyHudY = 0.0D;
-    /** Biomes O' Plenty's blood block (the Blood Pools fish live in it). */
-    public static String bloodFluidBlock = "BiomesOPlenty:hell_blood";
-    /** Obsidian rays now and then cool the lava source under them into obsidian. */
-    public static boolean obsidianRayCoolsLava = true;
-    /** Damage (half-hearts) a latched leech lamprey drains every 2 seconds. */
-    public static float lampreyDrainDamage = 1.0F;
-    /** Damage (half-hearts) of each vein worm snap. */
-    public static float veinWormBiteDamage = 1.0F;
 
     /** Spawn weights. Higher means more common; 0 turns that creature's natural spawning off. */
     public static int salmonWeight = 10;
@@ -200,44 +185,24 @@ public class Config {
     public static int leechLampreyWeight = 6;
     public static int veinWormWeight = 6;
 
-    /** Damage (half-hearts) of each bull shark bite. */
-    public static float bullSharkBiteDamage = 6.0F;
-    /** Damage (half-hearts) of each slash of a largetooth sawfish's saw. */
-    public static float sawfishSwipeDamage = 3.0F;
-
-    /** Damage (half-hearts) of each black piranha bite. */
-    public static float piranhaBiteDamage = 1.0F;
-
-    /** Chance (0-1) that breaking leaves turns up insects. */
-    public static float insectDropChance = 0.05F;
-
     /** 1 in this many fish spawn as a shiny (0 = never). */
-    public static int shinyChance = 512;
-
-    /**
-     * With GregTech: fish don't spawn in, or swim into, chunks with more pollution than this (0 = ignore pollution).
-     */
-    public static int pollutionLimit = 200000;
+    public static int shinyChance = 1024;
 
     /** Extra items (registry names) a tacklebox accepts, besides rods and bait. */
     public static String[] tackleboxExtraItems = new String[0];
-    /** Crafting recipes for the Tacklebox and Tackle Tray (turn off if trays should only come from tourneys). */
-    public static boolean tackleRecipes = true;
-    /** The tanned leather in the GT5 tacklebox recipes: an item (modid:name) or an Ore Dictionary name. */
-    public static String tannedLeather = "Backpack:tannedLeather";
 
     /**
-     * Decorations tab order: the master switch first, then each decoration's on/off and population, then shader sway.
+     * Decorations tab order: the master switch, shader sway, then each decoration's on/off and population.
      * (The Mod Options screen greys out everything but the master while it's off.)
      */
     private static void decorationOrder() {
         List<String> order = new ArrayList<String>();
         order.add(DECORATIONS_MASTER_KEY);
+        order.add("shaderSway");
         for (Decor decor : DECORATIONS) {
             order.add(decor.key + "Enabled");
             order.add(decor.key + "Population");
         }
-        order.add("shaderSway");
         configuration.setCategoryPropertyOrder(CATEGORY_DECORATIONS, order);
     }
 
@@ -276,148 +241,45 @@ public class Config {
                 + "still.)");
         decorationOrder();
 
-        riverFishPerChunk = configuration.getInt(
-            "riverFishPerChunk",
-            CATEGORY_SPAWNING,
-            riverFishPerChunk,
-            0,
-            32,
-            "Rivers: how many Fishies creatures to keep in each river chunk (16x16) near players. 0 turns river spawning off.");
-        riverFishLimit = configuration.getInt(
-            "riverFishLimit",
-            CATEGORY_SPAWNING,
-            riverFishLimit,
-            0,
-            10000,
-            "Rivers: stop adding river fish while this many are loaded in a world (a safety limit for busy servers).");
-        lakeFishPerChunk = configuration.getInt(
-            "lakeFishPerChunk",
-            CATEGORY_SPAWNING,
-            lakeFishPerChunk,
-            0,
-            32,
-            "Lakes: how many Fishies creatures to keep in each lake chunk (16x16) near players. 0 turns lake spawning off.");
-        pondFishPerChunk = configuration.getInt(
-            "pondFishPerChunk",
-            CATEGORY_SPAWNING,
-            pondFishPerChunk,
-            0,
-            32,
-            "Ponds (lakes with under 40 surface blocks): at most this many Fishies creatures per chunk.");
-        lakeFishLimit = configuration.getInt(
-            "lakeFishLimit",
-            CATEGORY_SPAWNING,
-            lakeFishLimit,
-            0,
-            10000,
-            "Lakes: stop adding lake fish while this many are loaded in a world (a safety limit for busy servers).");
-        caveFishPerChunk = configuration.getInt(
-            "caveFishPerChunk",
-            CATEGORY_SPAWNING,
-            caveFishPerChunk,
-            0,
-            32,
-            "Caves: how many Fishies creatures to keep in each chunk with cave water near players (within 32 blocks above "
-                + "or below them). Cave water is a pool of at least 20 water blocks with no sky light at its surface "
-                + "(about 15 blocks from any opening). 0 turns cave spawning off.");
-        caveFishLimit = configuration.getInt(
-            "caveFishLimit",
-            CATEGORY_SPAWNING,
-            caveFishLimit,
-            0,
-            10000,
-            "Caves: stop adding cave fish while this many are loaded in a world (a safety limit for busy servers).");
-        lavaFishPerChunk = configuration.getInt(
-            "lavaFishPerChunk",
-            CATEGORY_SPAWNING,
-            lavaFishPerChunk,
-            0,
-            32,
-            "Nether lava: how many Fishies creatures to keep in each lava chunk (16x16) near players, the same way rivers "
-                + "are stocked. Lava and blood fish spawn between y 10 and 70. 0 turns lava spawning off.");
-        lavaFishLimit = configuration.getInt(
-            "lavaFishLimit",
-            CATEGORY_SPAWNING,
-            lavaFishLimit,
-            0,
-            10000,
-            "Nether lava: stop adding lava fish while this many are loaded in a world (a safety limit for busy servers).");
-        bloodFishPerChunk = configuration.getInt(
-            "bloodFishPerChunk",
-            CATEGORY_SPAWNING,
-            bloodFishPerChunk,
-            0,
-            32,
-            "Nether blood pools (Biomes O' Plenty): how many Fishies creatures to keep in each blood chunk (16x16) near "
-                + "players, the same way rivers are stocked. 0 turns blood spawning off.");
-        bloodFishLimit = configuration.getInt(
-            "bloodFishLimit",
-            CATEGORY_SPAWNING,
-            bloodFishLimit,
-            0,
-            10000,
-            "Nether blood pools: stop adding blood fish while this many are loaded in a world (a safety limit for busy "
-                + "servers).");
-        lavaMinPoolSize = configuration.getInt(
-            "lavaMinPoolSize",
-            CATEGORY_SPAWNING,
-            lavaMinPoolSize,
-            1,
-            256,
-            "Nether lava: fish only spawn in pools with at least this many connected surface blocks, so small pockets "
-                + "and puddles of lava in the netherrack stay empty.");
-        bloodMinPoolSize = configuration.getInt(
-            "bloodMinPoolSize",
-            CATEGORY_SPAWNING,
-            bloodMinPoolSize,
-            1,
-            256,
-            "Nether blood pools: fish only spawn in pools with at least this many connected surface blocks.");
-        sunglassesRange = configuration.getInt(
-            "sunglassesRange",
+        configuration.setCategoryComment(
             CATEGORY_FISHING,
-            sunglassesRange,
-            4,
-            64,
-            "Polarized Sunglasses: lava fish within this many blocks show as a glowing outline through the lava.");
+            "Fishing rods, the line fight, the Polarized Sunglasses and the Tacklebox.");
+        fishiesFishing = configuration.getBoolean(
+            "fishiesFishing",
+            CATEGORY_FISHING,
+            fishiesFishing,
+            "true: fishing rods catch the real Fishies fish swimming near the bobber (they swim over, nibble and bite; "
+                + "right-click when the bobber is pulled under). Replaces vanilla fishing everywhere, so no junk or "
+                + "treasure; killed fish drop vanilla raw fish. false: vanilla fishing, and killed fish drop their own "
+                + "species item.");
         sunglassesOverlay = configuration.getBoolean(
             "sunglassesOverlay",
             CATEGORY_FISHING,
             sunglassesOverlay,
             "Client: while wearing the Polarized Sunglasses, tint the screen faintly amber and show them in the top "
                 + "right corner.");
-        configuration.setCategoryComment(
-            CATEGORY_HUD,
-            "Client: things drawn over your game screen. Move the Tourney Tracker by dragging it: Mod Options > Fishies > "
-                + "hud > Move Tourney Tracker.");
-        tourneyHud = configuration.getBoolean(
-            "tourneyHud",
-            CATEGORY_HUD,
-            tourneyHud,
-            "Client: while you're in a Fishing Tourney, show the Tourney Tracker (its standings) on screen.");
-        tourneyHudScale = configuration.getInt(
-            "tourneyHudScale",
-            CATEGORY_HUD,
-            tourneyHudScale,
-            50,
-            200,
-            "Client: Tourney Tracker size, in percent.");
-        tourneyHudX = hudFraction("tourneyHudX", tourneyHudX, "left (0) to right (1)");
-        tourneyHudY = hudFraction("tourneyHudY", tourneyHudY, "top (0) to bottom (1)");
+        tensionFishing = configuration.getBoolean(
+            "tensionFishing",
+            CATEGORY_FISHING,
+            tensionFishing,
+            "true: right-clicking a bite sets the hook and starts a fight. Hold right-click to reel in, keep the line "
+                + "tension in the green, don't let it sit in the red (the line snaps) or go slack (the fish throws "
+                + "the hook). false: right-clicking the bite lands the fish straight away. (Needs fishiesFishing.)");
+        Property extra = configuration.get(
+            CATEGORY_FISHING,
+            "tackleboxExtraItems",
+            tackleboxExtraItems,
+            "Extra items a Tacklebox will hold, as registry names (modid:name), besides fishing rods and bait.");
+        extra.setShowInGui(false);
+        tackleboxExtraItems = extra.getStringList();
         configuration.setCategoryPropertyOrder(
-            CATEGORY_HUD,
+            CATEGORY_FISHING,
             new ArrayList<String>(
-                java.util.Arrays.asList("tourneyHud", "tourneyHudScale", "tourneyHudX", "tourneyHudY")));
-        bloodFluidBlock = configuration.getString(
-            "bloodFluidBlock",
-            CATEGORY_SPAWNING,
-            bloodFluidBlock,
-            "Registry name of Biomes O' Plenty's blood block, which the Blood Pools fish live in.");
-        obsidianRayCoolsLava = configuration.getBoolean(
-            "obsidianRayCoolsLava",
-            CATEGORY_SPAWNING,
-            obsidianRayCoolsLava,
-            "Obsidian Rays now and then turn the lava source block under them into obsidian.");
+                java.util.Arrays
+                    .asList("fishiesFishing", "sunglassesOverlay", "tensionFishing", "tackleboxExtraItems")));
+
+        configuration
+            .setCategoryComment(CATEGORY_LOG, "Client: how the Fishing Log and catch messages show your fish.");
         imperialUnits = configuration.getBoolean(
             "imperialUnits",
             CATEGORY_LOG,
@@ -431,111 +293,156 @@ public class Config {
             "Client: show the big on-screen announcement when anyone on the server sets a new Server Biggest or Server Smallest. "
                 + "The chat line is always shown.");
 
-        fishiesFishing = configuration.getBoolean(
-            "fishiesFishing",
-            CATEGORY_FISHING,
-            fishiesFishing,
-            "true: fishing rods catch the real Fishies fish swimming near the bobber (they swim over, nibble and bite; "
-                + "right-click when the bobber is pulled under). Replaces vanilla fishing everywhere, so no junk or "
-                + "treasure; killed fish drop vanilla raw fish. false: vanilla fishing, and killed fish drop their own "
-                + "species item.");
-        tensionFishing = configuration.getBoolean(
-            "tensionFishing",
-            CATEGORY_FISHING,
-            tensionFishing,
-            "true: right-clicking a bite sets the hook and starts a fight. Hold right-click to reel in, keep the line "
-                + "tension in the green, don't let it sit in the red (the line snaps) or go slack (the fish throws "
-                + "the hook). false: right-clicking the bite lands the fish straight away. (Needs fishiesFishing.)");
-        wormDropChance = configuration.getFloat(
-            "wormDropChance",
-            CATEGORY_FISHING,
-            wormDropChance,
-            0.0F,
-            1.0F,
-            "Chance (0-1) that digging up dirt or grass by hand or tool (not Silk Touch) also drops Worms, the "
-                + "everyday fishing bait.");
-        pollutionLimit = configuration.getInt(
-            "pollutionLimit",
-            CATEGORY_SPAWNING,
-            pollutionLimit,
+        configuration.setCategoryComment(
+            CATEGORY_HUD,
+            "Client: things drawn over your game screen. Move the Tourney Tracker by dragging it: Mod Options > Fishies > "
+                + "hud > Move Tourney Tracker.");
+        tourneyHud = configuration.getBoolean(
+            "tourneyHud",
+            CATEGORY_HUD,
+            tourneyHud,
+            "Client: while you're in a Fishing Tourney, show the Tourney Tracker (its standings) on screen.");
+        Property scale = configuration.get(
+            CATEGORY_HUD,
+            "tourneyHudScale",
+            tourneyHudScale,
+            "Client: Tourney Tracker size, in percent (50-200). Easier to set by scrolling over it on the Move Tourney "
+                + "Tracker screen.",
+            50,
+            200);
+        scale.setShowInGui(false);
+        tourneyHudScale = Math.max(50, Math.min(200, scale.getInt(tourneyHudScale)));
+        tourneyHudX = hudFraction("tourneyHudX", tourneyHudX, "left (0) to right (1)");
+        tourneyHudY = hudFraction("tourneyHudY", tourneyHudY, "top (0) to bottom (1)");
+        configuration.setCategoryPropertyOrder(
+            CATEGORY_HUD,
+            new ArrayList<String>(
+                java.util.Arrays.asList("tourneyHud", "tourneyHudScale", "tourneyHudX", "tourneyHudY")));
+
+        configuration.setCategoryComment(
+            CATEGORY_LIMITS,
+            "How often the water near players is topped up with fish, how many fish each kind of water holds (per "
+                + "chunk and per world), and how rare shinies are.");
+        stockingInterval = configuration.getInt(
+            "stockingInterval",
+            CATEGORY_LIMITS,
+            stockingInterval,
+            1,
+            60,
+            "How often, in seconds, Fishies tops up the water near players (rivers, lakes, caves, lava and blood pools). "
+                + "Higher is lighter on the server, but empty water refills more slowly.");
+        bloodFishLimit = configuration.getInt(
+            "bloodFishLimit",
+            CATEGORY_LIMITS,
+            bloodFishLimit,
             0,
-            Integer.MAX_VALUE,
-            "With GregTech 5: fish and crustaceans don't spawn in chunks with more pollution than this, and won't swim "
-                + "or walk into them from a cleaner chunk. 0 ignores pollution.");
+            10000,
+            "Nether blood pools: stop adding blood fish while this many are loaded in a world (a safety limit for busy "
+                + "servers).");
+        bloodFishPerChunk = configuration.getInt(
+            "bloodFishPerChunk",
+            CATEGORY_LIMITS,
+            bloodFishPerChunk,
+            0,
+            32,
+            "Nether blood pools (Biomes O' Plenty): how many Fishies creatures to keep in each blood chunk (16x16) near "
+                + "players, the same way rivers are stocked. 0 turns blood spawning off.");
+        caveFishLimit = configuration.getInt(
+            "caveFishLimit",
+            CATEGORY_LIMITS,
+            caveFishLimit,
+            0,
+            10000,
+            "Caves: stop adding cave fish while this many are loaded in a world (a safety limit for busy servers).");
+        caveFishPerChunk = configuration.getInt(
+            "caveFishPerChunk",
+            CATEGORY_LIMITS,
+            caveFishPerChunk,
+            0,
+            32,
+            "Caves: how many Fishies creatures to keep in each chunk with cave water near players (within 32 blocks above "
+                + "or below them). Cave water is a pool of at least 20 water blocks with no sky light at its surface "
+                + "(about 15 blocks from any opening). 0 turns cave spawning off.");
+        lakeFishLimit = configuration.getInt(
+            "lakeFishLimit",
+            CATEGORY_LIMITS,
+            lakeFishLimit,
+            0,
+            10000,
+            "Lakes: stop adding lake fish while this many are loaded in a world (a safety limit for busy servers).");
+        lakeFishPerChunk = configuration.getInt(
+            "lakeFishPerChunk",
+            CATEGORY_LIMITS,
+            lakeFishPerChunk,
+            0,
+            32,
+            "Lakes: how many Fishies creatures to keep in each lake chunk (16x16) near players. 0 turns lake spawning off.");
+        lavaFishLimit = configuration.getInt(
+            "lavaFishLimit",
+            CATEGORY_LIMITS,
+            lavaFishLimit,
+            0,
+            10000,
+            "Nether lava: stop adding lava fish while this many are loaded in a world (a safety limit for busy servers).");
+        lavaFishPerChunk = configuration.getInt(
+            "lavaFishPerChunk",
+            CATEGORY_LIMITS,
+            lavaFishPerChunk,
+            0,
+            32,
+            "Nether lava: how many Fishies creatures to keep in each lava chunk (16x16) near players, the same way rivers "
+                + "are stocked. Lava and blood fish spawn between y 10 and 70. 0 turns lava spawning off.");
+        pondFishPerChunk = configuration.getInt(
+            "pondFishPerChunk",
+            CATEGORY_LIMITS,
+            pondFishPerChunk,
+            0,
+            32,
+            "Ponds (lakes with under 40 surface blocks): at most this many Fishies creatures per chunk.");
+        riverFishLimit = configuration.getInt(
+            "riverFishLimit",
+            CATEGORY_LIMITS,
+            riverFishLimit,
+            0,
+            10000,
+            "Rivers: stop adding river fish while this many are loaded in a world (a safety limit for busy servers).");
+        riverFishPerChunk = configuration.getInt(
+            "riverFishPerChunk",
+            CATEGORY_LIMITS,
+            riverFishPerChunk,
+            0,
+            32,
+            "Rivers: how many Fishies creatures to keep in each river chunk (16x16) near players. 0 turns river spawning off.");
         shinyChance = configuration.getInt(
             "shinyChance",
-            CATEGORY_SPAWNING,
+            CATEGORY_LIMITS,
             shinyChance,
             0,
             1000000,
             "1 in this many fish spawn as a shiny: the same fish in alternate colours, with a few sparkles. Shinies "
                 + "are noted in the Fishing Log. 0 turns them off.");
-        tackleboxExtraItems = configuration.getStringList(
-            "tackleboxExtraItems",
-            CATEGORY_FISHING,
-            tackleboxExtraItems,
-            "Extra items a Tacklebox will hold, as registry names (modid:name), besides fishing rods and bait.");
-        tackleRecipes = configuration.getBoolean(
-            "tackleRecipes",
-            CATEGORY_FISHING,
-            tackleRecipes,
-            "Crafting recipes for the Tacklebox and the Tackle Tray. The tray can only be crafted in single player; on "
-                + "a server (or a world opened to LAN) trays are handed out some other way (say, as tourney prizes). "
-                + "Upgrading a box with a tray always works.");
-        tannedLeather = configuration.getString(
-            "tannedLeather",
-            CATEGORY_FISHING,
-            tannedLeather,
-            "With GregTech: the tanned leather in the Tacklebox and Tackle Tray recipes, as an item (modid:name) or an "
-                + "Ore Dictionary name.");
-        insectDropChance = configuration.getFloat(
-            "insectDropChance",
-            CATEGORY_FISHING,
-            insectDropChance,
-            0.0F,
-            1.0F,
-            "Chance (0-1) that breaking leaves by hand or tool (not shears or Silk Touch) also drops Insects, a "
-                + "fishing bait.");
-        piranhaBiteDamage = configuration.getFloat(
-            "piranhaBiteDamage",
-            CATEGORY_FISHING,
-            piranhaBiteDamage,
-            0.0F,
-            20.0F,
-            "Damage of each Black Piranha bite, in half-hearts (0 = they snap but do no harm). Piranhas bite any player "
-                + "or mob in the water with them, except on Peaceful.");
-        bullSharkBiteDamage = configuration.getFloat(
-            "bullSharkBiteDamage",
-            CATEGORY_FISHING,
-            bullSharkBiteDamage,
-            0.0F,
-            40.0F,
-            "Damage of each Bull Shark bite, in half-hearts (0 = it snaps but does no harm). Bull sharks hunt any player "
-                + "or mob in the water within 8 blocks, except on Peaceful. Anyone in a boat is safe.");
-        lampreyDrainDamage = configuration.getFloat(
-            "lampreyDrainDamage",
-            CATEGORY_FISHING,
-            lampreyDrainDamage,
-            0.0F,
-            20.0F,
-            "Damage a latched Leech Lamprey drains every 2 seconds, in half-hearts. It lets go when hit, or when you "
-                + "leave the blood. Not on Peaceful.");
-        veinWormBiteDamage = configuration.getFloat(
-            "veinWormBiteDamage",
-            CATEGORY_FISHING,
-            veinWormBiteDamage,
-            0.0F,
-            20.0F,
-            "Damage of each Vein Worm snap, in half-hearts. It snaps at players and mobs in the blood beside it, "
-                + "except on Peaceful.");
-        sawfishSwipeDamage = configuration.getFloat(
-            "sawfishSwipeDamage",
-            CATEGORY_FISHING,
-            sawfishSwipeDamage,
-            0.0F,
-            40.0F,
-            "Damage of each slash of a Largetooth Sawfish's saw, in half-hearts. It only slashes at players and mobs "
-                + "right beside it in the water, except on Peaceful. Anyone in a boat is safe.");
+        configuration.setCategoryPropertyOrder(
+            CATEGORY_LIMITS,
+            new ArrayList<String>(
+                java.util.Arrays.asList(
+                    "stockingInterval",
+                    "bloodFishLimit",
+                    "bloodFishPerChunk",
+                    "caveFishLimit",
+                    "caveFishPerChunk",
+                    "lakeFishLimit",
+                    "lakeFishPerChunk",
+                    "lavaFishLimit",
+                    "lavaFishPerChunk",
+                    "pondFishPerChunk",
+                    "riverFishLimit",
+                    "riverFishPerChunk",
+                    "shinyChance")));
+
+        configuration.setCategoryComment(
+            CATEGORY_WEIGHTS,
+            "How common each Fishies creature is compared with the others that share its habitat. 0 turns that "
+                + "creature's natural spawning off.");
         salmonWeight = weight(configuration, "salmonWeight", salmonWeight, "Salmon");
         troutWeight = weight(configuration, "troutWeight", troutWeight, "Trout");
         catfishWeight = weight(configuration, "catfishWeight", catfishWeight, "Catfish");
@@ -619,7 +526,7 @@ public class Config {
             .set(Math.max(0.0D, Math.min(1.0D, x)));
         configuration.get(CATEGORY_HUD, "tourneyHudY", 0.0D)
             .set(Math.max(0.0D, Math.min(1.0D, y)));
-        configuration.get(CATEGORY_HUD, "tourneyHudScale", 100)
+        configuration.get(CATEGORY_HUD, "tourneyHudScale", 115)
             .set(Math.max(50, Math.min(200, scale)));
         configuration.save();
         load();
@@ -628,7 +535,7 @@ public class Config {
     private static int weight(Configuration configuration, String key, int defaultValue, String name) {
         return configuration.getInt(
             key,
-            CATEGORY_SPAWNING,
+            CATEGORY_WEIGHTS,
             defaultValue,
             0,
             100,

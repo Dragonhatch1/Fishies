@@ -5,7 +5,6 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
-import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.ai.AIPredatorHunt;
 import com.xyrth.fishies.spawn.FishLiquid;
 
@@ -18,6 +17,8 @@ public class EntityLeechLamprey extends EntitySwimmingFish implements IWaterBite
 
     /** Ticks between drains while latched: 2 seconds. */
     private static final int DRAIN_INTERVAL = 40;
+    /** Damage (half-hearts) drained every DRAIN_INTERVAL ticks while latched. */
+    private static final float DRAIN_DAMAGE = 1.0F;
     /** Lets go if its victim gets further than this (blocks) away somehow, e.g. teleporting. */
     private static final double LATCH_BREAK_DISTANCE = 3.0D;
 
@@ -75,7 +76,7 @@ public class EntityLeechLamprey extends EntitySwimmingFish implements IWaterBite
 
         if (--this.drainTimer <= 0) {
             this.drainTimer = DRAIN_INTERVAL;
-            if (victim.attackEntityFrom(DamageSource.causeMobDamage(this), Config.lampreyDrainDamage)) {
+            if (victim.attackEntityFrom(DamageSource.causeMobDamage(this), DRAIN_DAMAGE)) {
                 this.playSound("random.drink", 0.4F, 0.6F + this.rand.nextFloat() * 0.2F);
             }
         }

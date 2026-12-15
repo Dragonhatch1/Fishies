@@ -32,10 +32,11 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * stocks rivers. One instance per liquid: {@link #LAVA} and {@link #BLOOD}.
  *
  * <p>
- * Every 2 seconds, in the Nether, it looks at the chunks between {@link #MIN_DISTANCE} and {@link #MAX_DISTANCE}
- * blocks from each player. Any chunk with the liquid between y {@link FreshwaterHabitat#NETHER_MIN_Y} and
- * {@link FreshwaterHabitat#NETHER_MAX_Y} that has fewer fish than its per-chunk setting gets a group spawned straight
- * into it. So the lava and blood ahead of you fill up evenly, while fish you've left behind despawn as usual.
+ * Every {@link Config#stockingInterval} seconds (2 by default), in the Nether, it looks at the chunks between {@link
+ * #MIN_DISTANCE} and {@link #MAX_DISTANCE} blocks from each player. Any chunk with the liquid between y {@link
+ * FreshwaterHabitat#NETHER_MIN_Y} and {@link FreshwaterHabitat#NETHER_MAX_Y} that has fewer fish than its per-chunk
+ * setting gets a group spawned straight into it. So the lava and blood ahead of you fill up evenly, while fish you've
+ * left behind despawn as usual.
  *
  * <p>
  * (Minecraft's own spawner can't do lava at all, and only finds small blood pools by chance.)
@@ -46,6 +47,11 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * the liquid's world limit of fish is loaded.
  */
 public abstract class NetherStocker {
+
+    /** Lava fish only spawn in pools with at least this many connected surface blocks (puddles stay empty). */
+    private static final int LAVA_MIN_POOL = 24;
+    /** Blood fish only spawn in pools with at least this many connected surface blocks. */
+    private static final int BLOOD_MIN_POOL = 8;
 
     /** Nether lava: the Lava Lakes fish. */
     public static final NetherStocker LAVA = new NetherStocker(FishLiquid.LAVA, FreshwaterHabitat.LAVA) {
@@ -62,7 +68,7 @@ public abstract class NetherStocker {
 
         @Override
         protected int minPoolSize() {
-            return Config.lavaMinPoolSize;
+            return LAVA_MIN_POOL;
         }
 
         @Override
@@ -86,7 +92,7 @@ public abstract class NetherStocker {
 
         @Override
         protected int minPoolSize() {
-            return Config.bloodMinPoolSize;
+            return BLOOD_MIN_POOL;
         }
 
         @Override
@@ -95,8 +101,6 @@ public abstract class NetherStocker {
         }
     };
 
-    /** Run every this many ticks (2 seconds). */
-    private static final int INTERVAL_TICKS = 40;
     /** Never spawn closer than this to a player, so fish don't pop in right next to you. */
     private static final double MIN_DISTANCE = 24.0D;
     /** Only fill chunks within this distance of a player. */
@@ -141,7 +145,7 @@ public abstract class NetherStocker {
         if (perChunk() <= 0 || !event.world.provider.isHellWorld || event.world.playerEntities.isEmpty()) {
             return;
         }
-        if (event.world.getTotalWorldTime() % INTERVAL_TICKS != 0) {
+        if (event.world.getTotalWorldTime() % (Config.stockingInterval * 20L) != 0) {
             return;
         }
         // Off with doMobSpawning or spawn-animals, like Minecraft's own spawner.

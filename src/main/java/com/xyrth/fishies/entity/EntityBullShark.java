@@ -4,7 +4,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
-import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.ai.AIPredatorHunt;
 
 import cpw.mods.fml.relauncher.Side;
@@ -21,6 +20,8 @@ public class EntityBullShark extends EntitySwimmingFish implements IWaterBiter {
     private static final byte BITE_EVENT = 44;
     /** Client: ticks the jaw stays open after a bite. */
     private static final int BITE_ANIM_TICKS = 10;
+    /** Damage (half-hearts) of each bite. */
+    private static final float BITE_DAMAGE = 6.0F;
 
     private int biteAnim;
     private int prevBiteAnim;
@@ -34,7 +35,7 @@ public class EntityBullShark extends EntitySwimmingFish implements IWaterBiter {
 
     @Override
     public void bite(EntityLivingBase target) {
-        if (target.attackEntityFrom(DamageSource.causeMobDamage(this), Config.bullSharkBiteDamage)) {
+        if (target.attackEntityFrom(DamageSource.causeMobDamage(this), BITE_DAMAGE)) {
             this.playSound("random.eat", 0.8F, 0.6F + this.rand.nextFloat() * 0.2F);
             // A shove away from the bite.
             double dx = target.posX - this.posX;

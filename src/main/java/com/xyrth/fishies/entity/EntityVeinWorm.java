@@ -4,7 +4,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
-import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.ai.AIPredatorHunt;
 import com.xyrth.fishies.spawn.FishLiquid;
 
@@ -22,6 +21,8 @@ public class EntityVeinWorm extends EntitySwimmingFish implements IWaterBiter {
     private static final byte SNAP_EVENT = 44;
     /** Client: ticks the strike lasts. */
     private static final int SNAP_ANIM_TICKS = 8;
+    /** Damage (half-hearts) of each snap. */
+    private static final float SNAP_DAMAGE = 1.0F;
 
     private int snapAnim;
     private int prevSnapAnim;
@@ -40,7 +41,7 @@ public class EntityVeinWorm extends EntitySwimmingFish implements IWaterBiter {
     /** Snaps at the target (server side). */
     @Override
     public void bite(EntityLivingBase target) {
-        if (target.attackEntityFrom(DamageSource.causeMobDamage(this), Config.veinWormBiteDamage)) {
+        if (target.attackEntityFrom(DamageSource.causeMobDamage(this), SNAP_DAMAGE)) {
             this.playSound("mob.silverfish.hit", 0.5F, 1.4F + this.rand.nextFloat() * 0.2F);
         }
         this.worldObj.setEntityState(this, SNAP_EVENT);

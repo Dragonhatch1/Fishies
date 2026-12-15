@@ -29,7 +29,7 @@ and are used as bait. Any fish can rarely spawn as a shiny with alternate colour
 ## Spawning
 
 Fish aren't spawned by Minecraft's random spawner. Instead, each kind of water near players (rivers, lakes, caves, lava
-and blood pools) is kept stocked: every couple of seconds, chunks 24 to 64 blocks from a player that are short of fish
+and blood pools) is kept stocked: every few seconds (`stockingInterval`), chunks 24 to 64 blocks from a player that are short of fish
 get a group spawned straight into them. Stocking follows the `doMobSpawning` game rule and the server's
 `spawn-animals` setting. With GregTech, heavily polluted chunks stay empty.
 
@@ -82,13 +82,14 @@ None are required. When installed, Fishies works with:
 
 Also editable in game under Mod Options. Sections:
 
-- `spawning`: fish per chunk and world limits for each kind of water, species weights, shiny chance, the GregTech
-  pollution limit.
-- `fishing`: tension fishing, worm and insect drop chances, bite damage of the biting fish, the sunglasses, tacklebox
-  recipes.
+- `fishing`: Fishies fishing on/off, tension fishing, the sunglasses overlay. Extra tacklebox
+  items (`tackleboxExtraItems`) are set in the file only.
 - `fishinglog`: imperial units, server-record notices.
 - `decorations`: turn each river plant on or off, and how many there are.
-- `hud`: the Tourney Tracker (on/off, size; drag it into place from Mod Options).
+- `hud`: the Tourney Tracker on/off; drag it into place and scroll to resize from Mod Options.
+- `spawninglimits`: how often stocking runs (`stockingInterval`), fish per chunk and world limits for each kind of
+  water, shiny chance.
+- `spawnweights`: how common each creature is within its habitat.
 
 ## Commands
 

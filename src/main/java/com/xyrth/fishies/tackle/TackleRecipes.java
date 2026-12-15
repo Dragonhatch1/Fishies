@@ -8,12 +8,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.world.World;
-import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.RecipeSorter;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import com.xyrth.fishies.CommonProxy;
-import com.xyrth.fishies.Config;
 import com.xyrth.fishies.Fishies;
 
 import cpw.mods.fml.common.Loader;
@@ -27,7 +25,6 @@ import cpw.mods.fml.common.registry.GameRegistry;
  * <li>Tackle Tray: single player only (a world not opened to LAN). On a server, trays aren't craftable: they're for
  * handing out (tourney prizes). GT5 parts when GregTech is installed.</li>
  * </ul>
- * Config.tackleRecipes turns off the box and tray recipes entirely.
  */
 public final class TackleRecipes {
 
@@ -45,20 +42,11 @@ public final class TackleRecipes {
             RecipeSorter.Category.SHAPED,
             "after:forge:shapedore");
         GameRegistry.addRecipe(new RecipeTackleboxUpgrade());
-        if (!Config.tackleRecipes) {
-            return;
-        }
 
         ItemStack box = new ItemStack(CommonProxy.tacklebox, 1, 0);
         ItemStack tray = new ItemStack(CommonProxy.tackleTray);
         if (Loader.isModLoaded("gregtech")) {
-            Object tanned = tannedLeather();
-            if (tanned == null) {
-                Fishies.LOG.warn(
-                    "Tacklebox: no tanned leather item found (config tannedLeather = {}); GT5 tacklebox recipes skipped",
-                    Config.tannedLeather);
-                return;
-            }
+            ItemStack tanned = tannedLeather();
             GameRegistry.addRecipe(
                 new ShapedOreRecipe(
                     box,
@@ -99,17 +87,10 @@ public final class TackleRecipes {
         }
     }
 
-    /** Tanned leather, from the config: an item ("modid:name") or, failing that, an Ore Dictionary name. */
-    private static Object tannedLeather() {
-        String id = Config.tannedLeather.trim();
-        if (id.contains(":")) {
-            Item item = (Item) Item.itemRegistry.getObject(id);
-            if (item != null) {
-                return new ItemStack(item);
-            }
-        }
-        return OreDictionary.getOres(id)
-            .isEmpty() ? null : id;
+    /** The Backpack mod's Tanned Leather when it's installed, otherwise ordinary leather. */
+    private static ItemStack tannedLeather() {
+        Item item = (Item) Item.itemRegistry.getObject("Backpack:tannedLeather");
+        return new ItemStack(item != null ? item : Items.leather);
     }
 
     /** True in single player: the game's own (integrated) server, not opened to LAN. */

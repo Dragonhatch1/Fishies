@@ -4,7 +4,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
-import com.xyrth.fishies.Config;
 import com.xyrth.fishies.entity.ai.AIPiranhaHunt;
 
 import cpw.mods.fml.relauncher.Side;
@@ -20,6 +19,8 @@ public class EntityBlackPiranha extends EntitySwimmingFish implements IWaterBite
     private static final byte BITE_EVENT = 44;
     /** Client: ticks the jaw stays open after a bite. */
     private static final int BITE_ANIM_TICKS = 6;
+    /** Damage (half-hearts) of each bite. */
+    private static final float BITE_DAMAGE = 1.0F;
 
     /** Client: ticks left in the bite animation. */
     private int biteAnim;
@@ -35,7 +36,7 @@ public class EntityBlackPiranha extends EntitySwimmingFish implements IWaterBite
     /** Bites the target (server side) and snaps the jaw for everyone watching. */
     @Override
     public void bite(EntityLivingBase target) {
-        if (target.attackEntityFrom(DamageSource.causeMobDamage(this), Config.piranhaBiteDamage)) {
+        if (target.attackEntityFrom(DamageSource.causeMobDamage(this), BITE_DAMAGE)) {
             this.playSound("random.eat", 0.4F, 1.6F + this.rand.nextFloat() * 0.3F);
         }
         this.worldObj.setEntityState(this, BITE_EVENT);

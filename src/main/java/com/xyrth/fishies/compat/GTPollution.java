@@ -8,13 +8,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
-import com.xyrth.fishies.Config;
 import com.xyrth.fishies.Fishies;
 
 import cpw.mods.fml.common.Loader;
 
 /**
- * GregTech 5 pollution. With GT5 installed, fish and crustaceans don't spawn in chunks over Config.pollutionLimit
+ * GregTech 5 pollution. With GT5 installed, fish and crustaceans don't spawn in chunks over POLLUTION_LIMIT
  * (200,000 by default), and won't swim or walk into them from a cleaner chunk. One already in a polluted chunk can
  * still
  * move about (so it can get out).
@@ -25,6 +24,9 @@ import cpw.mods.fml.common.Loader;
  * ask often.
  */
 public final class GTPollution {
+
+    /** Fish don't spawn in, or swim into, chunks with more pollution than this. */
+    private static final int POLLUTION_LIMIT = 200000;
 
     private static final long CACHE_TICKS = 100L;
     private static boolean checked;
@@ -50,9 +52,7 @@ public final class GTPollution {
 
     /** True if this chunk is over the limit. Unloaded chunks count as clean (nothing is loaded to check them). */
     public static boolean tooPolluted(World world, int chunkX, int chunkZ) {
-        if (world.isRemote || Config.pollutionLimit <= 0
-            || method() == null
-            || !world.blockExists(chunkX << 4, 64, chunkZ << 4)) {
+        if (world.isRemote || method() == null || !world.blockExists(chunkX << 4, 64, chunkZ << 4)) {
             return false;
         }
         long key = ((long) world.provider.dimensionId << 42) ^ ((long) chunkX << 21) ^ (chunkZ & 0x1FFFFFL);
@@ -71,7 +71,7 @@ public final class GTPollution {
             }
             CACHE.put(key, cached);
         }
-        return cached[0] > Config.pollutionLimit;
+        return cached[0] > POLLUTION_LIMIT;
     }
 
     /** True if the block at x, z is in a chunk over the limit. */
