@@ -76,6 +76,9 @@ public class EntityFishiesHook extends EntityFishHook {
     private int ticksInAir;
 
     // ---- fishing (server)
+    /** Extra Lure and Luck of the Sea from the rod itself (Thermal Foundation's rods). */
+    private int rodLure;
+    private int rodLuck;
     /** The fish currently going for the bobber, or null. */
     private EntitySwimmingFish engagedFish;
     private int ticksFloating;
@@ -94,6 +97,11 @@ public class EntityFishiesHook extends EntityFishHook {
         super(world, angler);
         // Never shown on fire; whether it survives lava depends on the rod (see burnUp).
         this.isImmuneToFire = true;
+    }
+
+    public void setRodBonus(int lure, int luck) {
+        this.rodLure = lure;
+        this.rodLuck = luck;
     }
 
     /** Durability a normal rod loses when its bobber burns up in lava. */
@@ -358,9 +366,9 @@ public class EntityFishiesHook extends EntityFishHook {
         if (this.ticksFloating < SETTLE_TICKS || --this.searchCooldown > 0) {
             return false;
         }
-        int lure = EnchantmentHelper.func_151387_h(this.field_146042_b);
+        int lure = EnchantmentHelper.func_151387_h(this.field_146042_b) + this.rodLure;
         this.searchCooldown = Math.max(10, 40 - lure * 8);
-        findFish(lure, EnchantmentHelper.func_151386_g(this.field_146042_b));
+        findFish(lure, EnchantmentHelper.func_151386_g(this.field_146042_b) + this.rodLuck);
         return false;
     }
 

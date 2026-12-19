@@ -1,14 +1,12 @@
 package com.xyrth.fishies.item;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.RecipeSorter;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
@@ -28,11 +26,19 @@ import cpw.mods.fml.common.registry.GameRegistry;
  * The old rod's enchantments and name are kept every way; the new rod starts at full durability.
  *
  * <p>
- * Et Futurum Requiem is reached by reflection, so it isn't needed to build or run Fishies.
+ * Et Futurum Requiem is only needed to build Fishies, not to run it: SmithingRodRecipe, the one class here that
+ * uses it, is only loaded when it's installed.
  */
 public final class NetheriteRodRecipes {
 
     private NetheriteRodRecipes() {}
+
+    /** The Ancient Debris of the Smithing Table recipe; null unless that recipe was added (see SmithingRodHandler). */
+    private static Block smithingDebris;
+
+    public static Block getSmithingDebris() {
+        return smithingDebris;
+    }
 
     public static void register() {
         ItemStack rod = new ItemStack(CommonProxy.netheriteRod);
@@ -42,6 +48,7 @@ public final class NetheriteRodRecipes {
         }
 
         if (debris != null && addSmithingRecipe(rod, debris)) {
+            smithingDebris = debris;
             return;
         }
 
@@ -58,8 +65,8 @@ public final class NetheriteRodRecipes {
     }
 
     /**
-     * Fishing Rod + Ancient Debris in Et Futurum Requiem's Smithing Table (which copies the enchantments and name).
-     * Returns false if its Smithing Table is turned off or can't be reached.
+     * Fishing Rod + Ancient Debris in Et Futurum Requiem's Smithing Table (see SmithingRodRecipe). Returns false if its
+     * Smithing Table is turned off or can't be reached.
      */
     private static boolean addSmithingRecipe(ItemStack rod, Block debris) {
         try {
@@ -68,18 +75,9 @@ public final class NetheriteRodRecipes {
             if (!enabled.getBoolean(null)) {
                 return false;
             }
-            Class<?> recipes = Class.forName("ganymedes01.etfuturum.recipes.SmithingTableRecipes");
-            Object instance = recipes.getMethod("getInstance")
-                .invoke(null);
-            Method add = recipes.getMethod("addRecipe", ItemStack.class, Object.class, Object.class);
-            // result, material slot, tool slot
-            add.invoke(
-                instance,
-                rod.copy(),
-                new ItemStack(debris),
-                new ItemStack(Items.fishing_rod, 1, OreDictionary.WILDCARD_VALUE));
+            SmithingRodRecipe.add(rod, debris);
             return true;
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {
             Fishies.LOG
                 .warn("Netherite Rod: couldn't add the Smithing Table recipe, using a crafting recipe instead", e);
             return false;

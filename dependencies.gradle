@@ -37,6 +37,7 @@ dependencies {
     runtimeOnlyNonPublishable("com.github.GTNewHorizons:NotEnoughItems:2.7.69-GTNH:dev")
     compileOnly("com.github.GTNewHorizons:NotEnoughItems:2.7.69-GTNH:dev")
     compileOnly("com.github.GTNewHorizons:Baubles-Expanded:2.3.0-GTNH:dev") { transitive = false }
+    compileOnly(rfg.deobf("maven.modrinth:etfuturum:2.6.2"))
 
 
     runtimeOnlyNonPublishable(rfg.deobf("curse.maven:biomes-o-plenty-220318:2499612"))

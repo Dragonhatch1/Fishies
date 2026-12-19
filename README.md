@@ -82,6 +82,7 @@ None are required. When installed, Fishies works with:
 - **Galacticraft:** a Space page in the Fishing Log (empty for now).
 - **Baubles (Expanded):** Polarized Sunglasses in a head slot.
 - **Pam's HarvestCraft:** fish dishes.
+- **Thermal Foundation:** its fishing rods work with Fishies fishing and keep their luck and speed bonuses.
 - **GregTech 5:** recipes use GregTech parts, and pollution keeps fish away.
 
 ## Commands
