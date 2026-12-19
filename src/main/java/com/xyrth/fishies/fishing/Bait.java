@@ -225,11 +225,7 @@ public final class Bait {
             FishiesFood.OBSIDIAN_RAY);
 
         // Fire charge: for the blaze eel.
-        add(
-            "fire_charge",
-            item(Items.fire_charge),
-            icons(new ItemStack(Items.fire_charge)),
-            FishiesFood.BLAZE_EEL);
+        add("fire_charge", item(Items.fire_charge), icons(new ItemStack(Items.fire_charge)), FishiesFood.BLAZE_EEL);
 
         // Ghast tear: for the ghast gar.
         add("ghast_tear", item(Items.ghast_tear), icons(new ItemStack(Items.ghast_tear)), FishiesFood.GHAST_GAR);
