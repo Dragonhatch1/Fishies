@@ -179,7 +179,6 @@ public class Config {
     public static int glowfinWeight = 5;
     public static int magmaMinnowWeight = 10;
     public static int cinderCarpWeight = 6;
-    public static int blazeEelWeight = 5;
     public static int obsidianRayWeight = 4;
     public static int clotfishWeight = 10;
     public static int leechLampreyWeight = 6;
@@ -498,7 +497,6 @@ public class Config {
         glowfinWeight = weight(configuration, "glowfinWeight", glowfinWeight, "Glowfin");
         magmaMinnowWeight = weight(configuration, "magmaMinnowWeight", magmaMinnowWeight, "Magma Minnows");
         cinderCarpWeight = weight(configuration, "cinderCarpWeight", cinderCarpWeight, "Cinder Carp");
-        blazeEelWeight = weight(configuration, "blazeEelWeight", blazeEelWeight, "Blaze Eels");
         obsidianRayWeight = weight(configuration, "obsidianRayWeight", obsidianRayWeight, "Obsidian Rays");
         clotfishWeight = weight(configuration, "clotfishWeight", clotfishWeight, "Clotfish");
         leechLampreyWeight = weight(configuration, "leechLampreyWeight", leechLampreyWeight, "Leech Lampreys");

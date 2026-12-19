@@ -12,7 +12,7 @@ import com.xyrth.fishies.spawn.IFreshwaterLife;
 /**
  * Pumice puffer: a stubby, porous stone fish with glowing pores that floats at the surface of Nether lava (made up).
  * When a player comes close it puffs up into a stone ball for a few seconds, and anything that bumps into it while
- * it's puffed is set on fire. Rare; takes magma minnows (lava live bait).
+ * it's puffed is set on fire. Rare; takes magma minnows or clotfish.
  */
 public class EntityPumicePuffer extends EntitySwimmingFish {
 

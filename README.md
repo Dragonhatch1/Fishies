@@ -28,7 +28,7 @@ work too.
 | Swamps | swamps and warm rivers | Alligator Gar, Electric Eel, African Lungfish, Bull Shark | Largetooth Sawfish, Giant Freshwater Stingray |
 | Tropical | warm and jungle lakes | Goliath Tigerfish, Red-bellied Pacu, Arapaima, Bull Shark | Largetooth Sawfish |
 | Caves | dark pools with no sky light | Blind Cave Eel, Cave Octopus | Olm |
-| Lava Lakes | Nether lava | Ghast Gar, Pumice Puffer | Molten Leviathan |
+| Lava Lakes | Nether lava | Ghast Gar, Pumice Puffer, Blaze Eel | Molten Leviathan |
 | Blood Pools | Biomes O' Plenty's Nether blood | Heartfish, Marrow Eel | Visceral Angler |
 
 Small ponds only get a few hardy species. Crustaceans (crawfish, crayfish, crabs, shrimp and prawns) walk the bottom
@@ -44,7 +44,7 @@ short of fish get a group spawned straight into them. Stocking follows the `doMo
 ## Fishing
 
 - **Bait:** most fish only bite certain baits: worms (found digging dirt and grass), insects (found breaking leaves),
-  crawfish, shrimp, bread, rotten flesh, nether wart, magma cream, and small fish caught as live bait. Hover over a bait
+  crawfish, shrimp, bread, rotten flesh, nether wart, magma cream, fire charges, ghast tears, and small fish caught as live bait. Hover over a bait
   to see what takes it once you've caught those fish.
 - **The fight:** a hooked fish fights back. Keep the line in the tension zone until it tires; big fish make long runs.
 - **Netherite Rod:** the only rod that can fish in lava (a normal rod's bobber burns up). Made by upgrading a fishing

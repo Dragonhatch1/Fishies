@@ -222,21 +222,27 @@ public final class Bait {
             item(Items.magma_cream),
             icons(new ItemStack(Items.magma_cream)),
             FishiesFood.CINDER_CARP,
-            FishiesFood.OBSIDIAN_RAY,
-            FishiesFood.MOLTEN_LEVIATHAN);
+            FishiesFood.OBSIDIAN_RAY);
+
+        // Fire charge: for the blaze eel.
+        add(
+            "fire_charge",
+            item(Items.fire_charge),
+            icons(new ItemStack(Items.fire_charge)),
+            FishiesFood.BLAZE_EEL);
+
+        // Ghast tear: for the ghast gar.
+        add("ghast_tear", item(Items.ghast_tear), icons(new ItemStack(Items.ghast_tear)), FishiesFood.GHAST_GAR);
 
         // Lava live bait: magma minnows, for the lava hunters.
         add(
             "lava_live",
             raw(FishiesFood.MAGMA_MINNOW),
             rawIcons(FishiesFood.MAGMA_MINNOW),
-            FishiesFood.BLAZE_EEL,
-            FishiesFood.OBSIDIAN_RAY,
-            FishiesFood.GHAST_GAR,
             FishiesFood.MOLTEN_LEVIATHAN,
             FishiesFood.PUMICE_PUFFER);
 
-        // Blood live bait: clotfish, for the blood pool hunters.
+        // Blood live bait: clotfish, for the blood pool hunters (and the pumice puffer).
         add(
             "blood_live",
             raw(FishiesFood.CLOTFISH),
@@ -244,7 +250,8 @@ public final class Bait {
             FishiesFood.LEECH_LAMPREY,
             FishiesFood.HEARTFISH,
             FishiesFood.VISCERAL_ANGLER,
-            FishiesFood.MARROW_EEL);
+            FishiesFood.MARROW_EEL,
+            FishiesFood.PUMICE_PUFFER);
 
         List<ItemStack> breadIcons = icons(new ItemStack(Items.bread));
         List<ItemStack> corn = OreDictionary.getOres("cropCorn");

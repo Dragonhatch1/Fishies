@@ -304,25 +304,32 @@ public class FreshwaterSpawning {
 
     // ---------------------------------------------------------------- lava and blood
 
-    /** About 1 in this many lava or blood spawns is a rare fish (ghast gar, heartfish). Fixed on purpose. */
+    /** About 1 in this many lava or blood spawns is a rare fish (ghast gar, blaze eel, heartfish). Fixed on purpose. */
     private static final int NETHER_RARE_ONE_IN = 20;
     /** About 1 in this many is a legendary (molten leviathan, visceral angler). Fixed on purpose. */
     private static final int NETHER_LEGENDARY_ONE_IN = 100;
+    /**
+     * The lava and blood weights are multiplied by this. Their lists add up to so little that the rare and legendary
+     * weights would otherwise round to 1, making the legendary as common as the rare fish.
+     */
+    private static final int NETHER_WEIGHT_SCALE = 100;
 
     /**
-     * Nether lava (stocked by {@link NetherStocker}): magma minnows (schools of 3-6), cinder carp, blaze eels and
-     * obsidian rays; the rare ghast gar (about 1 in 20) and the legendary molten leviathan (about 1 in 100).
+     * Nether lava (stocked by {@link NetherStocker}): magma minnows (schools of 3-6), cinder carp and obsidian rays;
+     * the rare ghast gar, pumice puffer and blaze eel (about 1 in 20 each) and the legendary molten leviathan (about 1
+     * in 100).
      */
     public static List<BiomeGenBase.SpawnListEntry> getLavaSpawns() {
         List<BiomeGenBase.SpawnListEntry> list = new ArrayList<BiomeGenBase.SpawnListEntry>();
-        add(list, EntityMagmaMinnow.class, Config.magmaMinnowWeight, 3, 6);
-        add(list, EntityCinderCarp.class, Config.cinderCarpWeight, 1, 2);
-        add(list, EntityBlazeEel.class, Config.blazeEelWeight, 1, 1);
-        add(list, EntityObsidianRay.class, Config.obsidianRayWeight, 1, 1);
+        add(list, EntityMagmaMinnow.class, Config.magmaMinnowWeight * NETHER_WEIGHT_SCALE, 3, 6);
+        add(list, EntityCinderCarp.class, Config.cinderCarpWeight * NETHER_WEIGHT_SCALE, 1, 2);
+        add(list, EntityObsidianRay.class, Config.obsidianRayWeight * NETHER_WEIGHT_SCALE, 1, 1);
         int rare = rareWeight(list, NETHER_RARE_ONE_IN);
-        int legendary = rareWeight(list, NETHER_LEGENDARY_ONE_IN);
         add(list, EntityGhastGar.class, rare, 1, 1);
         add(list, EntityPumicePuffer.class, rare, 1, 1);
+        add(list, EntityBlazeEel.class, rare, 1, 1);
+        // Worked out last, so the rare fish count towards its 1 in 100.
+        int legendary = rareWeight(list, NETHER_LEGENDARY_ONE_IN);
         add(list, EntityMoltenLeviathan.class, legendary, 1, 1);
         return list;
     }
@@ -333,13 +340,13 @@ public class FreshwaterSpawning {
      */
     public static List<BiomeGenBase.SpawnListEntry> getBloodSpawns() {
         List<BiomeGenBase.SpawnListEntry> list = new ArrayList<BiomeGenBase.SpawnListEntry>();
-        add(list, EntityClotfish.class, Config.clotfishWeight, 2, 4);
-        add(list, EntityLeechLamprey.class, Config.leechLampreyWeight, 1, 2);
-        add(list, EntityVeinWorm.class, Config.veinWormWeight, 1, 3);
+        add(list, EntityClotfish.class, Config.clotfishWeight * NETHER_WEIGHT_SCALE, 2, 4);
+        add(list, EntityLeechLamprey.class, Config.leechLampreyWeight * NETHER_WEIGHT_SCALE, 1, 2);
+        add(list, EntityVeinWorm.class, Config.veinWormWeight * NETHER_WEIGHT_SCALE, 1, 3);
         int rare = rareWeight(list, NETHER_RARE_ONE_IN);
-        int legendary = rareWeight(list, NETHER_LEGENDARY_ONE_IN);
         add(list, EntityHeartfish.class, rare, 1, 1);
         add(list, EntityMarrowEel.class, rare, 1, 1);
+        int legendary = rareWeight(list, NETHER_LEGENDARY_ONE_IN);
         add(list, EntityVisceralAngler.class, legendary, 1, 1);
         return list;
     }
