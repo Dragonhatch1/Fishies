@@ -169,7 +169,9 @@ public class SunglassesGlow {
             if (seen == null || tick - seen[0] >= SIGHT_CHECK_TICKS) {
                 Vec3 middle = Vec3.createVectorHelper(fish.posX, fish.posY + fish.height * 0.5D, fish.posZ);
                 // Lava has no collision box, so the ray passes through it and only stops at solid blocks.
-                boolean clear = mc.theWorld.func_147447_a(eye, middle, false, true, false) == null;
+                // The ray trace moves the start vector along as it steps, so each fish needs its own copy of the eye.
+                Vec3 start = Vec3.createVectorHelper(eye.xCoord, eye.yCoord, eye.zCoord);
+                boolean clear = mc.theWorld.func_147447_a(start, middle, false, true, false) == null;
                 seen = new long[] { tick, clear ? 1 : 0 };
                 this.sight.put(fish.getEntityId(), seen);
             }
