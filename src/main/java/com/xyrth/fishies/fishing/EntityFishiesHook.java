@@ -1,7 +1,9 @@
 package com.xyrth.fishies.fishing;
 
+import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -29,6 +31,7 @@ import net.minecraft.world.WorldServer;
 
 import com.xyrth.fishies.CommonProxy;
 import com.xyrth.fishies.Config;
+import com.xyrth.fishies.Fishies;
 import com.xyrth.fishies.entity.EntitySwimmingFish;
 import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.item.ItemNetheriteRod;
@@ -89,18 +92,49 @@ public class EntityFishiesHook extends EntityFishHook {
     private int syncTimer;
     /** Tension fishing: the fight after the hook is set, or null. */
     private LineFight fight;
-    /** Whether the angler is holding right-click, straight from their client (see MessageReel). */
-    private volatile boolean reeling;
+    /** What the client needs to play the same fight (see MessageFight). */
+    private long fightSeed;
+    private float fightSize;
+    private float fightDistance;
+    /**
+     * Whether the angler was holding right-click at the fight step last played. The fight runs in lockstep with the
+     * angler's client (see MessageReel): the server plays step n only once the client has reported its input for n, so
+     * a lagging connection delays the fight here but never changes how it goes.
+     */
+    private boolean reeling;
+    /**
+     * Reel inputs from the angler's client: {step, 1 if reeling}. Filled on the network thread, so guarded by itself.
+     */
+    private final ArrayDeque<int[]> incomingReel = new ArrayDeque<int[]>();
+    /** The same, taken over on the main thread, in order. */
+    private final ArrayDeque<int[]> pendingReel = new ArrayDeque<int[]>();
+    /** The furthest step the client has reported an input for: steps up to this are safe to play. */
+    private int knownStep;
+    /** Steps of the fight played so far. */
+    private int stepsPlayed;
+    /** Server ticks the fight has run. */
+    private int fightTicks;
     /** Set when a MessageReel arrives (network thread); the fight tick clears it. */
     private volatile boolean heardReel;
-    /** Fight ticks since the angler's client last reported its reel state. */
+    /** Wall-clock times (ms) of the last word from the angler's client and the last fight tick, for cutting loose. */
+    private volatile long lastHeardMs;
+    private volatile long lastTickMs;
+    /** A fight quiet for this long (8 s) can be ended with a right-click. */
+    private static final long STALL_MS = 8000L;
+    /** Why the fight is ending, if it isn't the usual way; for the log. */
+    private String endReason = "";
+    /** Fight ticks since the angler's client last reported anything. */
     private int reelSilence;
+    /** Past this many ticks (30 s) without a word from the angler's client, the fish gets off. */
+    private static final int REEL_TIMEOUT = 600;
+    /** The most steps played in one tick, to catch up after lag. */
+    private static final int MAX_STEPS_PER_TICK = 3;
     /**
-     * The client reports its reel state at least every 10 ticks. Past this many ticks without word, the angler is
-     * lagging and the server's idea of their hand is stale: the fight pauses rather than play out on input they can't
-     * correct (a lag spike while letting the line relax would otherwise let the fish throw the hook).
+     * The fight may be at most this many steps ahead of the ticks it has been running (2 s), whatever the client says.
      */
-    private static final int REEL_TIMEOUT = 20;
+    private static final int MAX_STEPS_AHEAD = 40;
+    /** The most inputs held waiting; a client sends a handful a second, so more than this is junk. */
+    private static final int MAX_QUEUED_REEL = 64;
 
     /** Thrown by a player (server only). */
     public EntityFishiesHook(World world, EntityPlayer angler) {
@@ -172,6 +206,9 @@ public class EntityFishiesHook extends EntityFishHook {
             --this.field_146044_a;
         }
 
+        if (this.fight != null) {
+            this.inGround = false;
+        }
         if (this.inGround) {
             if (this.worldObj.getBlock(this.xTile, this.yTile, this.zTile) == this.inTile) {
                 if (++this.ticksInGround == 1200) {
@@ -229,7 +266,10 @@ public class EntityFishiesHook extends EntityFishHook {
             hit = new MovingObjectPosition(hitEntity);
         }
 
-        if (hit != null) {
+        // Not while fighting: the bobber is towed along the bottom and through the fish's mouth, and a hit would stick
+        // it
+        // in the ground and freeze the fight (nothing ticked it, nothing ended it, right-click did nothing).
+        if (hit != null && this.fight == null) {
             if (hit.entityHit != null) {
                 if (hit.entityHit.attackEntityFrom(DamageSource.causeThrownDamage(this, angler), 0.0F)) {
                     this.field_146043_c = hit.entityHit;
@@ -473,10 +513,20 @@ public class EntityFishiesHook extends EntityFishHook {
         return this.reeling;
     }
 
-    /** From the angler's client: right-click held (true) or let go (false) during a fight. */
-    public void setReeling(boolean reeling) {
-        this.reeling = reeling;
+    /**
+     * From the angler's client (network thread): right-click held (true) or let go (false) from this fight step on.
+     * Anything out of order or past the cap is dropped.
+     */
+    public void queueReel(boolean reeling, int step) {
         this.heardReel = true;
+        this.lastHeardMs = System.currentTimeMillis();
+        synchronized (this.incomingReel) {
+            int[] last = this.incomingReel.peekLast();
+            if (step < 0 || (last != null && step < last[0]) || this.incomingReel.size() >= MAX_QUEUED_REEL) {
+                return;
+            }
+            this.incomingReel.addLast(new int[] { step, reeling ? 1 : 0 });
+        }
     }
 
     /** A small dip: a fish mouthing the bait. */
@@ -541,8 +591,15 @@ public class EntityFishiesHook extends EntityFishHook {
         EntityPlayer angler = this.field_146042_b;
         int damage = 0;
 
-        // Tension fishing: while fighting, right-click is the reel (its hold state comes from MessageReel).
+        // Tension fishing: while fighting, right-click is the reel (its input comes from MessageReel). But a fight
+        // that's gone quiet (the client stopped reporting, or the bobber stopped ticking) can be cut loose, so the line
+        // can never be stuck out.
         if (this.fight != null) {
+            long now = System.currentTimeMillis();
+            if (now - this.lastHeardMs > STALL_MS || now - this.lastTickMs > STALL_MS) {
+                this.endReason = "cut loose by right-click after the fight stalled";
+                loseFish();
+            }
             return 0;
         }
         // Setting the hook on a bite uses up one bait. If the bait on the hook isn't one this fish takes any more
@@ -602,61 +659,83 @@ public class EntityFishiesHook extends EntityFishHook {
         double dx = fish.posX - this.field_146042_b.posX;
         double dz = fish.posZ - this.field_146042_b.posZ;
         float distance = MathHelper.sqrt_double(dx * dx + dz * dz);
-        this.fight = new LineFight(FightProfile.of(fish.getFishiesFood()), fish.getSizeScale(), distance, this.rand);
-        this.reeling = true; // the click that set the hook is still held
+        // Its own Random from a seed the client is given too, so both sides play the same fight.
+        this.fightSeed = this.rand.nextLong();
+        this.fightSize = fish.getSizeScale();
+        this.fightDistance = distance;
+        this.fight = new LineFight(
+            FightProfile.of(fish.getFishiesFood()),
+            this.fightSize,
+            this.fightDistance,
+            new Random(this.fightSeed));
+        this.reeling = true; // the click that set the hook is still held (the client's first input says otherwise)
+        synchronized (this.incomingReel) {
+            this.incomingReel.clear();
+        }
+        this.pendingReel.clear();
+        this.knownStep = -1;
+        this.stepsPlayed = 0;
+        this.fightTicks = 0;
         this.heardReel = false;
         this.reelSilence = 0;
+        this.inGround = false;
+        this.lastHeardMs = System.currentTimeMillis();
+        this.lastTickMs = this.lastHeardMs;
+        this.endReason = "";
         this.playSound("random.splash", 0.3F, 0.8F + this.rand.nextFloat() * 0.3F);
         sendFight(MessageFight.FIGHTING);
         fish.onHooked(this.field_146042_b);
     }
 
+    /** Takes over the reel inputs the network thread has queued, noting how far the client has got. */
+    private void collectReelInputs() {
+        synchronized (this.incomingReel) {
+            int[] input;
+            while ((input = this.incomingReel.pollFirst()) != null) {
+                this.pendingReel.addLast(input);
+                this.knownStep = Math.max(this.knownStep, input[0]);
+            }
+        }
+    }
+
     /** One tick of the fight: the bobber follows the fish's mouth, and the fight plays out. */
     private void stepFight() {
+        this.lastTickMs = System.currentTimeMillis();
         EntitySwimmingFish fish = this.engagedFish;
         if (fish == null || !fish.isEntityAlive()) {
-            endFight(MessageFight.THROWN);
+            this.endReason = "the fish was gone";
+            loseFish();
             return;
         }
         towToMouth(fish);
 
-        // Not heard from the angler's client for a while (lag): hold the fight where it is until it catches up.
+        // Lockstep: play the steps the angler's client has reported inputs for (a few at a time to catch up after lag,
+        // never far ahead of the ticks the fight has run). Nothing new from a lagging client just holds the fight where
+        // it is; a client that goes quiet for good loses the fish.
+        ++this.fightTicks;
         if (this.heardReel) {
             this.heardReel = false;
             this.reelSilence = 0;
-        } else {
-            ++this.reelSilence;
-        }
-        if (this.reelSilence > REEL_TIMEOUT) {
-            sendFight(MessageFight.FIGHTING);
+        } else if (++this.reelSilence > REEL_TIMEOUT) {
+            fish.spook(this.field_146042_b.posX, this.field_146042_b.posZ);
+            this.endReason = "the angler's client went silent";
+            loseFish();
             return;
         }
-
-        LineFight.Result result = this.fight.step(isReeling());
-        switch (result) {
-            case LANDED:
-                landFish(fish);
-                damageRod(1);
-                endFight(MessageFight.LANDED);
-                this.setDead();
-                this.field_146042_b.fishEntity = null;
+        collectReelInputs();
+        int playedNow = 0;
+        while (playedNow < MAX_STEPS_PER_TICK && this.stepsPlayed <= this.knownStep
+            && this.stepsPlayed < this.fightTicks + MAX_STEPS_AHEAD) {
+            // The inputs that apply from this step on (the last one wins).
+            while (!this.pendingReel.isEmpty() && this.pendingReel.peekFirst()[0] <= this.stepsPlayed) {
+                this.reeling = this.pendingReel.pollFirst()[1] != 0;
+            }
+            LineFight.Result result = this.fight.step(this.reeling);
+            ++this.stepsPlayed;
+            ++playedNow;
+            if (finishFight(result, fish)) {
                 return;
-            case SNAPPED:
-                // The line breaks: the fish swims off with a fright, the rod takes a beating, and the bobber is gone.
-                fish.spook(this.field_146042_b.posX, this.field_146042_b.posZ);
-                this.playSound("random.break", 0.6F, 1.2F);
-                damageRod(5);
-                endFight(MessageFight.SNAPPED);
-                this.setDead();
-                this.field_146042_b.fishEntity = null;
-                return;
-            case THROWN:
-                // Too much slack: it shakes the hook and bolts. The bobber floats up again.
-                fish.spook(this.field_146042_b.posX, this.field_146042_b.posZ);
-                endFight(MessageFight.THROWN);
-                return;
-            default:
-                break;
+            }
         }
 
         // Splashes when it makes a run near the surface.
@@ -673,11 +752,70 @@ public class EntityFishiesHook extends EntityFishHook {
                 fish.width * 0.4D,
                 0.0D);
         }
-        sendFight(MessageFight.FIGHTING);
+    }
+
+    /** Acts on a step's result. True if the fight is over (and this bobber may be gone). */
+    private boolean finishFight(LineFight.Result result, EntitySwimmingFish fish) {
+        switch (result) {
+            case LANDED:
+                landFish(fish);
+                damageRod(1);
+                endFight(MessageFight.LANDED);
+                this.setDead();
+                this.field_146042_b.fishEntity = null;
+                return true;
+            case SNAPPED:
+                // The line breaks: the fish swims off with a fright, the rod takes a beating, and the bobber is gone.
+                fish.spook(this.field_146042_b.posX, this.field_146042_b.posZ);
+                this.playSound("random.break", 0.6F, 1.2F);
+                damageRod(5);
+                endFight(MessageFight.SNAPPED);
+                this.setDead();
+                this.field_146042_b.fishEntity = null;
+                return true;
+            case THROWN:
+                // Too much slack: it shakes the hook and bolts, and the line comes back empty.
+                fish.spook(this.field_146042_b.posX, this.field_146042_b.posZ);
+                loseFish();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** One line in the log per fight end, so a stuck or vanished fight can be traced to its cause. */
+    private void logFightEnd(byte how) {
+        String result = how == MessageFight.LANDED ? "landed"
+            : how == MessageFight.SNAPPED ? "snapped" : how == MessageFight.THROWN ? "thrown" : "ended";
+        FishiesFood food = this.engagedFish != null ? this.engagedFish.getFishiesFood() : null;
+        Fishies.LOG.info(
+            "Fight " + result
+                + " ("
+                + (food != null ? food.name() : "unknown fish")
+                + ", angler "
+                + (this.field_146042_b != null ? this.field_146042_b.getCommandSenderName() : "none")
+                + "): steps played "
+                + this.stepsPlayed
+                + ", client reached "
+                + this.knownStep
+                + ", server ticks "
+                + this.fightTicks
+                + ", silent ticks "
+                + this.reelSilence
+                + (this.endReason.isEmpty() ? "" : ", reason: " + this.endReason));
+        this.endReason = "";
+    }
+
+    /** The fish got off: the fight ends and the bobber comes in with the line (no rod damage, the bait is gone). */
+    private void loseFish() {
+        endFight(MessageFight.THROWN);
+        this.setDead();
+        this.field_146042_b.fishEntity = null;
     }
 
     /** The fight is over (any way): tell the angler's HUD and let go of the fish. */
     private void endFight(byte how) {
+        logFightEnd(how);
         sendFight(how);
         this.fight = null;
         if (this.engagedFish != null) {
@@ -696,13 +834,9 @@ public class EntityFishiesHook extends EntityFishHook {
             new MessageFight(
                 state,
                 food != null ? food.ordinal() : -1,
-                this.fight.tension,
-                this.fight.zoneCenter,
-                this.fight.zoneWidth,
-                this.fight.stamina,
-                this.fight.pull,
-                this.fight.isSurging(),
-                this.fight.getLineLeft()),
+                this.fightSeed,
+                this.fightSize,
+                this.fightDistance),
             (EntityPlayerMP) this.field_146042_b);
     }
 
@@ -821,6 +955,9 @@ public class EntityFishiesHook extends EntityFishHook {
         if (this.fight != null && !this.worldObj.isRemote) {
             if (this.engagedFish != null) {
                 this.engagedFish.spook(this.posX, this.posZ);
+            }
+            if (this.endReason.isEmpty()) {
+                this.endReason = "the bobber was removed (item switched, angler left or died, too far, or timed out)";
             }
             endFight(MessageFight.THROWN);
         }

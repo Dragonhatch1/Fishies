@@ -8,8 +8,10 @@ import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
 
 /**
- * Server to the angler: the state of their tension fight, for the line bar over the hotbar. Sent every other tick
- * while fighting, and once more when it ends (with how it ended).
+ * Server to the angler, for tension fishing. Sent once when the fight starts (FIGHTING, with what the client needs to
+ * run its own copy of the fight: the fish, its size, the distance and the random seed) and once when it ends (with how
+ * it ended: the server has the last word). In between the client plays the fight itself and reports its reel inputs
+ * (see {@link MessageReel}).
  */
 public class MessageFight implements IMessage {
 
@@ -19,57 +21,45 @@ public class MessageFight implements IMessage {
     public static final byte THROWN = 3;
 
     public byte state;
+    /** The fish's FishiesFood ordinal (only meaningful when the fight starts). */
     public int food;
-    public float tension;
-    public float zoneCenter;
-    public float zoneWidth;
-    public float stamina;
-    /** The fish's pull last tick (tension per tick). */
-    public float pull;
-    /** True while the fish is making a run. */
-    public boolean running;
-    /** Line out, in blocks (metres). */
-    public float lineLeft;
+    /** The fight's random seed (start only). */
+    public long seed;
+    /** The fish's size relative to its species' typical (start only). */
+    public float size;
+    /** Distance to the fish, blocks (start only). */
+    public float distance;
 
     public MessageFight() {}
 
-    public MessageFight(byte state, int food, float tension, float zoneCenter, float zoneWidth, float stamina,
-        float pull, boolean running, float lineLeft) {
+    public MessageFight(byte state, int food, long seed, float size, float distance) {
         this.state = state;
         this.food = food;
-        this.tension = tension;
-        this.zoneCenter = zoneCenter;
-        this.zoneWidth = zoneWidth;
-        this.stamina = stamina;
-        this.pull = pull;
-        this.running = running;
-        this.lineLeft = lineLeft;
+        this.seed = seed;
+        this.size = size;
+        this.distance = distance;
     }
 
     @Override
     public void toBytes(ByteBuf buf) {
         buf.writeByte(this.state);
-        buf.writeByte(this.food);
-        buf.writeFloat(this.tension);
-        buf.writeFloat(this.zoneCenter);
-        buf.writeFloat(this.zoneWidth);
-        buf.writeFloat(this.stamina);
-        buf.writeFloat(this.pull);
-        buf.writeBoolean(this.running);
-        buf.writeFloat(this.lineLeft);
+        if (this.state == FIGHTING) {
+            buf.writeByte(this.food);
+            buf.writeLong(this.seed);
+            buf.writeFloat(this.size);
+            buf.writeFloat(this.distance);
+        }
     }
 
     @Override
     public void fromBytes(ByteBuf buf) {
         this.state = buf.readByte();
-        this.food = buf.readByte();
-        this.tension = buf.readFloat();
-        this.zoneCenter = buf.readFloat();
-        this.zoneWidth = buf.readFloat();
-        this.stamina = buf.readFloat();
-        this.pull = buf.readFloat();
-        this.running = buf.readBoolean();
-        this.lineLeft = buf.readFloat();
+        if (this.state == FIGHTING) {
+            this.food = buf.readByte();
+            this.seed = buf.readLong();
+            this.size = buf.readFloat();
+            this.distance = buf.readFloat();
+        }
     }
 
     public static class Handler implements IMessageHandler<MessageFight, IMessage> {

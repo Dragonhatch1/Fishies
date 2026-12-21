@@ -16,6 +16,11 @@ import java.util.Random;
  * <li>Bigger fish of a species pull harder, take longer to tire, run further and come in slower.</li>
  * <li>Reeling all the line in lands it.</li>
  * </ul>
+ *
+ * <p>
+ * Deterministic: the same profile, size, distance and Random seed, stepped with the same reel inputs, always plays out
+ * the same. The angler's client runs its own copy for an instant HUD, and the server steps its copy off the client's
+ * tick-numbered inputs (lockstep), so lag can't change the outcome.
  */
 public final class LineFight {
 
@@ -76,7 +81,9 @@ public final class LineFight {
         this.size = Math.max(0.3F, sizeScale);
         this.power = profile.power * (float) Math.sqrt(this.size);
         // Stamina: half again the species' base, and it grows faster than size (a fish twice as big lasts ~2.8x).
-        this.endurance = profile.endurance * 1.5F * (float) Math.pow(this.size, 1.5D);
+        // StrictMath: the client runs the same fight beside the server (see MessageReel), so it must come out bit for
+        // bit.
+        this.endurance = profile.endurance * 1.5F * (float) StrictMath.pow(this.size, 1.5D);
         this.reelFactor = 1.0F / (float) Math.sqrt(this.size);
         this.zoneWidth = profile.zoneWidth;
         this.lineLeft = Math.max(4.0F, distance);

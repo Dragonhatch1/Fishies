@@ -1,5 +1,7 @@
 package com.xyrth.fishies.client.gui;
 
+import java.util.Random;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
@@ -11,7 +13,9 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import org.lwjgl.opengl.GL11;
 
 import com.xyrth.fishies.client.log.ClientFishingLog;
+import com.xyrth.fishies.fishing.FightProfile;
 import com.xyrth.fishies.fishing.LineFight;
+import com.xyrth.fishies.item.FishiesFood;
 import com.xyrth.fishies.network.FishiesNetwork;
 import com.xyrth.fishies.network.MessageFight;
 import com.xyrth.fishies.network.MessageReel;
@@ -36,8 +40,10 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * line around it that empties as the fish comes in.
  *
  * <p>
- * Holding right-click is sent to the server the moment it changes (MessageReel), and the marker starts moving at once
- * on this side too, then settles onto the server's tension, which arrives every tick. So reeling feels immediate.
+ * The fight is played here, on the client (the server gives it the fish, size, distance and a random seed), so reeling
+ * feels immediate whatever the connection. Each step's reel input goes to the server (MessageReel), which plays the
+ * same
+ * steps in lockstep and decides how the fight ends.
  */
 public class FightHud {
 
@@ -81,7 +87,11 @@ public class FightHud {
     private static float shownTension;
     private static float shownZone;
     private static float shownStamina;
-    private static long lastUpdate;
+    /** This client's own copy of the fight (null when not fighting), and the next step it will play. */
+    private static LineFight sim;
+    private static int simStep;
+    /** Ticks in a row the player has had no bobber on this side. */
+    private static int noHookTicks;
     /** The reel state last sent to the server, and ticks since. */
     private static boolean sentReeling;
     private static int sinceSent;
@@ -91,37 +101,33 @@ public class FightHud {
     private static int endColour;
     private static long endUntil;
 
-    /** A fight update from the server (main thread). */
+    /** The fight starting, or how it ended (main thread). The server has the last word on how it ended. */
     public static void receive(MessageFight message) {
         long now = Minecraft.getSystemTime();
         if (message.state == MessageFight.FIGHTING) {
-            if (!active) {
-                shownLine = message.lineLeft;
-                maxLine = message.lineLeft;
-                shownTension = message.tension;
-                shownZone = message.zoneCenter;
-                shownStamina = message.stamina;
-                // New fight, or back after the updates stopped for a while (lag): either way the server's idea of the
-                // reel may be stale, so send ours on the next tick rather than assume it.
-                sinceSent = 10;
-            }
-            active = true;
+            FishiesFood[] foods = FishiesFood.values();
             food = message.food;
-            tension = message.tension;
-            zoneCenter = message.zoneCenter;
-            zoneWidth = message.zoneWidth;
-            stamina = message.stamina;
-            pull = message.pull;
-            if (message.running && !running) {
-                runStart = now;
-            }
-            running = message.running;
-            lineLeft = message.lineLeft;
-            maxLine = Math.max(maxLine, lineLeft);
-            lastUpdate = now;
+            // The same fight the server plays (same fish, size, distance and seed), played here as the angler reels.
+            sim = new LineFight(
+                FightProfile.of(message.food >= 0 && message.food < foods.length ? foods[message.food] : null),
+                message.size,
+                message.distance,
+                new Random(message.seed));
+            simStep = 0;
+            sinceSent = 0;
+            noHookTicks = 0;
+            active = true;
+            running = false;
+            copySim();
+            shownLine = lineLeft;
+            maxLine = lineLeft;
+            shownTension = tension;
+            shownZone = zoneCenter;
+            shownStamina = stamina;
             return;
         }
         active = false;
+        sim = null;
         if (message.state == MessageFight.SNAPPED) {
             endMessage = StatCollector.translateToLocal("fishies.fight.snapped");
             endColour = 0xFF6A5A;
@@ -133,17 +139,75 @@ public class FightHud {
         }
     }
 
-    /** Sends right-click held / let go as soon as it changes (and every half second, in case one went missing). */
+    /** The shown fight values, from the local copy of the fight. */
+    private static void copySim() {
+        tension = sim.tension;
+        zoneCenter = sim.zoneCenter;
+        zoneWidth = sim.zoneWidth;
+        stamina = sim.stamina;
+        pull = sim.pull;
+        if (sim.isSurging() && !running) {
+            runStart = Minecraft.getSystemTime();
+        }
+        running = sim.isSurging();
+        lineLeft = sim.getLineLeft();
+        maxLine = Math.max(maxLine, lineLeft);
+    }
+
+    /**
+     * Plays one step of the fight a tick, and tells the server the reel input for it (the moment it changes, and every
+     * other step otherwise, which tells the server how far we've got). The server plays the same steps as these inputs
+     * arrive, so a laggy connection only delays its copy. A snap or a thrown hook shows at once; the server confirms.
+     */
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !active) {
+        if (event.phase != TickEvent.Phase.END || !active || sim == null) {
             return;
         }
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null) {
+            active = false;
+            sim = null;
+            return;
+        }
+        if (mc.isGamePaused()) {
+            return; // the server isn't playing on either while the game is paused
+        }
+        // The client can lose sight of the bobber for a moment (the server stops tracking it when a run takes it far
+        // out). The fight goes on meanwhile, and the server has the last word on how it ends; only give up on it after
+        // a few seconds without a bobber.
+        if (mc.thePlayer.fishEntity == null) {
+            if (++noHookTicks > 100) {
+                active = false;
+                sim = null;
+                return;
+            }
+        } else {
+            noHookTicks = 0;
+        }
         boolean held = isReelHeld();
-        if (held != sentReeling || ++sinceSent >= 10) {
+        boolean send = simStep == 0 || held != sentReeling || ++sinceSent >= 2;
+        if (send) {
             sentReeling = held;
             sinceSent = 0;
-            FishiesNetwork.CHANNEL.sendToServer(new MessageReel(held));
+            FishiesNetwork.CHANNEL.sendToServer(new MessageReel(held, simStep));
+        }
+        LineFight.Result result = sim.step(held);
+        ++simStep;
+        copySim();
+        if (result != LineFight.Result.FIGHTING) {
+            if (!send) {
+                // The server needs this last step's input to play it too.
+                FishiesNetwork.CHANNEL.sendToServer(new MessageReel(held, simStep - 1));
+            }
+            active = false;
+            sim = null;
+            if (result == LineFight.Result.SNAPPED || result == LineFight.Result.THROWN) {
+                boolean snapped = result == LineFight.Result.SNAPPED;
+                endMessage = StatCollector.translateToLocal(snapped ? "fishies.fight.snapped" : "fishies.fight.thrown");
+                endColour = snapped ? 0xFF6A5A : 0xC8C8C8;
+                endUntil = Minecraft.getSystemTime() + 2500;
+            }
         }
     }
 
@@ -177,9 +241,10 @@ public class FightHud {
         int y = event.resolution.getScaledHeight() - 74;
         FontRenderer font = mc.fontRenderer;
 
-        // Lost the server (or the fish) without hearing how it ended: hide it.
-        if (active && (now - lastUpdate > 1500 || mc.thePlayer == null || mc.thePlayer.fishEntity == null)) {
+        // (The bar stays up through a brief loss of the bobber; see onClientTick.)
+        if (active && mc.thePlayer == null) {
             active = false;
+            sim = null;
         }
         if (!active) {
             if (endMessage != null && now < endUntil) {
