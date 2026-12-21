@@ -91,6 +91,16 @@ public class EntityFishiesHook extends EntityFishHook {
     private LineFight fight;
     /** Whether the angler is holding right-click, straight from their client (see MessageReel). */
     private volatile boolean reeling;
+    /** Set when a MessageReel arrives (network thread); the fight tick clears it. */
+    private volatile boolean heardReel;
+    /** Fight ticks since the angler's client last reported its reel state. */
+    private int reelSilence;
+    /**
+     * The client reports its reel state at least every 10 ticks. Past this many ticks without word, the angler is
+     * lagging and the server's idea of their hand is stale: the fight pauses rather than play out on input they can't
+     * correct (a lag spike while letting the line relax would otherwise let the fish throw the hook).
+     */
+    private static final int REEL_TIMEOUT = 20;
 
     /** Thrown by a player (server only). */
     public EntityFishiesHook(World world, EntityPlayer angler) {
@@ -466,6 +476,7 @@ public class EntityFishiesHook extends EntityFishHook {
     /** From the angler's client: right-click held (true) or let go (false) during a fight. */
     public void setReeling(boolean reeling) {
         this.reeling = reeling;
+        this.heardReel = true;
     }
 
     /** A small dip: a fish mouthing the bait. */
@@ -593,6 +604,8 @@ public class EntityFishiesHook extends EntityFishHook {
         float distance = MathHelper.sqrt_double(dx * dx + dz * dz);
         this.fight = new LineFight(FightProfile.of(fish.getFishiesFood()), fish.getSizeScale(), distance, this.rand);
         this.reeling = true; // the click that set the hook is still held
+        this.heardReel = false;
+        this.reelSilence = 0;
         this.playSound("random.splash", 0.3F, 0.8F + this.rand.nextFloat() * 0.3F);
         sendFight(MessageFight.FIGHTING);
         fish.onHooked(this.field_146042_b);
@@ -606,6 +619,18 @@ public class EntityFishiesHook extends EntityFishHook {
             return;
         }
         towToMouth(fish);
+
+        // Not heard from the angler's client for a while (lag): hold the fight where it is until it catches up.
+        if (this.heardReel) {
+            this.heardReel = false;
+            this.reelSilence = 0;
+        } else {
+            ++this.reelSilence;
+        }
+        if (this.reelSilence > REEL_TIMEOUT) {
+            sendFight(MessageFight.FIGHTING);
+            return;
+        }
 
         LineFight.Result result = this.fight.step(isReeling());
         switch (result) {

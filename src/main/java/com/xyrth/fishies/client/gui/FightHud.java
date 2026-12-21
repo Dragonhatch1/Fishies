@@ -101,8 +101,9 @@ public class FightHud {
                 shownTension = message.tension;
                 shownZone = message.zoneCenter;
                 shownStamina = message.stamina;
-                sentReeling = true; // the server starts the fight as reeling (the click that set the hook)
-                sinceSent = 0;
+                // New fight, or back after the updates stopped for a while (lag): either way the server's idea of the
+                // reel may be stale, so send ours on the next tick rather than assume it.
+                sinceSent = 10;
             }
             active = true;
             food = message.food;
