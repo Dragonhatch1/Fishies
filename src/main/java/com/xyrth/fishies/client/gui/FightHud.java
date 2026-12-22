@@ -1,5 +1,6 @@
 package com.xyrth.fishies.client.gui;
 
+import java.util.Arrays;
 import java.util.Random;
 
 import net.minecraft.client.Minecraft;
@@ -44,10 +45,16 @@ import cpw.mods.fml.common.gameevent.TickEvent;
  * feels immediate whatever the connection. Each step's reel input goes to the server (MessageReel), which plays the
  * same
  * steps in lockstep and decides how the fight ends.
+ *
+ * <p>
+ * The reel takes a moment to catch ({@link #REEL_DELAY}), while the marker reacts to your hand at once. So the marker
+ * kicks on a click, sags back, then pops up as the reel bites: the bounce.
  */
 public class FightHud {
 
     private static final int BAR_W = 182;
+    /** Ticks between right-click changing and the reel following it. Longer is a bigger bounce; at least 1. */
+    private static final int REEL_DELAY = 3;
     private static final int TEXT = 0xFFFFFF;
     private static final int TEXT_HINT = 0xE8E0C0;
     private static final int BAR_BG = 0xFF2B2B2B;
@@ -90,6 +97,8 @@ public class FightHud {
     /** This client's own copy of the fight (null when not fighting), and the next step it will play. */
     private static LineFight sim;
     private static int simStep;
+    /** Right-click as it was over the last REEL_DELAY steps, waiting to reach the reel. */
+    private static final boolean[] delayedReel = new boolean[REEL_DELAY];
     /** Ticks in a row the player has had no bobber on this side. */
     private static int noHookTicks;
     /** The reel state last sent to the server, and ticks since. */
@@ -114,6 +123,7 @@ public class FightHud {
                 message.distance,
                 new Random(message.seed));
             simStep = 0;
+            Arrays.fill(delayedReel, false);
             sinceSent = 0;
             noHookTicks = 0;
             active = true;
@@ -186,19 +196,24 @@ public class FightHud {
             noHookTicks = 0;
         }
         boolean held = isReelHeld();
-        boolean send = simStep == 0 || held != sentReeling || ++sinceSent >= 2;
+        int slot = simStep % REEL_DELAY;
+        // The reel follows your hand REEL_DELAY ticks late, except that letting go in the red works at once (so letting
+        // go still always saves the line).
+        boolean reeling = delayedReel[slot] && (held || sim.tension < LineFight.RED);
+        delayedReel[slot] = held;
+        boolean send = simStep == 0 || reeling != sentReeling || ++sinceSent >= 2;
         if (send) {
-            sentReeling = held;
+            sentReeling = reeling;
             sinceSent = 0;
-            FishiesNetwork.CHANNEL.sendToServer(new MessageReel(held, simStep));
+            FishiesNetwork.CHANNEL.sendToServer(new MessageReel(reeling, simStep));
         }
-        LineFight.Result result = sim.step(held);
+        LineFight.Result result = sim.step(reeling);
         ++simStep;
         copySim();
         if (result != LineFight.Result.FIGHTING) {
             if (!send) {
                 // The server needs this last step's input to play it too.
-                FishiesNetwork.CHANNEL.sendToServer(new MessageReel(held, simStep - 1));
+                FishiesNetwork.CHANNEL.sendToServer(new MessageReel(reeling, simStep - 1));
             }
             active = false;
             sim = null;
@@ -257,8 +272,8 @@ public class FightHud {
             return;
         }
 
-        // The marker moves the way the server will move it: your hand right away (reeling tightens, letting go
-        // relaxes) plus the fish's latest pull, so the two agree; then it settles onto the server's tension.
+        // The marker follows your hand right away (reeling tightens, letting go relaxes) plus the fish's latest pull,
+        // while being drawn back to the fight's real tension, which is REEL_DELAY behind your hand: the bounce.
         boolean held = isReelHeld();
         float perTick = (held ? LineFight.REEL_RATE : -LineFight.RELAX_RATE) + pull;
         float next = shownTension + perTick * 20.0F * dt;
