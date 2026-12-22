@@ -143,10 +143,10 @@ public final class LineFight {
             this.lineLeft -= (0.04F + 0.1F * (1.0F - this.stamina)) * this.reelFactor * (inZone ? 1.0F : 0.5F);
         }
         if (this.surgeTicks > 0) {
-            // A tiring fish runs shorter: full distance when fresh, half when worn out.
-            this.lineLeft += 0.08F * this.power * this.size * (0.5F + 0.5F * this.stamina);
+            // A tiring fish runs shorter: half again as far when fresh, down to a third of that when worn out.
+            this.lineLeft += 0.08F * this.power * this.size * (0.5F + this.stamina);
         } else if (!reeling) {
-            this.lineLeft += 0.02F * this.power * this.stamina;
+            this.lineLeft += 0.04F * this.power * this.stamina;
         }
         this.lineLeft = Math.min(MAX_LINE, this.lineLeft);
 
