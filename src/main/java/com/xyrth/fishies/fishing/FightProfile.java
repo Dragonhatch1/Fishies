@@ -34,49 +34,49 @@ public final class FightProfile {
     }
 
     /** Bluegill, perch: short twitchy tugs, tire fast. */
-    private static final FightProfile PANFISH = new FightProfile(0.6F, 3.0F, 0.02F, 6, 14, 0.32F);
+    private static final FightProfile PANFISH = new FightProfile(0.6F, 6.0F, 0.02F, 6, 14, 0.32F);
     /** Bass: head shakes and jumps. */
-    private static final FightProfile BASS = new FightProfile(1.0F, 6.0F, 0.03F, 8, 18, 0.26F);
+    private static final FightProfile BASS = new FightProfile(1.0F, 12.0F, 0.03F, 8, 18, 0.26F);
     /** Trout, walleye, shad: steady fighters. */
-    private static final FightProfile STEADY = new FightProfile(0.9F, 6.0F, 0.025F, 10, 20, 0.26F);
+    private static final FightProfile STEADY = new FightProfile(0.9F, 12.0F, 0.025F, 10, 20, 0.26F);
     /** Salmon: strong runs. */
-    private static final FightProfile SALMON = new FightProfile(1.1F, 8.0F, 0.025F, 15, 30, 0.24F);
+    private static final FightProfile SALMON = new FightProfile(1.1F, 16.0F, 0.025F, 15, 30, 0.24F);
     /** Carp, catfish, drum: long heavy runs for the bottom. */
-    private static final FightProfile HEAVY = new FightProfile(1.2F, 10.0F, 0.012F, 25, 50, 0.24F);
+    private static final FightProfile HEAVY = new FightProfile(1.2F, 20.0F, 0.012F, 25, 50, 0.24F);
     /** Pike: sudden bursts. */
-    private static final FightProfile PIKE = new FightProfile(1.2F, 7.0F, 0.035F, 6, 14, 0.22F);
+    private static final FightProfile PIKE = new FightProfile(1.2F, 14.0F, 0.035F, 6, 14, 0.22F);
     /** Alligator gar: big, mean and long. */
-    private static final FightProfile GAR = new FightProfile(1.4F, 14.0F, 0.03F, 12, 30, 0.2F);
+    private static final FightProfile GAR = new FightProfile(1.4F, 28.0F, 0.03F, 12, 30, 0.2F);
     /** Arapaima: a marathon with a few huge runs. */
-    private static final FightProfile ARAPAIMA = new FightProfile(1.6F, 20.0F, 0.02F, 25, 50, 0.18F);
+    private static final FightProfile ARAPAIMA = new FightProfile(1.6F, 40.0F, 0.02F, 25, 50, 0.18F);
     /** Sturgeon: slow, heavy and tireless. */
-    private static final FightProfile STURGEON = new FightProfile(1.5F, 20.0F, 0.015F, 30, 60, 0.2F);
+    private static final FightProfile STURGEON = new FightProfile(1.5F, 40.0F, 0.015F, 30, 60, 0.2F);
     /** Siberian sturgeon: legendary. Like the lake sturgeon, but heavier and longer: slow, grinding runs. */
-    private static final FightProfile SIBERIAN_STURGEON = new FightProfile(2.0F, 28.0F, 0.012F, 40, 80, 0.16F);
+    private static final FightProfile SIBERIAN_STURGEON = new FightProfile(2.0F, 56.0F, 0.012F, 40, 80, 0.16F);
     /** Mbu pufferfish: a slow, stubborn plod, no real runs. */
-    private static final FightProfile PUFFER = new FightProfile(0.8F, 5.0F, 0.01F, 6, 12, 0.3F);
+    private static final FightProfile PUFFER = new FightProfile(0.8F, 10.0F, 0.01F, 6, 12, 0.3F);
     /** Black piranha: small, but thrashes in quick bursts. */
-    private static final FightProfile PIRANHA = new FightProfile(1.0F, 5.0F, 0.04F, 5, 12, 0.24F);
+    private static final FightProfile PIRANHA = new FightProfile(1.0F, 10.0F, 0.04F, 5, 12, 0.24F);
     /** Bull shark: brutal, with long powerful runs. */
-    private static final FightProfile BULL_SHARK = new FightProfile(1.8F, 22.0F, 0.03F, 20, 45, 0.17F);
+    private static final FightProfile BULL_SHARK = new FightProfile(1.8F, 44.0F, 0.03F, 20, 45, 0.17F);
     /** Largetooth sawfish: legendary, the hardest fight there is. Heavy, tireless, and it runs for the bottom. */
-    private static final FightProfile SAWFISH = new FightProfile(2.0F, 30.0F, 0.025F, 30, 70, 0.15F);
+    private static final FightProfile SAWFISH = new FightProfile(2.0F, 60.0F, 0.025F, 30, 70, 0.15F);
     /** Motoro: flattens itself to the bottom and holds on. */
-    private static final FightProfile STINGRAY = new FightProfile(1.0F, 7.0F, 0.015F, 10, 25, 0.24F);
+    private static final FightProfile STINGRAY = new FightProfile(1.0F, 14.0F, 0.015F, 10, 25, 0.24F);
     /** Giant freshwater stingray: legendary. Clamps to the riverbed and barely moves, then makes rare, huge runs. */
-    private static final FightProfile GIANT_STINGRAY = new FightProfile(2.2F, 30.0F, 0.008F, 40, 80, 0.16F);
+    private static final FightProfile GIANT_STINGRAY = new FightProfile(2.2F, 60.0F, 0.008F, 40, 80, 0.16F);
     /** Taimen: legendary. A huge, angry trout with long, furious runs. */
-    private static final FightProfile TAIMEN = new FightProfile(1.9F, 26.0F, 0.03F, 25, 55, 0.16F);
+    private static final FightProfile TAIMEN = new FightProfile(1.9F, 52.0F, 0.03F, 25, 55, 0.16F);
     /** Sheefish: big and silver, with frequent short, leaping runs. */
-    private static final FightProfile SHEEFISH = new FightProfile(1.3F, 12.0F, 0.035F, 12, 28, 0.2F);
+    private static final FightProfile SHEEFISH = new FightProfile(1.3F, 24.0F, 0.035F, 12, 28, 0.2F);
     /** Wels catfish: legendary. Enormous and slow, with long, unstoppable runs for the bottom. */
-    private static final FightProfile WELS = new FightProfile(2.0F, 28.0F, 0.015F, 35, 70, 0.16F);
+    private static final FightProfile WELS = new FightProfile(2.0F, 56.0F, 0.015F, 35, 70, 0.16F);
     /** Muskellunge: legendary. Violent head-shakes and sudden bursts. */
-    private static final FightProfile MUSKIE = new FightProfile(1.8F, 22.0F, 0.04F, 10, 30, 0.17F);
+    private static final FightProfile MUSKIE = new FightProfile(1.8F, 44.0F, 0.04F, 10, 30, 0.17F);
     /** Cave octopus: clings to the rocks and has to be peeled off. */
-    private static final FightProfile OCTOPUS = new FightProfile(1.0F, 8.0F, 0.02F, 10, 25, 0.24F);
+    private static final FightProfile OCTOPUS = new FightProfile(1.0F, 16.0F, 0.02F, 10, 25, 0.24F);
     /** Anything else (shrimp and the like): barely a fight. */
-    private static final FightProfile TINY = new FightProfile(0.4F, 2.0F, 0.01F, 4, 8, 0.36F);
+    private static final FightProfile TINY = new FightProfile(0.4F, 4.0F, 0.01F, 4, 8, 0.36F);
 
     public static FightProfile of(FishiesFood food) {
         if (food == null) {
